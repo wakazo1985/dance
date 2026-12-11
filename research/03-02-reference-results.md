@@ -80,3 +80,15 @@ artifact 16522913913をローカルで読み、左右各領域の全固定ID頂�
 [run 48789467814](https://github.com/wakazo1985/dance/actions/runs/48789467814) job149998373792 success。artifact16523879276。全292ビューの画面外足部頂点0、左右足領域のモデル差分ピクセル0のビュー0、マーカー0のビュー0、最小差分1891px。通常画像292+診断画像292。24枚（各モデル素材の3時刻×2視点）を目視し、旧欠落のsample0/60_02 frame420、sample1/60_02 frame330/480で足を確認。撮影方向は世界軸基準であり人物正面とは限らない。透明グリッドの画像から接地力の正解は得られない。全画像の目視を完了したとはしない。
 実頂点の記録artifact16522913913の静止姿勢を使い、[03-02-geometry-fixtures.py](03-02-geometry-fixtures.py)をローカル実行。2モデル×左右×踵/前足部×6条件（静止、10cm浮上、5cm貫通、12cm水平移動、浮上しつつ水平移動、固定点まわり25度回転）48/48合格、固定点の位置誤差0m。数値比較atol=1e-6mは元MotionBricks輪郭テストの精度を参照。変位量と回転角は既知の入力として選択し、品質の合否閾値ではない。元Three.jsから取得済みの実メッシュにNumPy/SciPyで制御した変換を加える計測系の単体試験。元の接地分類器や全身IKの検査ではない。
 [UnderPressure原データ](https://github.com/InterDigitalInc/UnderPressure/blob/e7ab73e7466444f262ec1c55f2f26afe51168796/README.md) に足圧センサーとモーションの同期された実測データがあることを確認。CMUの骨点・VRMのメッシュ座標・足圧の正解を区別する。既知幾何ケースを実行したが実ダンスの独立接地正解および意図した滑り/ジャンプの分類は未確定。03-02を継続、本体未変更。
+
+## UnderPressureの足圧計測正解データ・元評価の再実行
+初回run48792502757失敗：RARが追加の親フォルダを持つため元Subjectが参照できなかった。NumPyも不足。commit 2da8f46a7f3f6614cf93c87358eaa9f7f674803c で修正。
+[run 48793433533](https://github.com/wakazo1985/dance/actions/runs/48793433533) job150012225894 success、[artifact 16526763495](https://github.com/wakazo1985/dance/actions/runs/48793433533/artifacts/16526763495)。元データ22組すべて同期、S8（元のテスト被験者）、100Hz 188800フレーム、755200領域判定。元 preprocess.parse_sequence / anim.FK / models.DeepNetwork / HeuristicThresholds.optimal / metrics.Fscore を変更せず実行。CPU torch2.5.1、numpy1.26.4。全体micro F1: network 0.9585923, heuristic 0.8687366。TP/FP/FN/TN network 351071/15713/14617/373799、heuristic 312217/40879/53471/348633。誤り30330対94350。元モデルが高F1だった素材は22/22。
+|領域|AI F1|従来 F1|AI FP|AI FN|
+|---|---:|---:|---:|---:|
+|left_front|0.966294|0.866391|3857|3258|
+|right_front|0.963397|0.868999|2847|5069|
+|left_back|0.948674|0.873800|5536|2239|
+|right_back|0.951026|0.866744|3473|4051|
+低い素材（AI F1順）：JogSideSteps 0.9100（従来0.8639）、JogBackwards 0.9328（従来0.9112）、WalkBackwardsNormal 0.9393（従来0.9302）、HoppingLeftFoot 0.9409（従来0.8833）。
+正解は元コードが足圧から算出したラベル。これは元のセンサー付きデータでの比較であり、CMUやVRMで同じ精度とは言えない。S8の動作は歩行・走行・片足跳躍・階段等で、対象ダンスの足圧ではない。元の推定結果を正解に格上げしない。03-02の独立センサー基準と評価系の取得・実行は成立。VRMとの骨格対応や接地分類器適用は03-03の検討対象。03-02の残項目である公開BVH変換元との照合を別途確認する。ゲーム本体変更なし。
