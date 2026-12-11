@@ -147,3 +147,5 @@
 - 実ChromiumのAudioWorkletによる事前読み込み音源のサンプル時刻比較を試みたが、実行環境のローカルHTTPアクセスがERR_BLOCKED_BY_ADMINISTRATORで停止。npmレジストリも名前解決不可。実音声の同期は未測定であり、合格扱いにしない。工程03継続、本体未変更。
 
 - 実音声検証をGitHub Actions Ubuntu 24.04/Chromium/Tone.js 15.1.22へ移行。元AudioPlayer.tsを無変更でバンドル、12秒440HzのWAVを事前読み込み。AudioWorkletで音声処理ブロックを記録し、400/1200msのメインスレッド停止中の無音・欠落・音声時計差と一時停止復帰を検査。音声連続性はブラウザ内のデジタル出力を対象とし実スピーカーは対象外。[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48769921162)。結果未確定、ゲーム本体未変更。
+
+- [初回実音声検査](https://github.com/wakazo1985/dance/actions/runs/48769921162) 失敗。Tone.rawContextをネイティブAudioWorkletNodeのコンストラクタへ渡す検査側の型不一致で、測定開始前に停止。Tone公式Context.addAudioWorkletModule/createAudioWorkletNodeおよびTone.connectを使用するよう検査コードのみ修正。元AudioPlayer.ts・音声サンプル・合格基準は維持。[再検査](https://github.com/wakazo1985/dance/actions/runs/48770271242)。未確定、ゲーム本体未変更。
