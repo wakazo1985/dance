@@ -46,11 +46,12 @@ jobs:
           window.run=async()=>{
             const p=new AudioPlayer('/fixture.wav');
             await p.load();
-            const ctx=Tone.getContext().rawContext;
-            await ctx.audioWorklet.addModule('/monitor.js');
-            const monitor=new AudioWorkletNode(ctx,'monitor',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+            const context=Tone.getContext();
+            const ctx=context.rawContext;
+            await context.addAudioWorkletModule('/monitor.js');
+            const monitor=context.createAudioWorkletNode('monitor',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
             // Observe the actual source output, without changing the original player.
-            Tone.connect(p.player,monitor);monitor.connect(ctx.destination);
+            Tone.connect(p.player,monitor);Tone.connect(monitor,Tone.getDestination());
             const rate=ctx.sampleRate, results=[];
             p.play();await wait(650);
             for(const ms of [400,1200]){
