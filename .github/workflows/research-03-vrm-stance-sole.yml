@@ -98,6 +98,22 @@ jobs:
                   worldQ(n,delta.multiply(rot(n)));
                 }
                 worldQ(chain.end,restRot[side]);update();
+                // Calibrate against the actual deformed sole, not the bind-pose ankle.
+                // Keep target X/Z and the same knee pole; only correct its Y coordinate.
+                for(let pass=0;pass<4;pass++){
+                  refresh();
+                  const bottom=Math.min(...sole[side].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())).y));
+                  const error=bottom-floorY;
+                  if(Math.abs(error)<.0001)break;
+                  target.y-=error;
+                  const corrected=solve({worldPos:n=>pos(n).toArray()},chain,target.toArray(),forward.toArray(),.9995);
+                  if(!corrected.reached)throw Error('corrected sole target out of reach');
+                  for(const [n,child,d] of [[chain.upper,chain.lower,corrected.upperDir],[chain.lower,chain.end,corrected.lowerDir]]){
+                    const delta=Q().setFromUnitVectors(pos(child).sub(pos(n)).normalize(),V().fromArray(d));
+                    worldQ(n,delta.multiply(rot(n)));
+                  }
+                  worldQ(chain.end,restRot[side]);update();
+                }
                 maxError=Math.max(maxError,pos(chain.end).distanceTo(target));
                 const hip=pos(chain.upper),foot=pos(chain.end),knee=pos(chain.lower);
                 const line=foot.clone().sub(hip),t=knee.clone().sub(hip).dot(line)/line.lengthSq();
@@ -121,7 +137,7 @@ jobs:
               rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe});
               if(maxError>1e-4||Math.abs(after-shoulder)>1e-4||minKnee<=0||upperError>1e-5||boneError>1e-5)throw Error(JSON.stringify(rows.at(-1)));
             }
-            return {shoulder,rows,captures,summary:{samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
+            return {shoulder,rows,captures,summary:{samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(0,...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
           };
           JS
           npx esbuild instrumented.js --bundle --format=esm --outfile=/tmp/current/avatar.js
