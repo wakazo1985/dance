@@ -1,0 +1,78 @@
+name: Research 03 - variable tempo model retiming
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-variable.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate continuous segments with unmodified upstream model
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          sh download_model.sh
+          sha256sum mmm_v6_soma_fp16.onnx
+          cat > research-generate.mjs <<'JS'
+          import fs from 'node:fs';
+          import ort from 'onnxruntime-node';
+          import {MotionBricksSOMA, MB, qslerp} from './motionbricks.js';
+          const app=fs.readFileSync('app.js','utf8');
+          const originalResample=app.slice(app.indexOf('function resample('),app.indexOf('// move windows:'));
+          const timing=app.split('\n').filter(s=>/^const frameOf =|^const beatTime =|^function beatIndexAt\(|^const bpmAt =/.test(s)).join('\n');
+          const sk=JSON.parse(fs.readFileSync('skeleton.json')),meta=JSON.parse(fs.readFileSync('moves.json'));
+          const mb=new MotionBricksSOMA(sk),J=sk.names.length;
+          const bin=fs.readFileSync('moves.bin'),idle=JSON.parse(fs.readFileSync('idle.json'));
+          const win=(w)=>Array.from({length:4},(_,f)=>Array.from({length:J},(_,j)=>{
+            const a=Array.from({length:7},(_,k)=>bin.readInt16LE(((w*4+f)*J*7+j*7+k)*2)*meta.scale);
+            const n=Math.hypot(...a.slice(3));for(let k=3;k<7;k++)a[k]/=n||1;return a;
+          }));
+          const sess=await ort.InferenceSession.create('mmm_v6_soma_fp16.onnx',{executionProviders:['cpu'],graphOptimizationLevel:'all'});
+          const result=[];const resample=new Function('J','qslerp',originalResample+'\nreturn resample')(J,qslerp);
+          for(const bpms of [[60,120,240,89.5],[100,104,108,112,116,120,124,128],[240,60,174,90]])for(const r of meta.routines){
+            let ctx=idle.slice(-4);
+            const beatTimes=[.237];for(let i=0;i<64;i++)beatTimes.push(beatTimes.at(-1)+60/bpms[i%bpms.length]);
+            const {frameOf,beatTime}=new Function('song','FPS',timing+'\nreturn {frameOf,beatTime}')({beats:beatTimes},30);let k=0;
+            for(const w of r.windows){
+              let end=k+1;while(frameOf(beatTime(end))-frameOf(beatTime(k))<22)end++;
+              const land=frameOf(beatTime(end)),start=Math.max(frameOf(beatTime(k)),land-62),D=land-start-4;
+              const tokens=MB.tokensFor(D),target=win(w),req=mb.encode(ctx,target,{allowedTokens:[tokens]});
+              const feeds=Object.fromEntries(Object.entries(req.tensors).map(([k,v])=>[k,new ort.Tensor(v.data instanceof Int32Array?'int32':'float32',v.data,v.dims)]));
+              const o=await sess.run(feeds),t=Number(o.pred_num_tokens.data[0]);
+              const res=mb.decode(o.pred_global_motions.data,t,req.alignment,ctx,target);
+              if(t!==tokens||res.frames!==MB.validFrames(t)||res.contacts.length!==res.frames)throw Error('invalid model contract');
+              const frames=res.poses.map(p=>Array.from({length:J},(_,j)=>Array.from(p.slice(j*7,j*7+7))));
+              if(!frames.flat(2).every(Number.isFinite)||!res.contacts.flat().every(Number.isFinite))throw Error('nonfinite');
+              const flat=res.poses.map(p=>Float32Array.from(p)),out=resample(flat,D);
+              const errorMs=Math.abs((start+out.length+4)/30-beatTime(end))*1000;
+              if(out.length!==D||errorMs>50||out.some(p=>!p.every(Number.isFinite)))throw Error('retiming');
+              result.push({bpms,mode:r.dance,window:w,frames:frames.length,requested:D,land,errorMs,span:end-k});k=end;
+              ctx=target;
+            }
+          }
+          fs.mkdirSync('../evidence',{recursive:true});fs.writeFileSync('../evidence/variable-tempo.json',JSON.stringify(result,null,2));
+          for(const bpms of [[60,120,240,89.5],[100,104,108,112,116,120,124,128],[240,60,174,90]]){const rs=result.filter(r=>String(r.bpms)===String(bpms));console.log('VARIABLE_TEMPO',JSON.stringify({bpms,count:rs.length,maxErrorMs:Math.max(...rs.map(r=>r.errorMs))}));}
+          console.log('VARIABLE_TOTAL',result.length);if(result.length!==144)throw Error('missing cases');
+          JS
+          node research-generate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: variable-tempo-evidence
+          path: evidence/
+          if-no-files-found: ignore
