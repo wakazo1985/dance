@@ -1,0 +1,219 @@
+name: Research 03-02 - all-frame reference view coverage
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-all-frame-views.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NVlabs/motionbricks
+          ref: 54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture every source VRMA frame with two verified foot views
+        run: |
+          mkdir -p contact-test/assets contact-test/evidence
+          pip install numpy scipy
+          cd contact-test
+          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o assets/sample0.vrm
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm -o assets/sample1.vrm
+          for id in 60_01 60_02; do
+            for ext in vrma motion.json; do curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.$ext" -o "assets/$id.$ext"; done
+          done
+          sha256sum assets/*
+          cat > entry.js <<'JS'
+          import * as THREE from 'three';
+          import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+          import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+          import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();
+          loader.register(p=>new VRMLoaderPlugin(p));loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const sides=['left','right'],V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
+          window.measure=async(model,id,corrected=null)=>{
+            const [m,a,meta]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+id+'.vrma'),fetch('/assets/'+id+'.motion.json').then(r=>r.json())]);
+            const v=m.userData.vrm;VRMUtils.rotateVRM0(v);v.update(0);v.scene.updateMatrixWorld(true);
+            const h=v.humanoid,hips=h.getNormalizedBoneNode('hips');
+            const b=[];hips.traverse(n=>b.push(n));
+            const parents=b.map(n=>b.indexOf(n.parent));
+            const idx=name=>b.indexOf(h.getNormalizedBoneNode(name));
+            const tags=Object.fromEntries(['leftHand','rightHand','leftFoot','rightFoot','leftToes','rightToes'].map(n=>[n,idx(n)]));
+            if(Object.values(tags).some(i=>i<0)||parents[0]!==-1||parents.slice(1).some(p=>p<0))throw Error('incomplete normalized humanoid');
+            if(parents[tags.leftToes]!==tags.leftFoot||parents[tags.rightToes]!==tags.rightFoot)throw Error('toe hierarchy mismatch');
+            const pose=()=>b.map((n,i)=>{
+              if(i===0)return [...n.getWorldPosition(V()).toArray(),...n.getWorldQuaternion(Q()).toArray()];
+              const p=b[parents[i]],q=p.getWorldQuaternion(Q()).invert();
+              return [...n.getWorldPosition(V()).sub(p.getWorldPosition(V())).applyQuaternion(q).toArray(),...q.multiply(n.getWorldQuaternion(Q())).toArray()];
+            });
+            const rest=pose();
+            const refresh=()=>{v.scene.updateMatrixWorld(true);v.update(0);v.scene.updateMatrixWorld(true);v.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});};
+            refresh();
+            const raw=[];v.scene.traverse(o=>raw.push(o));
+            const rawParents=raw.map(o=>raw.indexOf(o.parent));
+            const rawTags=Object.fromEntries(sides.flatMap(s=>['Foot','Toes'].map(k=>[s+k,raw.indexOf(h.getRawBoneNode(s+k))])));
+            if(Object.values(rawTags).some(i=>i<0))throw Error('raw foot absent');
+            const rawRest=raw.map(o=>[...o.getWorldPosition(V()).toArray(),...o.getWorldQuaternion(Q()).toArray()]);
+            const meshes=[],sole={left:[],right:[]};
+            const sets=Object.fromEntries(sides.map(s=>{const set=new Set();h.getRawBoneNode(s+'Foot').traverse(o=>set.add(o));return [s,set]}));
+            v.scene.traverse(o=>{
+              if(!o.isSkinnedMesh)return;
+              const ix=o.geometry.attributes.skinIndex,wt=o.geometry.attributes.skinWeight;if(!ix||!wt)return;
+              const points=[],indices=[],weights=[];
+              for(let i=0;i<ix.count;i++){
+                const p=o.localToWorld(o.getVertexPosition(i,V()));
+                const bi=Array.from({length:4},(_,k)=>raw.indexOf(o.skeleton.bones[ix.getComponent(i,k)]));
+                const bw=Array.from({length:4},(_,k)=>wt.getComponent(i,k));
+                if(bi.some((j,k)=>j<0&&bw[k]>0))throw Error('unmapped skin joint');
+                points.push(p.toArray());indices.push(bi);weights.push(bw);
+                for(const side of sides){
+                  const w=bw.reduce((n,x,k)=>n+(sets[side].has(raw[bi[k]])?x:0),0);
+                  if(w>.5){const split=rawRest[rawTags[side+'Toes']][2];sole[side].push({o,i,region:p.z<=split?'heel':'toe'});}
+                }
+              }
+              meshes.push({name:o.name,points,indices,weights,skinBones:o.skeleton.bones.map(b=>raw.indexOf(b)),inverseBind:o.skeleton.boneInverses.map(m=>m.toArray()),bindMatrix:o.bindMatrix.toArray(),bindMatrixInverse:o.bindMatrixInverse.toArray(),matrixWorld:o.matrixWorld.toArray()});
+            });
+            if(sides.some(s=>!sole[s].length))throw Error('empty foot mesh');
+            const vertices=s=>sole[s].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())));
+            const floor=Math.min(...sides.flatMap(s=>vertices(s).map(p=>p.y)));
+            const vertexIDs=Object.fromEntries(sides.map(s=>[s,sole[s].map(({o,i,region})=>({mesh:raw.indexOf(o),vertex:i,region}))]));
+            const bindPositions=Object.fromEntries(sides.map(s=>[s,vertices(s).map(p=>p.toArray())]));
+            // Preserve ordering and capture each skinned vertex, not only the changing minimum.
+            const imageChecks=[];
+            let cursor=0;
+            const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+            renderer.setSize(320,240);renderer.setPixelRatio(1);
+            document.body.appendChild(renderer.domElement);
+            const scene=new THREE.Scene();scene.background=new THREE.Color(0xd1d5db);
+            scene.add(v.scene,new THREE.HemisphereLight(0xffffff,0x888888,2));
+            const grid=new THREE.GridHelper(4,40);grid.position.y=floor;scene.add(grid);
+            const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,100);
+            v.scene.traverse(o=>{if(o.isSkinnedMesh||o.isMesh)o.frustumCulled=false;});
+            const pointGeometry=new THREE.BufferGeometry();
+            const pointMaterial=new THREE.PointsMaterial({color:0xff00ff,size:5,sizeAttenuation:false,depthTest:false,depthWrite:false});
+            const pointObject=new THREE.Points(pointGeometry,pointMaterial);pointObject.frustumCulled=false;pointObject.renderOrder=10000;pointObject.visible=false;scene.add(pointObject);
+            const gl=renderer.getContext(),pixels=new Uint8Array(320*240*4),background=new Uint8Array(320*240*4);
+            const images=[];
+            const calibration={rawNames:raw.map((o,i)=>i+':'+o.name),rawParents,rawTags,rawRest,meshes,regionCounts:Object.fromEntries(sides.map(s=>[s,['heel','toe'].map(k=>sole[s].filter(p=>p.region===k).length)]))};
+            if(Object.values(calibration.regionCounts).flat().some(n=>n===0))throw Error('empty heel/toe partition');
+            const clip=createVRMAnimationClip(a.userData.vrmAnimations[0],v),mix=new THREE.AnimationMixer(v.scene);const action=mix.clipAction(clip);action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
+            const count=Math.round(clip.duration*30)+1;
+            if(count!==({ '60_01':561,'60_02':525 }[id]))throw Error('source keyframe count '+count);
+            const events=Object.fromEntries(sides.map(s=>[s,meta.events.filter(e=>e.side===s&&(e.type==='contact'||e.type==='lift')).sort((a,b)=>a.t-b.t)]));
+            if(sides.some(s=>!events[s].length))throw Error('contact event format');
+            const frames=[],contacts=[],rows=[],anchors={},rawFootTransforms=[];
+            for(let i=0;i<count;i++){
+              const t=i/30;mix.setTime(Math.min(t,clip.duration));refresh();
+              rawFootTransforms.push(Object.values(rawTags).map(j=>[...raw[j].getWorldPosition(V()).toArray(),...raw[j].getWorldQuaternion(Q()).toArray()]));
+              frames.push(pose());
+              const row={t,foot:{}},c=[];
+              for(const s of sides){
+                const e=events[s].filter(e=>e.t<=t).at(-1),on=e?.type==='contact';c.push(on?1:0,on?1:0);
+                const pts=vertices(s);
+                let low=0;for(let k=1;k<pts.length;k++)if(pts[k].y<pts[low].y)low=k;
+                if(!on)delete anchors[s];
+                else if(!anchors[s])anchors[s]={index:low,point:pts[low].clone()};
+                const anchor=anchors[s],p=anchor?pts[anchor.index]:pts[low];
+                const ankle=v.humanoid.getRawBoneNode(s+'Foot').getWorldPosition(V());
+                row.foot[s]={on:!!on,ankle:ankle.toArray(),minHeight:pts[low].y-floor,vertexHeight:p.y-floor,vertexDrift:anchor?Math.hypot(p.x-anchor.point.x,p.z-anchor.point.z):0,regions:Object.fromEntries(['heel','toe'].map(region=>{const ks=sole[s].map((e,k)=>e.region===region?k:-1).filter(k=>k>=0);const low=ks.reduce((a,k)=>pts[k].y<pts[a].y?k:a,ks[0]);return [region,{vertex:low,position:pts[low].toArray(),height:pts[low].y-floor}]}))};
+              }
+              contacts.push(c);rows.push(row);
+              if(true){
+                const footPoints=sides.map(s=>vertices(s));
+                const all=footPoints.flat(),bounds=new THREE.Box3().setFromPoints(all);
+                const center=bounds.getCenter(V());center.y=(Math.min(floor,bounds.min.y)+Math.max(bounds.max.y,floor+.4))/2;
+                const fit=all.concat([V().set(center.x,floor,center.z),V().set(center.x,floor+.4,center.z)]);
+                const read=dst=>gl.readPixels(0,0,320,240,gl.RGBA,gl.UNSIGNED_BYTE,dst);
+                for(const [view,offset] of [['front',[0,.25,3]],['side',[3,.25,0]]]){
+                  camera.position.copy(center).add(V().fromArray(offset));camera.lookAt(center);camera.updateMatrixWorld(true);
+                  const cb=new THREE.Box3().setFromPoints(fit.map(p=>p.clone().applyMatrix4(camera.matrixWorldInverse)));
+                  const cx=(cb.min.x+cb.max.x)/2,cy=(cb.min.y+cb.max.y)/2;
+                  const half=Math.max(.25,(cb.max.y-cb.min.y)/2+.07,((cb.max.x-cb.min.x)/2+.07)*480/640);
+                  camera.left=cx-half*640/480;camera.right=cx+half*640/480;camera.bottom=cy-half;camera.top=cy+half;camera.updateProjectionMatrix();
+                  const pp=footPoints.map(ps=>ps.map(p=>p.clone().project(camera)));
+                  const out=pp.flat().filter(p=>Math.abs(p.x)>1||Math.abs(p.y)>1||Math.abs(p.z)>1).length;
+                  v.scene.visible=false;renderer.render(scene,camera);read(background);v.scene.visible=true;
+                  renderer.render(scene,camera);read(pixels);
+                  const changed=pp.map(ps=>{
+                    const box=new THREE.Box3().setFromPoints(ps);
+                    const x0=Math.max(0,Math.floor((box.min.x+1)*160)),x1=Math.min(319,Math.ceil((box.max.x+1)*160));
+                    const y0=Math.max(0,Math.floor((box.min.y+1)*120)),y1=Math.min(239,Math.ceil((box.max.y+1)*120));
+                    let n=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let j=(y*320+x)*4;if(pixels[j]!==background[j]||pixels[j+1]!==background[j+1]||pixels[j+2]!==background[j+2])n++;}
+                    return n;
+                  });
+                  images.push({frame:i,view,png:renderer.domElement.toDataURL('image/png').split(',')[1]});
+                  pointGeometry.setAttribute('position',new THREE.Float32BufferAttribute(all.flatMap(p=>p.toArray()),3));
+                  pointObject.visible=true;renderer.render(scene,camera);read(pixels);
+                  let markers=0;for(let j=0;j<pixels.length;j+=4)if(pixels[j]>230&&pixels[j+1]<35&&pixels[j+2]>230)markers++;
+                  // Diagnostic markers are tested on every frame; save the normal view only.
+                  pointObject.visible=false;
+                  imageChecks.push({frame:i,view,outside:out,modelPixelsInFootBounds:changed,markerPixels:markers});
+                }
+              }
+            }
+            pointGeometry.dispose();pointMaterial.dispose();renderer.dispose();renderer.domElement.remove();VRMUtils.deepDispose(v.scene);
+            return {model,id,frameCount:count,imageChecks,images};
+          };
+          JS
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          echo '<!doctype html><script type="module" src="/bundle.js"></script>' > index.html
+          cat > test.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const phase=process.argv[2];
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.measure==='function');
+            for(const model of ['sample0','sample1'])for(const id of ['60_01','60_02']){
+              const key=model+'-'+id;
+              const fixed=null;
+              const r=await p.evaluate(([m,i,c])=>window.measure(m,i,c),[model,id,fixed]);
+              if(r.frameCount<500||!r.imageChecks.length)throw Error('invalid render capture');
+              const {images,...report}=r;
+              fs.writeFileSync('evidence/'+key+'-image-checks.json',JSON.stringify(report));
+              fs.mkdirSync('evidence/'+key+'-views',{recursive:true});
+              for(const im of images)fs.writeFileSync('evidence/'+key+'-views/'+String(im.frame).padStart(4,'0')+'-'+im.view+'.png',Buffer.from(im.png,'base64'));
+              console.log('IMAGE_CHECKS',key,report.imageChecks.length,'outside',report.imageChecks.reduce((n,r)=>n+r.outside,0),'zeroModelPixels',report.imageChecks.filter(r=>r.modelPixelsInFootBounds.some(n=>n===0)).length,'zeroMarkerPixels',report.imageChecks.filter(r=>r.markerPixels===0).length);
+
+            }
+            if(errors.length)throw Error(errors.join(';'));
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/continuous-contact-http.log 2>&1 &
+          sleep 1
+          node --max-old-space-size=8192 test.mjs before
+      - name: Check all views without treating overlays as physical contact truth
+        run: |
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path('contact-test/evidence')
+          reports=[json.loads(f.read_text()) for f in sorted(p.glob('*-image-checks.json'))]
+          rows=[r for report in reports for r in report['imageChecks']]
+          bad=[r for r in rows if r['outside'] or min(r['modelPixelsInFootBounds'])==0 or r['markerPixels']==0]
+          print('IMAGE_SUMMARY',json.dumps(dict(views=len(rows),outside=sum(r['outside'] for r in rows),bad=len(bad),minimumChangedPixels=min(min(r['modelPixelsInFootBounds']) for r in rows))))
+          assert len(reports)==4 and len(rows)==4344
+          for report in reports:
+              n={'60_01':561,'60_02':525}[report['id']]
+              assert report['frameCount']==n
+              assert {(r['frame'],r['view']) for r in report['imageChecks']}=={(i,v) for i in range(n) for v in ('front','side')}
+          assert sum(r['frameCount'] for r in reports)==2172
+          assert not bad, bad[:10]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-frame-reference-images
+          path: contact-test/evidence/
+          if-no-files-found: error
