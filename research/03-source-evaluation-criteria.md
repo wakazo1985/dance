@@ -50,3 +50,17 @@
 |1/60_02|39.810→38.750|324.923→1091.271|21→314|42→681|
 足首/つま先の3次元速度を接地タグで重み付けした平均は全4条件改善。ただし最大速度・実メッシュ貫通は悪化する条件がある。公式の高さ5cmによる判定はVRM0の静止つま先骨が床から9.378cm、VRM1は3.760cmという骨位置差があり、VRM0補正前は連続接地サンプル0。分母ゼロを滑り0%合格とみなさない。実メッシュの接地点校正が必要。
 公式ベンチマークのSOMA v1.1 text-followingでは参照実収録Skate 1.711〜2.106cm/s、生成3.278〜4.573cm/s、Contact 0.972〜0.985（掲載6条件×2モデルの範囲）。これらは異なる骨格・素材・接地正解での集計値であり今回のVRMの合格上限へ直接転用しない。公式も実収録と生成を同一条件で比較する手順を取る。03-02において元収録と実VRMの接地点を合わせることが必要。旧不合格は維持。工程03-01未完了、本体変更なし。
+
+## 既出ゲームの残りの評価・設定照合
+|元ソース（工程01取得blobと一致）|確認した実装|工程03の扱い|
+|---|---|---|
+|[In-the-Browser game.js](https://github.com/JonJWong/In-the-Browser/blob/main/src/game/game.js#L320-L357) blob 19ff432a9d407295fc0caf42247ea5b4b48046fd|判定距離20/30/40/50/60、fps変数75|画面上の距離。msや実FPSの品質基準に転用しない。同時MISS欠落の既存記録を保持|
+|[4koneko renderer.js](https://github.com/koneko/4koneko/blob/master/rwk/renderer.js) blob 54300c8ffd945cf52305f81c6a2fe2c90132e53c|4レーン描画、ホールド表示|VRM/足接地/性能合格値なし。元描画比較に限定|
+|[Dance Game Godot game.gd](https://github.com/emirthab/dance-game-godot/blob/main/scripts/game.gd) blob 085a437589acc82d1702a8ba012de247df315a35|タイマー最小0.4秒、短縮量0.017秒、3MISS停止（既存実行済み）|ゲームルール。ユーザーの1MISS中断と異なるため不採用|
+|[Dance Duel main.js](https://github.com/wmasday/dance-duel/blob/main/main.js#L336-L380) blob 689db5507301de6a9e8f01c39aae6de6cb2e88c6|入力距離40px未満、10 PERFECT後の特殊ダンス10000ms|独自ゲームルール。入力から描画までの遅延や着拍ではない|
+|[threejs-osc-dance index.html](https://github.com/bntre/threejs-osc-dance/blob/b1593adaca51aac0899955e43a048b938db052c7/index.html) blob 246ee3b81f53efe15d78610793ac9c2d8dfcadb0|calculateTimescaleはクリップ時間と拍数から速度算出、additive重み下限0.01、subclipLoop既定30Hz|モーション合成の設定。MISSで完全中断する仕様と重み下限は衝突|
+|[JustMove game.js](https://github.com/yingwang/justmove/blob/main/game.js) blob 20639b372100c339cf90459af71bce8b6f0ff847|肩幅に対する頷き0.18/首振り0.15、各ポーズの座標比較を加重採点|2D動作検出の設定。VRMの物理的自然さの合否ではない|
+|[Clone Dance pose_extractor.py](https://github.com/algomlop/Clone-Dance/blob/main/pose_extractor.py) blob dee85a0c3d1b32631477d80da0a96ae003ad1163|動画FPSとフレーム番号から時刻を算出、関節角を抽出|評価用データの抽出。物理接地・入力応答の合格値なし|
+上記は確認したファイルに関する判断であり、リポジトリ全体に品質テストが存在しないとは断定しない。
+## 評価方式の整理
+比較の中心は元Beat Bricksの実ゲームテスト、MotionBricksの骨格契約、AnimStudio/video2mocap/Kimodoの元評価関数。入力判定はStepMania/StepFever、楽曲の拍検出はBeat Bricksとmir_eval、音声時計はStepFever/PULSEGRID/VirtuosoCircuit、入力と画面の遅延の測定はosu-frameworkの方式。すでに取得した元テスト合格を再利用する。全身の自然さ、接地、入力応答、同期を別の指標として扱う。実VRMダンスの普遍的な絶対合格値は確認できていないため、元収録・既存ゲームと同一条件の比較を根拠候補とし、数値の確定を03-02の基準データ確立と切り離さない。03-01の全資料照合はなお未完了（既存31件・追加資料の一部について元評価ファイルの追加確認が残る）。新規動作テストなし。
