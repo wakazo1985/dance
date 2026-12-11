@@ -1,0 +1,190 @@
+name: Research 03-03 - independent contact and release gate
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-independent-contact-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NVIDIA/soma-retargeter
+          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4
+          path: soma
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: freddysae0/video2mocap
+          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
+          path: mocap
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: sensor
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixed-mesh-vertex-tracks
+          run-id: 48787555504
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: vertices
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-contact-adapter
+          run-id: 48802867300
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: labels
+      - name: Evaluate original SOMA detector and conservative independent region agreement
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1 warp-lang==1.20.0 matplotlib
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import sys,json,pathlib,types,numpy as np,torch,warp as wp
+          sys.path[:0]=['soma','pressure','mocap/src']
+          from soma_retargeter.animation.contact_detection import detect_contacts_velocity_jerk
+          from video2mocap.process.contacts import detect_contacts,ContactConfig
+          from data import Contacts,FRAMERATE
+          from scipy.interpolate import interp1d
+          import metrics
+          wp.init();wp.set_device('cpu');torch.set_num_threads(2)
+          names=['left_front','right_front','left_back','right_back']
+          # Exact original classifiers; only their input contract is adapted.
+          def soma(points,fps):
+              p=np.asarray(points,np.float32)
+              tx=np.zeros((len(p),4,7),np.float32);tx[:,:,:3]=p;tx[:,:,6]=1
+              sk=types.SimpleNamespace(joint_names=names)
+              anim=types.SimpleNamespace(num_frames=len(p),sample_rate=fps)
+              out=detect_contacts_velocity_jerk(sk,anim,wp.transform_identity(),names,all_global_tx=tx,ramp_enabled=False,compute_segment_transforms=False)
+              return out.contacts>.5
+          def geometry(points,fps):
+              m=types.SimpleNamespace(fps=fps,skeleton=names,contacts={},fk=lambda:(points,None))
+              return np.column_stack([v for v in detect_contacts(m,names,ContactConfig(),up_axis=2).values()])
+          def stats(p,g):
+              p=np.asarray(p,bool);g=np.asarray(g,bool)
+              assert p.shape==g.shape
+              tp=int((p&g).sum());fp=int((p&~g).sum());fn=int((~p&g).sum());tn=int((~p&~g).sum())
+              return dict(tp=tp,fp=fp,fn=fn,tn=tn,f1=2*tp/(2*tp+fp+fn) if 2*tp+fp+fn else None)
+          def policies(network,s,geo):
+              # Agreement is a research candidate for permission to pin a region,
+              # NOT a replacement pressure classifier or an upstream function.
+              # Disagreement must remain visible rather than become a false claim
+              # of physical lift-off. No change to upstream thresholds.
+              return dict(network=network,soma=s,geometry=geo,network_and_soma=network&s,network_and_geometry=network&geo,all_agree=network&s&geo)
+          rows=[];allg=[];allp={}
+          files=sorted(pathlib.Path('sensor').glob('*.pt'));assert len(files)==22 and FRAMERATE==100
+          for f in files:
+              d=torch.load(f,map_location='cpu',weights_only=False)
+              points=d['positions'].float().numpy()[:,Contacts.JIDXS.reshape(-1).numpy()]
+              g=d['contacts'].bool().numpy().reshape(-1,4)
+              net=d['network'].bool().numpy().reshape(-1,4)
+              sm=soma(points,100);geo=geometry(points,100)
+              preds=policies(net,sm,geo)
+              for k,v in preds.items():allp.setdefault(k,[]).append(v)
+              allg.append(g)
+              rows.append(dict(sequence=f.stem,frames=len(g),metrics={k:stats(v,g) for k,v in preds.items()}))
+          g=np.concatenate(allg);assert len(g)==188800
+          total={}
+          # Both-air and per-region misses are measured separately. Agreement
+          # is not automatically accepted merely because it reduces false pins.
+          for k,v in allp.items():
+              p=np.concatenate(v)
+              total[k]=dict(overall=stats(p,g),regions={name:stats(p[:,i],g[:,i]) for i,name in enumerate(names)},both_feet_air_false_pin=int((p.any(1)&~g.any(1)).sum()),support_lost=int((~p.any(1)&g.any(1)).sum()),foot_states={state:int(np.sum(mask)) for state,mask in [('left_front_only_pred',p[:,0]&~p[:,2]),('right_front_only_pred',p[:,1]&~p[:,3]),('left_back_only_pred',p[:,2]&~p[:,0]),('right_back_only_pred',p[:,3]&~p[:,1])]})
+          print('SENSOR_GATE',json.dumps(total),flush=True)
+          pathlib.Path('evidence/sensor.json').write_text(json.dumps(dict(total=total,sequences=rows),indent=2))
+          # Actual fixed-ID VRM mesh tracks, not replicated ankle signals.
+          # The bind-pose lowest vertex is a reproducible proxy, not a measured
+          # pressure centre. Current region minimum is also compared separately.
+          vrm=[]
+          for f in sorted(pathlib.Path('vertices').glob('sample*-60_*.json')):
+              r=json.loads(f.read_text());n=len(r['frames'])
+              ids=r['vertexIDs'];counts=[len(ids[s]) for s in ('left','right')]
+              p=np.fromfile(f.with_suffix('.f32'),dtype='<f4').reshape(n,sum(counts),3)
+              mintracks=[];fixedtracks=[];start=0;tracks={}
+              for side,count in zip(('left','right'),counts):
+                  pts=p[:,start:start+count];start+=count
+                  for region in ('toe','heel'):
+                      ind=np.array([i for i,v in enumerate(ids[side]) if v['region']==region])
+                      assert len(ind)
+                      idx=ind[np.argmin(np.asarray(r['bindPositions'][side])[ind,1])]
+                      tracks[side,region]=(pts[:,idx],pts[np.arange(n),ind[pts[:,ind,1].argmin(1)]])
+              order=[('left','toe'),('right','toe'),('left','heel'),('right','heel')]
+              fixed=np.stack([tracks[k][0] for k in order],axis=1)
+              minimum=np.stack([tracks[k][1] for k in order],axis=1)
+              def zup(a):
+                  a=a.copy();a[:,:,1]-=r['floor'];a=a[:,:,[0,2,1]];a[:,:,1]*=-1;return a
+              lab=json.loads(pathlib.Path('labels',f.stem+'-before-predictions.json').read_text())
+              net=np.array(lab['tracks']['0'],bool).reshape(n,4)
+              assert np.allclose(lab['t'],[x['t'] for x in r['rows']],atol=1e-6,rtol=0)
+              out={}
+              for label,a in [('fixed_id',fixed),('region_minimum',minimum)]:
+                  a=zup(a);sm=soma(a,30);geo=geometry(a,30)
+                  # Exact 90-degree rotation: geometric methods should be invariant
+                  # apart from floating-point thresholds. Do not conceal differences.
+                  rot=a.copy();rot[:,:,0]=-a[:,:,1];rot[:,:,1]=a[:,:,0]
+                  pr=policies(net,sm,geo)
+                  out[label]=dict(counts={k:v.sum(0).tolist() for k,v in pr.items()},no_support={k:int((~v.any(1)).sum()) for k,v in pr.items()},soma_yaw_disagreement=int((sm!=soma(rot,30)).sum()),geometry_yaw_disagreement=int((geo!=geometry(rot,30)).sum()),soma_vs_network=int((sm!=net).sum()),geometry_vs_network=int((geo!=net).sum()))
+                  np.savez_compressed('evidence/'+f.stem+'-'+label+'.npz',**pr)
+              row=dict(model=r['model'],id=r['id'],frames=n,results=out);vrm.append(row);print('VRM_GATE',json.dumps(row),flush=True)
+          assert len(vrm)==4 and sum(r['frames'] for r in vrm)==2170
+          pathlib.Path('evidence/vrm.json').write_text(json.dumps(vrm,indent=2))
+          # Explicitly known geometry cases. Independent authored truth is not
+          # inferred from the methods being tested. Four-region static support,
+          # lifted foot, pivot, deliberate slide and jump. A moving grounded
+          # region can remain in pressure contact but must not become a pin.
+          fixtures=[]
+          n=120;t=np.arange(n)/30
+          base=np.array([[-.12,.10,0],[.12,.10,0],[-.12,-.10,0],[.12,-.10,0]])
+          for case in ('standing','left_support','right_support','heel_only','toe_only','pivot','slide','jump','stationary_air'):
+              a=np.repeat(base[None],n,axis=0);truth=np.ones((n,4),bool);pin=truth.copy()
+              if case=='left_support':a[:,[1,3],2]=.10;truth[:,[1,3]]=False;pin=truth.copy()
+              if case=='right_support':a[:,[0,2],2]=.10;truth[:,[0,2]]=False;pin=truth.copy()
+              if case=='heel_only':a[:,:2,2]=.10;truth[:,:2]=False;pin=truth.copy()
+              if case=='toe_only':a[:,2:,2]=.10;truth[:,2:]=False;pin=truth.copy()
+              if case=='pivot':
+                  a[:,2,1]=a[:,0,1]-.2*np.cos(t);a[:,2,2]=.2*np.sin(np.minimum(t,np.pi/2));truth[:,2]=False;pin=truth.copy()
+              if case=='slide':a[:,:,0]+=t[:,None]*.6;pin[:]=False
+              if case=='jump':a[:,:,2]=.2*np.sin(np.pi*np.linspace(0,1,n))[:,None];truth[1:-1]=False;pin=truth.copy()
+              if case=='stationary_air':a[:,:,2]=.2;truth[:]=False;pin=truth.copy()
+              sm=soma(a,30);geo=geometry(a,30)
+              # Known externally supplied release intent is distinct from predicted contact.
+              # A pin permission mask may only narrow contact, never fabricate it.
+              intent_allowed=pin.copy()
+              allowed=(sm&geo)&intent_allowed
+              assert not (allowed&~intent_allowed).any()
+              row=dict(case=case,soma_contact=stats(sm,truth),geometry_contact=stats(geo,truth),agreement_pin=stats(sm&geo,pin),explicit_intent_pin=stats(allowed,pin))
+              fixtures.append(row);print('KNOWN_GATE',json.dumps(row),flush=True)
+          pathlib.Path('evidence/fixtures.json').write_text(json.dumps(fixtures,indent=2))
+          # Preserve quality failures; explicit intent fixture is only an interface
+          # check, not automatic intent recognition. No synthetic success grants
+          # a real VRM gate pass and no 03-04 job is triggered.
+          PY
+          git -C soma diff --exit-code
+          git -C pressure diff --exit-code
+          git -C mocap diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-contact-gate
+          path: evidence/
+          if-no-files-found: error
