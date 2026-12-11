@@ -10,8 +10,8 @@
 | 4 | In-the-Browser | 元getMoneyScoreを抽出、50/100→50.00、負値→0 | 実画面・入力全体未実行 |
 | 5 | 4koneko | 元RendererをPIXIテストダブルで実行、4レーン・通常/ホールド3部品・消去 | 本物のPIXI描画未実行 |
 | 6 | PULSEGRID | 元buildChart 3BPM×3難度、judgeFor境界 | MIDI実曲と全ゲーム未実行 |
-| 7 | Dance Game Godot | [検査](https://github.com/wakazo1985/dance/actions/runs/48747570085) 結果未確定 | Godot3の元スクリプト、MISS状態を検査中 |
-| 8 | Yakuza Dancing Game | 同上、C#元関数＋Unity APIダブル | 実Unity描画未検証 |
+| 7 | Dance Game Godot | [検査](https://github.com/wakazo1985/dance/actions/runs/48747570085) [再実行成功](https://github.com/wakazo1985/dance/actions/runs/48747809832) Godot3.5.2で元GDScriptを実行、1・2回目MISS継続、3回目停止 | 1MISS即待機の要求とは異なる。元ゲーム全体は未実行 |
+| 8 | Yakuza Dancing Game | [再実行成功](https://github.com/wakazo1985/dance/actions/runs/48747809832) 元C#の切替、3種中Dance3を指定する範囲外バグ再現 | [補正版検査](https://github.com/wakazo1985/dance/actions/runs/48748236781) 結果未確定。Unity APIダブル、実描画なし |
 | 9 | Dance Duel | [ビルド](https://github.com/wakazo1985/dance/actions/runs/48740186753) 成功、元関数抽出で成功・誤キー・期限切れを確認 | MISSでダンス継続、通信と描画未検証 |
 | 10 | threejs-osc-dance | 元calculateTimescale 120/150/174で1/1.25/1.45（2秒4拍） | レイヤ合成と描画未実行 |
 | 11 | Beat Bricks Live | [元ブラウザ](https://github.com/wakazo1985/dance/actions/runs/48738239665) 10/10、[推論速度](https://github.com/wakazo1985/dance/actions/runs/48738834441) 20/20、12振付座標 | stage0のみ、元footlock.py自体は未実行 |
@@ -32,13 +32,16 @@
 | 資料 | 実行証拠 | 残る制約 |
 |---|---|---|
 | vrm-game-starter FootIK.ts/test | 6/6 [元テスト](https://github.com/wakazo1985/dance/actions/runs/48734559348) | ダンス接地とは用途が異なる |
-| ecctrl-vrm FootIK.ts | 同系統のソース比較のみ | 独立実行未実施 |
+| ecctrl-vrm FootIK.ts | [独立実行](https://github.com/wakazo1985/dance/actions/runs/48748318716) 元IKの共通6テストと異なる床高の両脚検査を追加 | 結果未確定 |
 | three-ws-motion ik.js/compose.js | 54/54 [元テスト](https://github.com/wakazo1985/dance/actions/runs/48734559348) | 実VRM適用とは別 |
 | Ekza Studio leg IK E2E | 実コード読解のみ | 元E2E未実行 |
 | walk-cycle-animation dance_cmu.py/check_dance.py | 3曲×6条件 [Chromium](https://github.com/wakazo1985/dance/actions/runs/48734559348) | 2Dのため3D VRMではない |
-| Rhythm-Dance SyncedDancer.cs | [検査](https://github.com/wakazo1985/dance/actions/runs/48747570085) 結果未確定 | Unity APIダブル、実描画なし |
+| Rhythm-Dance SyncedDancer.cs | [再実行成功](https://github.com/wakazo1985/dance/actions/runs/48747809832) 4方向・通常拍同期成功、拍飛びとイベント解除バグ再現 | [補正版検査](https://github.com/wakazo1985/dance/actions/runs/48748236781) 結果未確定。Unity APIダブル、実描画なし |
 | V2Fun animated-avatar.js | 元関数をThree.js/GLTFダブルで実行、hold/loop/fit、空clip/複数clip/骨なし/高さ異常7条件合格 | 実描画なし |
 | EDGE eval_pfc.py | [元関数](https://github.com/wakazo1985/dance/actions/runs/48746161322) 静止NaN、接地0、滑り11.1111。 [補正再検証](https://github.com/wakazo1985/dance/actions/runs/48746726258) 3/3合格、静止0、接地0、滑り11.1111 | Z-up30fps、実ダンスデータとY-up適応未検証 |
 
 ## 判定
 工程03継続。上流コードの検証結果を、現行ゲームの修正成功と混同しない。不合格の補正試作は検証用に隔離し、本実装は行わない。
+
+## 2026-12-11 追記
+初回Unity/Godot検査は環境構築失敗。暗黙System名前空間の無効化、Godot版表示の終了コード・インポート環境を修正して48747809832で2ジョブ成功。これは元コードの不具合の再現を含む成功であり、元の全挙動を合格とするものではない。Unity補正は独立CI内のみ、Godotの3MISSは仕様差として記録する。現行ゲーム・試作ブランチには触れない。
