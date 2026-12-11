@@ -32,9 +32,23 @@ jobs:
           cp index.html avatar.js _site/
           curl --fail --location --retry 3 --max-time 180 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o _site/assets/AvatarSample_A.vrm
           python -c "from pathlib import Path; p=Path('_site/assets/AvatarSample_A.vrm'); assert p.stat().st_size>1024 and p.open('rb').read(4)==b'glTF', 'Invalid VRM'"
+          mkdir -p _site/assets/beatbricks
+          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
+          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 3 "$base/web/$f" -o "_site/assets/beatbricks/$f"; done
+          for f in LICENSE NOTICE; do curl -fsSL --retry 3 "$base/$f" -o "_site/assets/beatbricks/$f"; done
+          python -c "import json,pathlib; p=pathlib.Path('_site/assets/beatbricks'); s=json.loads((p/'skeleton.json').read_text()); m=json.loads((p/'moves.json').read_text()); assert len(s['names'])==77 and len(m['routines'])==12; assert (p/'moves.bin').stat().st_size==m['count']*4*77*7*2; assert len(json.loads((p/'idle.json').read_text()))==64"
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Wait for uploaded artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 20); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx github-pages; then exit 0; fi
+            sleep 5
+          done
+          echo "Pages artifact metadata not visible yet"
       - uses: actions/deploy-pages@v4
         id: deployment
