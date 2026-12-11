@@ -1,0 +1,78 @@
+name: Research 03 - original foot-lock comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-lock.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: orangeduck/Motion-Matching
+          ref: 57b7250e0d34a4e456a34d47e24c2f05fdcc711e
+          persist-credentials: false
+          path: motion
+      - uses: actions/checkout@v4
+        with:
+          repository: orangeduck/GenoView-InverseKinematics
+          ref: 3b9920c7dd5436c5bc05f045002a64f085c69a9d
+          persist-credentials: false
+          path: geno
+      - name: Compile and execute unmodified upstream foot-lock functions
+        run: |
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/raysan5/raylib/5.5/src/raymath.h -o geno/raymath.h
+          python - <<'PY'
+          from pathlib import Path
+          m=Path('motion/controller.cpp').read_text()
+          a=m[m.index('void contact_reset('):m.index('// Rotate a joint to look')]
+          g=Path('geno/genoview.c').read_text()
+          b=g[g.index('static inline float Max('):g.index('// This is a safe version of QuaternionBetween')]
+          b+=g[g.index('void InertializeCubicUpdate('):g.index('// Offline Foot Sliding Removal')]
+          Path('motion/check.cpp').write_text('#include <cstdio>\n#include <cassert>\n#include "spring.h"\n'+a+r'''
+          struct Foot {
+            bool state,lock; vec3 p,v,point,target,op,ov;
+            void reset(vec3 x){contact_reset(state,lock,p,v,point,target,op,ov,x,vec3(),false);}
+            void step(vec3 x,bool c){contact_update(state,lock,p,v,point,target,op,ov,x,c,0.15f,0.0f,0.05f,1.f/60);}
+          };
+          int main(){
+            Foot l,r;l.reset(vec3(-.2f,0,0));r.reset(vec3(.2f,0,0));
+            for(int i=0;i<120;i++){l.step(vec3(-.2f+.04f*i/119,0,0),true);r.step(vec3(.2f,.1f,0),false);}
+            float ld=length(l.p-vec3(-.2f,0,0));
+            printf("MOTION hold left_error_m=%.8f left_locked=%d right_locked=%d\n",ld,l.lock,r.lock);
+            assert(l.lock&&!r.lock&&ld<.001f);
+            for(int i=0;i<120;i++){l.step(vec3(-.1f,.1f,0),false);r.step(vec3(.2f,0,0),true);}
+            float le=length(l.p-vec3(-.1f,.1f,0));
+            printf("MOTION swap left_error_m=%.8f left_locked=%d right_locked=%d\n",le,l.lock,r.lock);
+            assert(!l.lock&&r.lock&&le<.001f);
+            r.step(vec3(.6f,0,0),true);assert(!r.lock);
+            puts("MOTION PASS 3/3");
+          }
+          ''')
+          Path('geno/check.c').write_text('#include <stdio.h>\n#include <stdbool.h>\n#include <assert.h>\n#define RAYMATH_STATIC_INLINE\n#include "raymath.h"\n'+b+r'''
+          void step(FootLockingState* s,Vector3 p,bool c){UpdateFootLockingState(s,p,c,0,1.f/60,.15f,.05f,.15f);}
+          int main(){
+            FootLockingState l,r;ResetFootLockingState(&l,(Vector3){-.2f,0,0});ResetFootLockingState(&r,(Vector3){.2f,0,0});
+            for(int i=0;i<120;i++){step(&l,(Vector3){-.2f+.04f*i/119,0,0},true);step(&r,(Vector3){.2f,.1f,0},false);}
+            float ld=Vector3Distance(l.position,(Vector3){-.2f,0,0});
+            printf("GENO hold left_error_m=%.8f left_locked=%d right_locked=%d\n",ld,l.locked,r.locked);
+            assert(l.locked&&!r.locked&&ld<.001f);
+            for(int i=0;i<120;i++){step(&l,(Vector3){-.1f,.1f,0},false);step(&r,(Vector3){.2f,0,0},true);}
+            float le=Vector3Distance(l.position,(Vector3){-.1f,.1f,0});
+            printf("GENO swap left_error_m=%.8f left_locked=%d right_locked=%d\n",le,l.locked,r.locked);
+            assert(!l.locked&&r.locked&&le<.001f);
+            step(&r,(Vector3){.6f,0,0},true);assert(!r.locked);
+            puts("GENO PASS 3/3");
+          }
+          ''')
+          PY
+          g++ -std=c++17 -O2 motion/check.cpp -o /tmp/mm-lock
+          gcc -std=c99 -O2 geno/check.c -lm -o /tmp/geno-lock
+          /tmp/mm-lock
+          /tmp/geno-lock
+          git -C motion diff --exit-code
+          git -C geno diff --exit-code
