@@ -57,3 +57,54 @@ Walk Cycle Animationのブラウザテストのログから転記。Lは元プ�
 
 ## 6. 残作業・判定
 工程03第1回は主要6プロジェクトの実コード検査を実行した。工程01/02で挙げた全資料の実行確認が済んだわけではない。StepMania、Godot/Unity系、threejs-osc-dance、公式VRM/VRMA、Motion Matching/GenoView、Groovy/JustMove/Clone Dance、NVIDIAの実推論、Ekza等の独立実行は未実施。threejs-osc-danceの公開ページは取得したがアニメーション操作は未実施。PULSEGRID公開ページは通常WEB取得不可、実コードを直接検査した。利用許諾調査は今回の工程目的に含めない。工程03全体は未完了と判定する。本実装へ進まない。
+
+## 7. 第2回・第3回実行（2026-12-11）
+
+### 実AIモデルと公式テストの再検証
+[初回03B](https://github.com/wakazo1985/dance/actions/runs/48735668310) / [再検証03B](https://github.com/wakazo1985/dance/actions/runs/48736004176) / [03C実行](https://github.com/wakazo1985/dance/actions/runs/48735948996)。
+03B初回は元のテスト自体は全合格したが、npm installが元のpackage-lock.jsonのバージョン表記を0.3.0から0.3.1へ変更し、変更なし検査で失敗した。03Bの調査専用workflowのみnpm ciに修正し、再実行で3ジョブ全て成功した。元のアルゴリズム・テストは変更しない。
+
+| 実行対象 | 結果 |
+|---|---|
+| pixiv three-vrm 52e006029a3180f004a3fcbcdbfe2cb8ee193d89 | 16ファイル、119テスト合格、2 TODO（未実装・合格に含めない） |
+| Groovy 7aebdba8cc4a94251598a973e6e6996350df1300 | scoring/pose 7ファイル、86/86合格 |
+| Beat Bricks Live 37e82202319dab6cfab775fae4d7a52eed41441a | test_port、test_beats、test_model 全合格 |
+| ONNX fp16 モデル | SHA256 6c9f78e23decbda8e1cfd1b0cc96980ea4b24b3ca2c808d03b058f48f82fc9ef、7トークン一致、Pythonとの最大位置差1.1cm（元基準3cm未満） |
+| CPU実推論 | 初回262ms、再検証150ms（各ウォームアップ後1回、分布や利用者PCの性能を保証しない） |
+| JS/Python encode差 | 最大6.6e-5（許容2e-4） |
+| JS/Python decode差 | 位置6.0e-7 m、端点補正後7.7e-7 m（参照出力入力時） |
+| beat検出 | 100 BPMの原曲から99.4 BPM、38拍の着拍時刻差中央値7ms |
+
+前回の125件と今回の119+86件で単体テスト330件合格（再実行分を重複集計しない）。Beat Bricksの検査は別集計。CPU推論時間は100msの反応開始目標を超えるため、描画初動と推論結果を分離する設計を試作する。
+
+### 公式VRMAローダーで実モデルを比較
+[03C vrma-dance job](https://github.com/wakazo1985/dance/actions/runs/48735948996/job/149816293508) / [測定JSON・スクリーンショット4枚のZIP](https://github.com/wakazo1985/dance/actions/runs/48735948996/artifacts/16497370147)。
+three 0.180.0、@pixiv/three-vrmおよびthree-vrm-animation 3.5.3。VRM0 AvatarSample_AとVRM1公式Constraint_Twist_Sample、CMUの2本（固定open-vrma revision）を組み合わせ、公式loader・createVRMAnimationClip・AnimationMixerでChromium上の実際の骨格に適用。30Hzでサンプリング。4条件全合格。独立した比較ハーネスでありゲーム本体の変更ではない。
+
+| VRM | CMU | サンプル | 左足累積移動 m | 右足累積移動 m | 左大腿最大角変化 度 | 右大腿最大角変化 度 | 左上腕最大角変化 度 | 右上腕最大角変化 度 | 非有限値 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 60_01 | 559 | 19.238 | 18.027 | 110.86 | 99.28 | 143.53 | 120.94 | 0 |
+| 0 | 60_02 | 524 | 19.816 | 17.997 | 103.18 | 68.48 | 157.47 | 150.59 | 0 |
+| 1 | 60_01 | 559 | 19.655 | 18.322 | 110.86 | 99.28 | 143.53 | 120.94 | 0 |
+| 1 | 60_02 | 524 | 20.471 | 18.527 | 103.18 | 68.48 | 157.47 | 150.59 | 0 |
+
+合計2166サンプル、各23トラック。測定した足の累積移動はワールド空間であり腰・ルートの移動も含む。足だけの動作量と誤認しない。大腿・上腕の局所回転変化により両側の独立した回転を確認した。足裏・接地中の滑り・床貫通、服/髪の貫通、動作自然さ、元ASF/AMCとの差は未検査。スクリーンショットは保存したが目視検査を実施したとは報告しない。測定は参照再生であり入力連動の実装ではない。
+
+### Beat Bricks Liveの元ゲームを実ブラウザで実行
+[original-game job](https://github.com/wakazo1985/dance/actions/runs/48735948996/job/149816293049)。元のtest_game.mjs --stages 0を使用。Chrome・WASM×4・Web Worker・実ONNX。Rainbowステージ1つとモデル障害復旧テスト。
+| 実測 | 結果 |
+|---|---|
+| 拍上の入力成功 | 17/17 |
+| AI生成セグメント | 26 |
+| 最長の静止 | 0.03秒 |
+| 連続フレームの腰の最大移動 | 9.4cm（元基準15cm未満） |
+| 障害注入後 | 再起動1回、status ok、再開後AI生成16件 |
+| ブラウザ例外 | 0 |
+元の9チェックは合格。元ゲームは対戦要素があり入力がなくてもAIモーション生成を続けるため、そのままのゲーム仕様は採用しない。全6ステージ中1ステージのみを実行。MISS即割込み・単独プレイ・VRM転送は別検証を要する。
+
+### 他の元コードを直接実行した比較
+- JustMove game.js blob 20639b372100c339cf90459af71bce8b6f0ff847 の landmarksToAvatarOpts を抽出して合成ランドマークを入力。左足首のみ変化→左出力0.2147217、右出力0。右のみ変化→左0、右0.2147217（正規化2D座標の差）。左右の独立性を確認。実カメラ/3D適用未検査。
+- threejs-osc-dance index.html blob 246ee3b81f53efe15d78610793ac9c2d8dfcadb0 の calculateTimescale を実行。2.4秒クリップを4拍に合わせ、120/150/174 BPMで速度1.2/1.5/1.74、再生長2/1.6/1.37931秒、理論誤差最大2.22e-13ms。計算式の確認であり実際のレンダリング着拍測定ではない。
+
+### 進捗
+第1回6件に追加し、公式VRM/Groovyの元テスト、Beat Bricksの実推論と元ゲーム、JustMoveの関数、threejs-osc-danceの拍速度計算を実行した。公式VRMA適用は4条件を完了。残るStepMania/Godot/Unity系・Motion Matching/GenoView・Ekza・Clone Dance等の実行検証は未完。工程03全体を完了とはしない。ゲーム本体・既存公開設定は変更せず、03B/03Cの調査ワークフローと報告を追加した。既存のPages workflowはmainのpushで別途起動する。
