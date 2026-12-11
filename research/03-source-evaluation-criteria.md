@@ -24,3 +24,18 @@
 4. 拍検出は元ゲームのBPM/中央値とmir_evalを併記。音と画面の同期、入力→描画の遅延とは別に計測する。
 5. 未確定：連続VRMの実支持点の許容滑り・貫通、ダンス中の重心と自然さ、入力→描画の上限、音声映像同期、最低FPS、拍F値の合格下限。元ゲームの実測または公開評価条件と照合して根拠を確定するまで正式な合否にしない。
 03-01進行中。既存ゲーム・上位ロードマップは未変更。今回は元ソースの確認と基準表の作成であり、新規動作テストではない。
+
+## 追加照合：入力反応・描画・音声映像
+- [osu-framework TestSceneLatency.cs](https://github.com/ppy/osu-framework/blob/fe47c276c0e980b9e5eee2ac27bcf2a33ee281b3/osu.Framework.Tests/Visual/Performance/TestSceneLatency.cs) blob f80c34047482113e398f9dc34d491dd302aa5c8f：入力で画面を白くしVSync/VRR/2x/4x/8x/無制限・スレッド方式・GPU負荷0〜1000を切替。入力から物理表示の測定用で、固定合格msはない。
+- [osu-framework FrameTimeDisplay.cs](https://github.com/ppy/osu-framework/blob/fe47c276c0e980b9e5eee2ac27bcf2a33ee281b3/osu.Framework/Graphics/Performance/FrameTimeDisplay.cs) blob 6a8ec6008692c8d6d083ee5b76a2f687dfdf91eb：FPS、処理時間（Sleep/SwapBuffer除く）、jitterを分離し10Hzで表示。最低30FPSの合格閾値はない。
+- [VirtuosoCircuit clock.test.ts](https://github.com/naltinbas/VirtuosoCircuit/blob/9770fa94058175cc8b986f25e294cbf0279ea185/tests/clock.test.ts) blob 4512deffb2431d2eee2301abc78933e6442da09e：20回の停止再開でドリフト0、速度変更と逆変換の一致。偽時計を用いるため実音響の証拠ではない。[calibration.test.ts](https://github.com/naltinbas/VirtuosoCircuit/blob/9770fa94058175cc8b986f25e294cbf0279ea185/tests/calibration.test.ts) blob 27c814b5b039f6b35eb5e0f92240fc4e8346b056：出力遅延30msを差し引く、2.5MAD外れ値除外、中央値オフセット、画面拍位相。入出力の補正方法を比較できるが固定の物理遅延合格値なし。
+- [AIST++ Google Research](https://research.google/blog/music-conditioned-3d-dance-generation-with-aist/)：音楽と3D動作のBeatAlign、動作品質と多様性は別評価。元データ・評価実装との照合は未完了。[EDGE eval_pfc.py](https://github.com/Stanford-TML/EDGE/blob/17c3428669ed6733edd9d8c66f7dc62060b8e46d/eval/eval_pfc.py) blob acce16af71775bc7b694b8ad9bf624adb6b5f34e：30Hz、Z-up、両足の足首/つま先最小水平変位と正規化骨盤加速度の積。PFCは単一の接地判定でも普遍的合格値でもない。既存のゼロ除算問題も維持。
+## 元ゲームの動作連続性評価を既存実測VRMデータに再適用
+入力：[Kimodo比較artifact](https://github.com/wakazo1985/dance/actions/runs/48774661620/artifacts/16517778259)、4素材2170フレーム×補正前後、各54関節。実VRM正規化骨格の [x,y,z,qx,qy,qz,qw] 配列を元Beat Bricks test_game.mjsの__motionへ渡した。poseAtのみ保存済みデータを返すアダプター。Node v22.16.0で実行。元関数の本文・30Hz・閾値は変更しない。
+|モデル|素材|補正前最大骨盤移動m|補正後最大骨盤移動m|停止秒（前/後）|元連続性2項目|
+|---|---|---:|---:|---:|---|
+|VRM0|60_01|0.06562063109574996|0.06562065154801021|0/0|合格|
+|VRM0|60_02|0.09681093516998618|0.09681093787886923|0/0|合格|
+|VRM1|60_01|0.06649432968178144|0.06649434930925012|0/0|合格|
+|VRM1|60_02|0.09809996163425816|0.09809994815855226|0/0|合格|
+全8データでjump<0.15m/still<1sを満たした。元関数の静止判定は全骨のqxとlocalYのみを比較するため、全身の自然さ・全角度の静止判定を保証しない。保存データへの再評価であってゲームE2E・描画・入力反応・物理接地の検査ではない。先行の接地4条件不合格を取り消さない。入力遅延等の正式基準は未確定、03-01進行中。
