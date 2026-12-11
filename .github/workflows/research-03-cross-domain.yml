@@ -1,0 +1,39 @@
+name: Research 03 - cross-domain contact algorithms
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-cross-domain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  animation-editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Sheggyb/AnimStudio
+          ref: f61e3e08019a6223f10aceb5bc5df7fd9416c459
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node tests/run.js contacts
+      - run: git diff --exit-code -- src tests
+  film-mocap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: freddysae0/video2mocap
+          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -v tests/test_core.py
+      - run: git diff --exit-code -- src tests
