@@ -1,0 +1,97 @@
+name: Research 03 - VRMA retarget measurement
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-vrma.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retarget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare independent official loader comparison
+        run: |
+          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p assets evidence
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm' -o assets/sample0.vrm
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm' -o assets/sample1.vrm
+          for id in 60_01 60_02; do
+            curl -fsSL --retry 2 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.vrma" -o "assets/$id.vrma"
+          done
+          sha256sum assets/*
+          cat > index.html <<'HTML'
+          <!doctype html><meta charset="utf-8">
+          <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","@pixiv/three-vrm":"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"/node_modules/@pixiv/three-vrm-animation/lib/three-vrm-animation.module.js"}}</script>
+          <script type="module">
+          import * as THREE from 'three';
+          import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+          import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+          import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();
+          loader.register(p=>new VRMLoaderPlugin(p));
+          loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);
+          const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(640,640);document.body.append(renderer.domElement);
+          scene.background=new THREE.Color(0x334155);scene.add(new THREE.HemisphereLight(0xffffff,0x555555,3));
+          const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(2,3,4);scene.add(light);
+          const floor=new THREE.GridHelper(6,24);scene.add(floor);
+          const names=['hips','head','chest','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftHand','rightHand'];
+          window.measure=async(model,id)=>{
+            const [m,a]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+id+'.vrma')]);
+            const v=m.userData.vrm,animation=a.userData.vrmAnimations[0];if(!v||!animation)throw Error('load');
+            VRMUtils.rotateVRM0(v);scene.add(v.scene);v.update(0);v.scene.updateMatrixWorld(true);
+            const box=new THREE.Box3().setFromObject(v.scene),h=box.max.y-box.min.y;v.scene.position.y-=box.min.y;
+            camera.position.set(0,h*.55,h*2.1);camera.lookAt(0,h*.5,0);
+            const clip=createVRMAnimationClip(animation,v),mixer=new THREE.AnimationMixer(v.scene);mixer.clipAction(clip).play();
+            const bones=Object.fromEntries(names.map(n=>[n,v.humanoid.getRawBoneNode(n)]));
+            const metric={};let nonfinite=0;const count=Math.floor(clip.duration*30);
+            for(let i=0;i<=count;i++){
+              mixer.setTime(Math.min(i/30,clip.duration-1e-6));v.update(0);v.scene.updateMatrixWorld(true);
+              for(const [name,b] of Object.entries(bones)){if(!b)continue;
+                const p=b.getWorldPosition(new THREE.Vector3()),q=b.getWorldQuaternion(new THREE.Quaternion());
+                if(![...p.toArray(),...q.toArray()].every(Number.isFinite))nonfinite++;
+                const r=metric[name]??={distance:0,rotationRad:0,minY:Infinity,maxY:-Infinity,previous:null,prevQ:null};
+                if(r.previous){r.distance+=p.distanceTo(r.previous);r.rotationRad+=q.angleTo(r.prevQ);}
+                r.minY=Math.min(r.minY,p.y);r.maxY=Math.max(r.maxY,p.y);r.previous=p;r.prevQ=q;
+              }
+            }
+            for(const r of Object.values(metric)){delete r.previous;delete r.prevQ;}
+            mixer.setTime(Math.min(1,clip.duration*.5));v.update(0);v.scene.updateMatrixWorld(true);renderer.render(scene,camera);
+            const screenshot=renderer.domElement.toDataURL('image/png');
+            scene.remove(v.scene);VRMUtils.deepDispose(v.scene);
+            return {model,id,version:v.meta.metaVersion,frames:count+1,duration:clip.duration,tracks:clip.tracks.length,metric,nonfinite,screenshot};
+          };
+          HTML
+          cat > test.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const p=await b.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+          try{
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.measure==='function');
+            let failed=false;
+            for(const model of ['sample0','sample1'])for(const id of ['60_01','60_02']){
+              const r=await p.evaluate(([m,i])=>window.measure(m,i),[model,id]);const img=r.screenshot;delete r.screenshot;
+              fs.writeFileSync('evidence/'+model+'-'+id+'.png',Buffer.from(img.split(',')[1],'base64'));
+              fs.writeFileSync('evidence/'+model+'-'+id+'.json',JSON.stringify(r,null,2));
+              const required=['leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','hips'];
+              const pass=r.nonfinite===0&&required.every(n=>r.metric[n]?.rotationRad>.01)&&r.metric.leftFoot.distance>.01&&r.metric.rightFoot.distance>.01;
+              console.log('VRMA_RESULT',JSON.stringify({...r,pass}));failed||=!pass;
+            }
+            console.log('PAGE_ERRORS',JSON.stringify(errors));if(failed||errors.length)process.exitCode=1;
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/vrma-http.log 2>&1 &
+          node test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vrma-retarget-evidence
+          path: evidence/
+          if-no-files-found: ignore
