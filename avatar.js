@@ -148,34 +148,48 @@ function setWorldQuaternion(bone, worldQuat) {
        if(p.y<feet[k].y+.025&&ds[k]<.25)candidates[k].push({o,i,y:p.y});
      }
    });
-   legs.forEach((l,k)=>{const low=Math.min(...candidates[k].map(x=>x.y));l.sole=candidates[k].filter(x=>x.y<=low+.025);if(l.sole.length<3)throw Error('Missing sole mesh '+l.side);l.rest=feet[k].clone();});
+   legs.forEach((l,k)=>{const low=Math.min(...candidates[k].map(x=>x.y));l.sole=candidates[k].filter(x=>x.y<=low+.025);if(l.sole.length<3)throw Error('Missing sole mesh '+l.side);l.rest=feet[k].clone();l.restQ=l.foot.getWorldQuaternion(Q());});
    return {hip,legs,center:feet[0].clone().add(feet[1]).multiplyScalar(.5),mode:null};
  }
  function soleMin(l){let min=Infinity;for(const {o,i} of l.sole){o.skeleton.update();min=Math.min(min,o.localToWorld(o.getVertexPosition(i,V())).y)}return min}
  function moveHip(hip,delta){const p=hip.getWorldPosition(V()).add(delta);hip.position.copy(hip.parent.worldToLocal(p));hip.updateWorldMatrix(false,true)}
+
+ // Contact locks follow the independent per-foot state / lock / release design
+ // of orangeduck/Motion-Matching controller.cpp contact_update.
+ // Deterministic phase-based anchors for this loop prototype; actual generated
+ // motion contact labels and stateful transitions remain for the next integration.
  function groundPose(mode,phase){
    const g=rig.ground;if(!g)return;const {hip,legs,center}=g,floorY=-.006;
    vrm.scene.updateMatrixWorld(true);
    const p=legs.map(l=>l.foot.getWorldPosition(V())),low=legs.map(soleMin);
    if(low.some(x=>!Number.isFinite(x)))return;
-   const targets=p.map(v=>v.clone());const base=Math.min(...low),shift=floorY-base;
-   if(mode==='groove'){
-     // Wide alternating two-foot ready stance. Each foot is an independent IK target.
-     const theta=phase*Math.PI*2,side=Math.sin(theta),half=Math.max(.11,rig.ratio*.12);
-     for(let k=0;k<2;k++){
-       const sign=Math.sign(legs[k].rest.x-center.x)|| (k===0?1:-1);
-       targets[k].x=center.x+sign*half;
-       targets[k].z=legs[k].rest.z;
-       const lift=.020*Math.max(0,k===0?-side:side);
-       targets[k].y=p[k].y+floorY-low[k]+lift;
-     }
-     moveHip(hip,V().set(side*.045,Math.min(shift,0)-.045,0));
-   }else{
-     targets.forEach(t=>t.y+=shift);
-     moveHip(hip,V().set(0,shift-.018,0));
+   const theta=phase*Math.PI*2,side=Math.sin(theta),half=Math.max(.11,rig.ratio*.12);
+   const targets=p.map(v=>v.clone()),lifts=[0,0],anchors=legs.map((l,k)=>{
+     const sign=Math.sign(l.rest.x-center.x)||(k===0?1:-1);
+     return V().set(center.x+sign*half,0,l.rest.z);
+   });
+   const steps=['legwork','steptouch','zanku','kick','hips'].includes(mode);
+   for(let k=0;k<2;k++){
+     const swing=Math.max(0,k===0?-side:side);
+     // Feet retain their fixed support points; only the airborne foot travels.
+     const amp=mode==='groove'?.014:mode==='legwork'?.12:mode==='kick'?.14:mode==='zanku'?.09:mode==='steptouch'?.07:mode==='hips'?.05:.009;
+     lifts[k]=amp*swing;
+     const travel=steps?.06*swing*swing:0;
+     targets[k].x=anchors[k].x+(anchors[k].x-center.x>0?1:-1)*travel;
+     targets[k].z=anchors[k].z+(steps?.07*swing*swing:0);
+     targets[k].y=p[k].y+floorY-low[k]+lifts[k];
    }
+   // Retain source upper-body motion, but constrain pelvis to the support area.
+   const hp=hip.getWorldPosition(V()),dx=center.x+side*.045-hp.x;
+   moveHip(hip,V().set(dx,Math.min(floorY-Math.min(...low),0)-.045,0));
    const axis=V().set(1,0,0).applyQuaternion(vrm.scene.getWorldQuaternion(Q()));
-   for(let k=0;k<2;k++){const l=legs[k];solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis)}
+   // Keep foot orientation stable during support; correct sole clearance
+   // again after the orientation adjustment, using the real skinned mesh.
+   for(let k=0;k<2;k++){
+     const l=legs[k];setWorldQuaternion(l.foot,l.restQ);solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);
+     setWorldQuaternion(l.foot,l.restQ);
+     for(let j=0;j<2;j++){const delta=floorY+lifts[k]-soleMin(l);if(Math.abs(delta)<.0005)break;targets[k].y=l.foot.getWorldPosition(V()).y+delta;solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);}
+   }
    vrm.nodeConstraintManager?.update();vrm.scene.updateMatrixWorld(true);
  }
  
