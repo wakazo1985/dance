@@ -1,0 +1,111 @@
+name: Research 03-01 - renderer browser initialization repair
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-renderer-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repository: koneko/4koneko
+            ref: 7d52f8a6e4c6e86b1e2a4b3533a49cfc2bf43717
+            name: pixi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare real browser and original rendering dependencies
+        run: |
+          npm install --prefix /tmp/harness --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 pixi.js@6.3.2
+          /tmp/harness/node_modules/.bin/playwright install --with-deps chromium
+          mkdir -p evidence
+          if [ "${{ matrix.name }}" = pixi ]; then
+            cp /tmp/harness/node_modules/pixi.js/dist/browser/pixi.js rwk/contract-pixi.js
+            cat > rwk/contract.html <<'HTML'
+          <!doctype html><body><script src="contract-pixi.js"></script><script src="renderer.js"></script><script src="utils.js"></script><script src="long.js"></script>
+          <script>
+          var screenWidth=1280,screenHeight=960,globalInitialStartTime=0,longNoteDevelopmentCounter=0;
+          var app=new PIXI.Application({width:1280,height:960,preserveDrawingBuffer:true,backgroundAlpha:0});
+          document.body.appendChild(app.view);
+          var renderer=new Renderer(),game={ms:0,globalSpeed:1,longNoteStartMS:[]};
+          window.measure=async()=>{
+            const lanes=Array.from({length:4},(_,i)=>renderer.createLane(getXFromLaneNum(i),100,0xffffff));
+            const notes=Array.from({length:4},(_,i)=>renderer.createNote(getXFromLaneNum(i),250));
+            const hold=new LongNote(game,1,5,0,0,800);
+            for(let i=0;i<70;i++){game.ms=i*16;hold.update()}
+            const live=[...lanes,...notes,hold.startNote,hold.endNote,...hold.middleNotes].filter(x=>x&&!x.destroyed);
+            await Promise.all(live.map(x=>x.texture.baseTexture.valid?Promise.resolve():new Promise((res,rej)=>{x.texture.baseTexture.once('loaded',res);x.texture.baseTexture.once('error',rej)})));
+            app.render();
+            if(new Set(lanes.map(x=>x.x)).size!==4||!hold.startNote||!hold.endNote||!hold.middleNotes.length)throw Error('missing lane or hold part');
+            const pixels=app.renderer.extract.pixels(app.stage);
+            const visible=pixels.filter((x,i)=>i%4===3&&x>0).length;
+            if(!visible)throw Error('no actual drawn pixels');
+            return {lanes:lanes.length,notes:notes.length,start:!!hold.startNote,end:!!hold.endNote,middle:hold.middleNotes.length,visible};
+          };
+          </script>
+          HTML
+          else
+            cat > contract.js <<'JS'
+          import Arrow from './src/game/arrow.js';
+          import Options from './src/game/options.js';
+          import Game from './src/game/game.js';
+          window.measure=async()=>{
+            const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=960;document.body.append(canvas);
+            window.ctx=canvas.getContext('2d');
+            const game=Object.create(Game.prototype);
+            game.arrows=['left','down','up','right'].map(direction=>new Arrow({...Options.arrowOpts(),direction,imgUrl:'assets/images/quarter.png',position:[70,400]}));
+            game.targets=['left','down','up','right'].map(direction=>new Arrow({...Options.targetOpts(),direction}));
+            await Promise.all([...game.arrows,...game.targets].map(x=>x.img.decode()));
+            game.life=50;game.darkened=0;
+            game.drawLifebar();game.fillLifebar();game.drawArrows();game.drawTargets();
+            const data=ctx.getImageData(0,0,1280,960).data;
+            const visible=data.filter((x,i)=>i%4===3&&x>0).length;
+            const lanes=game.arrows.map(x=>x.pos[0]);
+            if(new Set(lanes).size!==4||!visible)throw Error('original four-lane renderer empty');
+            return {lanes,targets:game.targets.length,visible};
+          };
+          JS
+            /tmp/harness/node_modules/.bin/esbuild contract.js --bundle --outfile=contract-bundle.js
+            echo '<!doctype html><script src="contract-bundle.js"></script>' > contract.html
+          fi
+      - name: Execute original drawing methods with actual textures and browser
+        run: |
+          cat > /tmp/harness/run.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const p=await b.newPage({viewport:{width:1280,height:960}}),errors=[];
+            p.on('pageerror',e=>{errors.push(String(e));console.error('PAGE_ERROR',e.stack)});p.on('requestfailed',r=>console.error('REQUEST_FAILED',r.url(),r.failure()));
+            await p.goto(process.argv[2]);if(errors.length)throw Error(errors.join(';'));await p.waitForFunction(()=>typeof window.measure==='function');
+            const r=await p.evaluate(()=>window.measure());
+            await p.screenshot({path:process.cwd()+'/evidence/render.png'});
+            if(errors.length)throw Error(errors.join(';'));
+            console.log('ORIGINAL_RENDER',JSON.stringify(r));
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/source-render-http.log 2>&1 &
+          sleep 1
+          if [ "${{ matrix.name }}" = pixi ]; then
+            node /tmp/harness/run.mjs http://127.0.0.1:8766/rwk/contract.html
+          else
+            node /tmp/harness/run.mjs http://127.0.0.1:8766/contract.html
+          fi
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renderer-${{ matrix.name }}
+          path: evidence/
+          if-no-files-found: warn
