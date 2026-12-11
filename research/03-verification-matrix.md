@@ -151,3 +151,6 @@
 - [初回実音声検査](https://github.com/wakazo1985/dance/actions/runs/48769921162) 失敗。Tone.rawContextをネイティブAudioWorkletNodeのコンストラクタへ渡す検査側の型不一致で、測定開始前に停止。Tone公式Context.addAudioWorkletModule/createAudioWorkletNodeおよびTone.connectを使用するよう検査コードのみ修正。元AudioPlayer.ts・音声サンプル・合格基準は維持。[再検査](https://github.com/wakazo1985/dance/actions/runs/48770271242)。未確定、ゲーム本体未変更。
 
 - [実音声再検査合格](https://github.com/wakazo1985/dance/actions/runs/48770271242/job/149932303630)。元StepFever AudioPlayer/Tone.js/Chromium、44100Hzの実WebAudio出力をAudioWorkletで計測。400ms停止：音声時計400.544ms進行、124ブロック無音0/欠落0、時計差1.11e-13ms。1200ms停止：1198.730ms進行、399ブロック無音0/欠落0、時計差2.22e-13ms。一時停止誤差0ms、300ms再開後298.957ms進行、pageErrors 0。合格条件全件達成。PULSEGRIDの逐次発音の遅延に対し、事前デコード済み音源と音声時計を比較候補とする。実スピーカー出力、長時間の実楽曲、実ゲーム入力と表示の同期は未測定。工程03の公開コード比較であり本体未変更。
+
+## 工程03再開：実VRMの連続接地比較
+- 工程03の完了判定は撤回済み（[暫定集計](03-comparison-handoff.md)）。[連続接地検査](https://github.com/wakazo1985/dance/actions/runs/48771620817) を追加。公式VRMAのCMU60_01/60_02×VRM0/1の全連続フレームを取得、公式正規化骨格の実寸法を元Beat Bricks foot_lock/NVIDIA IKへ渡す。元処理のmax_drift=.25のみ既検査候補として設定。上半身・腰の軌跡は保持。補正前後で左右足首とスキンウェイトで抽出した足メッシュ頂点を比較し、5cm以内・床貫通1cm以内を検査。接地イベントは元の推定タグ、最下点の頂点固定はピボットを含む近似なので別記録。元foot_lockはXZの足首固定のみであり、床高さの改善を保証しない。結果未確定。失敗した反復骨盤補正方式は使用しない。ゲーム本体未変更。
