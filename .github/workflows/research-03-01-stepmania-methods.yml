@@ -1,0 +1,137 @@
+name: Research 03-01 - full upstream hold and character update methods
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-stepmania-methods.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-methods:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact upstream files and extract entire methods
+        run: |
+          mkdir -p /tmp/stepmania-ref
+          cd /tmp/stepmania-ref
+          base=https://raw.githubusercontent.com/stepmania/stepmania/7cbaff8ce2dcbede32dd3d6f3f2d8fafeafd674e/src
+          curl -fsSL --retry 3 "$base/Player.cpp" -o Player.cpp
+          curl -fsSL --retry 3 "$base/DancingCharacters.cpp" -o DancingCharacters.cpp
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for name,sha,marker in [('Player.cpp','3bfecf3de568530ead5662f4e872bc555e157157','void Player::UpdateHoldNotes('),('DancingCharacters.cpp','69b6e7b2cea703a48cbb42b4077c02ede5433b41','void DancingCharacters::Update(')]:
+              data=Path(name).read_bytes()
+              assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==sha
+              s=data.decode();i=s.index(marker);end=s.index('\n}',i)+2
+              Path(name+'.h').write_text(s[i:end])
+          PY
+          cat > check.cpp <<'CPP'
+          #include <algorithm>
+          #include <cassert>
+          #include <climits>
+          #include <cmath>
+          #include <cstdio>
+          #include <stdexcept>
+          #include <string>
+          #include <vector>
+          #define ASSERT(x) assert(x)
+          #define FAIL_M(x) throw std::runtime_error("source invalid subtype")
+          #define DEFAULT_FAIL(x) default: throw std::runtime_error("source invalid subtype")
+          #define SCALE(x,a,b,c,d) ((c)+((x)-(a))*((d)-(c))/((b)-(a)))
+          #define CLAMP(x,a,b) x=std::clamp(x,a,b)
+          #define FOREACH_PlayerNumber(p) for(int p=0;p<2;p++)
+          // Only engine dependencies are test doubles. Both complete upstream
+          // method bodies are compiled verbatim. Values below are fixture inputs.
+          enum TapNoteSubType {TapNoteSubType_Invalid,TapNoteSubType_Hold,TapNoteSubType_Roll};
+          enum HoldNoteScore {HNS_None,HNS_Held,HNS_LetGo,HNS_Missed};
+          enum TapNoteScore {TNS_None,TNS_Miss,TNS_W1};
+          enum TimingWindow {TW_Hold,TW_Roll,TW_Checkpoint};
+          enum {PC_HUMAN,PC_AUTOPLAY};using PlayerNumber=int;using GameInput=int;
+          float MAX_HOLD_LIFE=1;
+          bool IMMEDIATE_HOLD_LET_GO=true,COMBO_BREAK_ON_IMMEDIATE_HOLD_LET_GO=true,REQUIRE_STEP_ON_HOLD_HEADS=true,SCORE_MISSED_HOLDS_AND_ROLLS=false;
+          int BRIGHT_GHOST_COMBO_THRESHOLD=10;
+          struct TapNote {
+            int iDuration=100,iKeysoundIndex=-1;
+            TapNoteSubType subType=TapNoteSubType_Hold;
+            struct {TapNoteScore tns=TNS_W1,earlyTns=TNS_None;} result;
+            struct {bool bHeld=false,bActive=false;float fOverlappedTime=0,fLife=1;HoldNoteScore hns=HNS_None;int iLastHeldRow=-1,iCheckpointsHit=0,iCheckpointsMissed=0;} HoldResult;
+          };
+          struct TrackRowTapNote {int iTrack,iRow;TapNote* pTN;};
+          struct PS {int m_PlayerNumber=0,m_PlayerController=PC_HUMAN,m_mp=0;};
+          struct PSS {bool m_bDisqualified=false;unsigned m_iCurCombo=0;};
+          struct Score {float active=0;void HandleHoldActiveSeconds(float s){active+=s;}};
+          struct NoteField {int flashes=0;void DidHoldNote(int,HoldNoteScore,bool){flashes++;}};
+          struct KeySound {void SetProperty(const char*,float){}};
+          template<class T> struct Preference{static Preference* GetPreferenceByName(const char*){return nullptr;}T Get(){return T();}};
+          struct Style {void StyleInputToGameInput(int t,int,std::vector<GameInput>&g){g={t};}};
+          struct Song {float GetFirstBeat(){return 0;}};
+          struct Game {
+            struct{float m_fCurBPS=2,m_fSongBeat=-4;bool m_bFreeze=false,m_bDelay=false;}m_Position;
+            struct{struct{float m_fMusicRate=1;}v;auto& GetCurrent(){return v;}}m_SongOptions;
+            bool m_bGameplayLeadIn=false;Song song;Song* m_pCurSong=&song;
+            Style style;Style* GetCurrentStyle(int){return &style;}
+            bool IsPlayerEnabled(int p){return p==0;}
+          }game,*GAMESTATE=&game;
+          struct Input{bool keys[4]={true,true,true,true};bool IsBeingPressed(std::vector<GameInput> g,int){return keys[g.at(0)];}}input,*INPUTMAPPER=&input;
+          struct Stats {struct{bool m_bUsedAutoplay=false;}m_CurStageStats;}stats,*STATSMAN=&stats;
+          struct Player{
+            PS ps;PS* m_pPlayerState=&ps;PS* GetPlayerState(){return &ps;}
+            PSS pss;PSS* m_pPlayerStageStats=&pss;
+            Score score;Score* m_pPrimaryScoreKeeper=&score;Score* m_pSecondaryScoreKeeper=nullptr;
+            NoteField nf;NoteField* m_pNoteField=&nf;
+            std::vector<KeySound>m_vKeysounds;bool m_bTickHolds=false;
+            int breaks=0,judgments=0,scored=0;
+            float GetWindowSeconds(TimingWindow w){return w==TW_Roll?.5f:w==TW_Checkpoint?.1f:.25f;}
+            void IncrementMissCombo(){breaks++;}
+            void SetHoldJudgment(TapNote&,int){judgments++;}
+            void HandleHoldScore(TapNote&){scored++;}
+            void UpdateHoldNotes(int,float,std::vector<TrackRowTapNote>&);
+          };
+          #include "Player.cpp.h"
+          float CAMERA_SWEEP_DISTANCE=2,CAMERA_SWEEP_DISTANCE_VARIANCE=1,CAMERA_SWEEP_PAN_Y_RANGE_DEGREES=40,CAMERA_STILL_LOOK_AT_HEIGHT=1,
+          CAMERA_SWEEP_PAN_Y_VARIANCE_DEGREES=20,CAMERA_SWEEP_HEIGHT_VARIANCE=1,CAMERA_SWEEP_LOOK_AT_HEIGHT=2,
+          CAMERA_STILL_DISTANCE=4,CAMERA_STILL_DISTANCE_VARIANCE=1,CAMERA_STILL_PAN_Y_RANGE_DEGREES=30,CAMERA_STILL_HEIGHT_VARIANCE=1;
+          int AMM_BEATS_TIL_NEXTCAMERA=8,randomChoice=0;
+          int RandomInt(int){return randomChoice;} int RandomInt(int,int){return 0;} int Neg1OrPos1(){return 1;}
+          struct Character{float time=0;std::vector<std::string>played;void Update(float x){time+=x;}void PlayAnimation(const char*s){played.emplace_back(s);}};
+          struct DancingCharacters{
+            Character c[2];Character* m_pCharacter[2]={&c[0],&c[1]};
+            float m_CameraPanYStart=0,m_CameraPanYEnd=0,m_fThisCameraEndBeat=100,m_fThisCameraStartBeat=0,m_CameraDistance=0,m_fCameraHeightStart=0,m_fCameraHeightEnd=0,m_fLookAtHeight=0;
+            void Update(float);
+          };
+          #include "DancingCharacters.cpp.h"
+          void near(float a,float b){assert(std::abs(a-b)<1e-5);}
+          void hold(Player&p,TapNote&n,int row,float dt){std::vector<TrackRowTapNote>v{{0,0,&n}};p.UpdateHoldNotes(row,dt,v);}
+          int main(){
+            {Player p;TapNote n;hold(p,n,10,.1f);assert(n.HoldResult.bHeld&&n.HoldResult.bActive);near(n.HoldResult.fLife,1);input.keys[0]=false;hold(p,n,20,.1f);near(n.HoldResult.fLife,.6f);input.keys[0]=true;hold(p,n,30,.1f);near(n.HoldResult.fLife,1);hold(p,n,100,.1f);assert(n.HoldResult.hns==HNS_Held&&p.judgments==1);hold(p,n,101,.1f);assert(p.judgments==1);}
+            {Player p;TapNote n;input.keys[0]=false;hold(p,n,10,.25f);assert(n.HoldResult.hns==HNS_LetGo&&p.breaks==1);input.keys[0]=true;}
+            {Player p;TapNote n;n.result.tns=TNS_Miss;hold(p,n,100,.25f);assert(n.HoldResult.hns==HNS_Missed);}
+            {Player p;TapNote n;n.result.tns=TNS_None;n.result.earlyTns=TNS_W1;hold(p,n,10,.1f);assert(n.HoldResult.bActive);}
+            {Player p;TapNote a,b;std::vector<TrackRowTapNote>v{{0,0,&a},{1,0,&b}};input.keys[1]=false;p.UpdateHoldNotes(10,.1f,v);assert(!a.HoldResult.bHeld&&!b.HoldResult.bHeld);near(a.HoldResult.fLife,.6f);near(b.HoldResult.fLife,.6f);input.keys[1]=true;p.UpdateHoldNotes(20,.1f,v);assert(a.HoldResult.bHeld&&b.HoldResult.bHeld);}
+            {Player p;TapNote n;n.subType=TapNoteSubType_Roll;hold(p,n,10,.25f);near(n.HoldResult.fLife,.5f);hold(p,n,20,.25f);assert(n.HoldResult.hns==HNS_LetGo);}
+            {Player p;TapNote n;p.m_bTickHolds=true;n.HoldResult.iCheckpointsHit=2;hold(p,n,100,.1f);assert(n.HoldResult.hns==HNS_Held);}
+            {Player p;TapNote n;p.m_bTickHolds=true;n.iDuration=2;hold(p,n,2,.01f);assert(n.HoldResult.hns==HNS_Held);}
+            {Player p;TapNote n;REQUIRE_STEP_ON_HOLD_HEADS=false;n.result.tns=TNS_None;hold(p,n,10,.1f);assert(n.HoldResult.bActive);REQUIRE_STEP_ON_HOLD_HEADS=true;}
+            {Player p;TapNote n;p.ps.m_PlayerController=PC_AUTOPLAY;hold(p,n,10,.1f);assert(stats.m_CurStageStats.m_bUsedAutoplay&&p.pss.m_bDisqualified&&n.HoldResult.bHeld);}
+            // Original delayed LetGo branch: record the source behavior, do not
+            // modify it or treat the absence of a terminal result as a pass.
+            {Player p;TapNote n;IMMEDIATE_HOLD_LET_GO=false;input.keys[0]=false;hold(p,n,100,.25f);std::printf("HOLD_DELAYED_END_RESULT %d life %.3f\\n",int(n.HoldResult.hns),n.HoldResult.fLife);assert(n.HoldResult.hns==HNS_None);IMMEDIATE_HOLD_LET_GO=true;input.keys[0]=true;}
+            DancingCharacters d;
+            d.Update(.1f);near(d.c[0].time,.09375f);near(d.c[1].time,0);
+            game.m_bGameplayLeadIn=true;d.Update(.1f);assert(d.c[0].played.size()==1&&d.c[0].played[0]=="warmup");d.Update(.1f);assert(d.c[0].played.size()==1);
+            float prev=d.c[0].time;game.m_Position.m_bFreeze=true;d.Update(.1f);near(d.c[0].time,prev);near(d.m_CameraPanYStart,4);game.m_Position.m_bFreeze=false;
+            game.m_Position.m_bDelay=true;d.Update(.1f);near(d.c[0].time,prev);near(d.m_CameraPanYStart,8);game.m_Position.m_bDelay=false;
+            game.m_Position.m_fSongBeat=0;d.Update(.1f);assert(d.c[0].played.back()=="dance"&&d.c[1].played.back()=="dance");
+            prev=d.c[0].time;game.m_Position.m_fCurBPS=10;game.m_SongOptions.v.m_fMusicRate=.5f;d.Update(.1f);near(d.c[0].time-prev,.075f);
+            d.m_fThisCameraEndBeat=1;game.m_Position.m_fSongBeat=9;randomChoice=5;d.Update(.1f);near(d.m_fThisCameraStartBeat,8);near(d.m_fThisCameraEndBeat,16);near(d.m_CameraDistance,2);
+            game.m_Position.m_fSongBeat=17;randomChoice=0;d.Update(.1f);near(d.m_CameraDistance,4);
+            std::puts("STEPMANIA_FULL_METHODS hold/roll/group/early/miss/checkpoint/autoplay/duplicate and character state/freeze/delay/rate/camera fixtures complete");
+          }
+          CPP
+          g++ -std=c++17 -O2 -Wall -Wextra check.cpp -o check
+          ./check
