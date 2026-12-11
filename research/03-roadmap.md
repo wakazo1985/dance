@@ -58,3 +58,5 @@ VRM0.x/1.0のVRoidが、待機時から両足でリズムを取り、成功入�
 |[AnimStudio contacts.test.js](https://github.com/Sheggyb/AnimStudio/blob/f61e3e08019a6223f10aceb5bc5df7fd9416c459/tests/contacts.test.js)|補正後maxSlide 5mm未満かつ元の20%未満、sink 2mm未満、ループ差身長比0.5%未満、待機足首移動1cm未満|元の歩行・静止テスト専用。元footReportの定義とデータ条件で再現し、連続VRMダンスへの妥当性を別途検証|
 |[Motion Matching controller.cpp](https://github.com/orangeduck/Motion-Matching/blob/main/controller.cpp)|ik_foot_height 2cm|足の基準高さ設定。床貫通の許容誤差ではない|
 03-01の合格条件に、出典/固定版/関数/単位/評価対象/元テスト/適用限界の対応表を追加。各数値が処理パラメータ、元テストの合否、実測性能、ユーザー要求のどれかを明記。未調査の正式基準（実描画反応、着拍、フレームレート、実ダンス接地、重心、拍検出等）は「未確定」とする。元コードから数値が見つからない場合、他ゲーム・CG・研究の実測と元評価を調査し、根拠ある候補を提示する。無断決定しない。旧暫定基準での不合格ログは保存する。工程03-01未完了、他工程未移行。
+
+- [元コードの評価基準詳細台帳](03-source-evaluation-criteria.md) を追加。Beat Bricksの実ゲームテスト・拍検出、MotionBricksのモデル契約、CG/Mocapの接地指標、Groovy、Kimodo、mir_evalを照合。正式基準未確定の項目は引き続き03-01で調査する。
