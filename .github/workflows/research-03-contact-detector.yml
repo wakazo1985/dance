@@ -119,4 +119,28 @@ jobs:
               assert c[:,1].all()
               assert bool(c[10:-10,0].all())==(speed<.15)
           print('DETECTOR_PASS 14 fixtures, independent legs; slow movement below original threshold remains contact')
+          # Isolated comparison: original velocity detector plus height above each
+          # foot's calibrated floor. Do not modify upstream code or game files.
+          def combined(pos,floor):
+              return detect(pos)&(pos[:,:,1]-np.asarray(floor)[None,:]<=.025)
+          for side in (0,1):
+              for duration in (.5,1.,3.,5.):
+                  p=np.zeros((600,2,3))
+                  t=np.arange(600)/60
+                  phase=np.clip((t-1)/duration,0,1)
+                  p[:,side,0]=.30*(1-np.cos(np.pi*phase))/2
+                  p[:,side,1]=.12*np.sin(np.pi*phase)
+                  c=combined(p,[0,0])
+                  active=(phase>.1)&(phase<.9)
+                  assert (~c[active,side]).all() and c[:,1-side].all()
+                  print('HEIGHT_GATE_SWING',side,duration,float((~c[active,side]).mean()))
+          # Calibrated floor offset and stationary planted feet must be retained.
+          p=np.zeros((600,2,3));p[:,:,1]=[.03,.07]
+          assert combined(p,[.03,.07]).all()
+          # Distinguish slow ground-level sliding: height cannot tell intended
+          # glides from unwanted skating; explicitly retain this limitation.
+          p[:,0,0]=np.arange(600)/60*.05
+          c=combined(p,[.03,.07])
+          assert c[:,0].all()
+          print('HEIGHT_GATE_PASS 8 swing fixtures plus 2 floor fixtures; slow ground slide remains ambiguous')
           PY
