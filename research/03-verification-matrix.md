@@ -128,3 +128,5 @@
 
 - [人間収録基準の実行結果](https://github.com/wakazo1985/dance/actions/runs/48763381073) 4/4実行成功、2170フレーム、ブラウザエラー0、必須11骨の回転量すべて非ゼロ、左右足の総移動量も非ゼロ、最大脚長誤差0.000037054m。8本MP4と全軌跡JSONをartifact 16510604893から取得、各動画0–5秒の1秒間隔48コマを抽出・目視。両脚、両腕、腰の連動が見える。ただしfrontというファイル名の動画は実際には背面向き（カメラ方向の符号誤り）、連続動画そのものの自然さの合格判定はしていない。
 - 同じ軌跡と元motion.jsonのcontact→liftイベントをローカルで照合した暫定足首水平変位: VRM0 60_01 左14/26・右13/28が5cm以内、60_02 左15/24・右7/22。VRM1 60_01 左12/26・右13/28、60_02 左14/24・右7/22。全95/200区間、最大0.4488m。元タグは推定であり、足首はピボットで動くため、実接地面の滑りと同義ではない。元実収録も公式リターゲット後の接地精度を自動保証しない。工程03の比較結果として保持。ゲーム本体は変更しない。
+## 上下半身レイヤーの実コード比較
+- [元threejs-osc-dance index.html](https://github.com/bntre/threejs-osc-dance/blob/b1593adaca51aac0899955e43a048b938db052c7/index.html) のinitMove/subclipLoop/startBaseMove/changeAdditiveMove/updateAdditiveActionTimescale/updateAdditiveActionPhaseと元setup_michelle.js/constants.jsを取得。実Michelle GLBのSambaDance、Three.js r180の実AnimationMixerとChromium描画で検査する[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48764492141)。120/150/174 BPM×上半身/下半身6条件、対象外の関節回転を維持できるか、元レイヤーマスクの重複、速度、重みを測定。元のGUI更新のみダブル、リターゲットは行わず同じ元モデルを使用。結果未確定。VRMでの合成とリアルタイム生成の品質は別。本体未変更。
