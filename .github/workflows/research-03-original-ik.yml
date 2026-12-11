@@ -16,7 +16,7 @@ jobs:
           python-version: '3.12'
       - name: Execute original Python footlock and NVIDIA IK on CPU
         run: |
-          pip install numpy warp-lang
+          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'
           mkdir -p beatbricks motionbricks/animation motionbricks/utils
           b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
           n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
@@ -34,7 +34,7 @@ jobs:
           wp.set_device("cpu")
           spec=json.load(open("skeleton.json"))
           ref=np.asarray(spec["ref"],dtype=np.float32)
-          sk=Skeleton(spec["names"],spec["parents"],[wp.transform(*row) for row in ref])
+          sk=Skeleton(spec["names"],spec["parents"],[wp.transform(*row[:3], *row[3:]) for row in ref])
           meta=json.load(open("moves.json"))
           J=len(ref)
           frames=np.repeat(ref[None,:,:],60,axis=0)
