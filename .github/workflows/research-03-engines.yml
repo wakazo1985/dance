@@ -1,0 +1,139 @@
+name: Research 03 - Godot and Unity source behavior
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-engines.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unity-functions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: |
+          dotnet new console --no-restore -o /tmp/unity-check
+          cd /tmp/unity-check
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/DominikEndrych/Yakuza-Dancing-Game/fe27aeb3a6b0442730891f65ddcb2b836500ca1d/Yakuza%20Dancing%20Game/Assets/Scripts/DancerController.cs' -o DancerController.cs
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/reakain/Rhythm-Dance/4a985c73f8a536dc34b42e1da2e266f017650674/Rhythm-Dance/Assets/Rhythm-Dance/Scripts/SyncedDancer.cs' -o SyncedDancer.cs
+          git hash-object DancerController.cs SyncedDancer.cs
+          cat > Stubs.cs <<'CS'
+          using System;
+          using System.Collections.Generic;
+          namespace UnityEngine {
+            public class RangeAttribute : Attribute {public RangeAttribute(float a,float b){}}
+            public class SerializeField : Attribute {}
+            public class MonoBehaviour { public Animator testAnimator=new Animator();public T GetComponent<T>() where T:class => (testAnimator as T)!; public T GetComponentInChildren<T>() where T:class => (testAnimator as T)!;}
+            public struct AnimatorStateInfo {public int fullPathHash;}
+            public class Animator {
+              public List<string> triggers=new(); public bool playBeat; public float speed=1,phase;public int plays;
+              public void SetTrigger(string s)=>triggers.Add(s);
+              public void SetBool(string s,bool b)=>playBeat=b;
+              public bool GetBool(string s)=>playBeat;
+              public AnimatorStateInfo GetCurrentAnimatorStateInfo(int i)=>new AnimatorStateInfo{fullPathHash=123};
+              public void Play(int hash,int layer,float normalizedTime){phase=normalizedTime;plays++;}
+            }
+            public static class Random {public static int Next;public static float Range(float a,float b)=>0;public static int Range(int a,int b)=>Next;}
+            public static class Debug{public static void Log(object s){}}
+          }
+          namespace RhythmDance {
+            public class Conductor {
+              public static Conductor instance=new();
+              public enum ConductorState {Stop,Play}
+              public ConductorState currentState;
+              public int currentPose;
+              public float songPositionInBeats;
+              public static event Action? ConductorStateChange,PosePressed;
+              public static void State()=>ConductorStateChange?.Invoke();
+              public static void Pose()=>PosePressed?.Invoke();
+            }
+          }
+          CS
+          cat > Program.cs <<'CS'
+          using System;
+          using System.Reflection;
+          using RhythmDance;
+          void Check(bool b,string s){if(!b)throw new Exception(s);}
+          void Call(object o,string name)=>o.GetType().GetMethod(name,BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(o,null);
+          void Set(object o,string name,object v)=>o.GetType().GetField(name,BindingFlags.NonPublic|BindingFlags.Instance)!.SetValue(o,v);
+          var d=new DancerController();Call(d,"Awake");Set(d,"_switchProbability",1f);Set(d,"_numberOfAnimations",3);
+          UnityEngine.Random.Next=0;d.ChangeAnimation();d.ChangeAnimation();
+          Check(d.testAnimator.triggers[0]=="Dance0"&&d.testAnimator.triggers[1]=="Dance1","repeat branch");
+          UnityEngine.Random.Next=2;d.ChangeAnimation();d.ChangeAnimation();
+          Check(d.testAnimator.triggers[3]=="Dance3","last index bug not reproduced");
+          Console.WriteLine("YAKUZA repeat handling passes; out-of-range Dance3 for 3 animations reproduced");
+          var s=new SyncedDancer();Call(s,"Start");Call(s,"OnEnable");
+          Conductor.instance.currentState=Conductor.ConductorState.Play;Conductor.State();
+          for(int i=0;i<4;i++){Conductor.instance.currentPose=i;Conductor.Pose();Check(s.animator.triggers[^1]=="Pose"+(i+1)+"Press","pose mapping");}
+          Conductor.instance.songPositionInBeats=1;Call(s,"Update");Check(Math.Abs(s.animator.phase-.5f)<1e-6,"phase");
+          Conductor.instance.songPositionInBeats=2;Call(s,"Update");Check(s.animator.phase==0,"loop");
+          Conductor.instance.songPositionInBeats=9;Call(s,"Update");Check(s.animator.phase>1,"jump bug");
+          Call(s,"OnDisable");int n=s.animator.triggers.Count;Conductor.Pose();Check(s.animator.triggers.Count==n+1,"unsubscribe bug");
+          Console.WriteLine("SYNCED 4 direction triggers and normal beat loop pass; large beat jump and delegate unsubscribe defects reproduced");
+          CS
+          dotnet run
+  godot-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: emirthab/dance-game-godot
+          ref: 593d1f8841e5646d6bbc25e7ca775b2c27ccdacc
+          persist-credentials: false
+      - name: Run actual GDScript in Godot 3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y godot3-server
+          godot3-server --version
+          timeout 180 godot3-server --path . --editor --quit > /tmp/import.log 2>&1 || { tail -80 /tmp/import.log; exit 1; }
+          cat > research_check.gd <<'GD'
+          extends SceneTree
+          func _init():
+              call_deferred("check")
+          func check():
+              var game = Spatial.new()
+              game.set_script(load("res://scripts/game.gd"))
+              var score = Label.new()
+              score.name = "score"
+              game.add_child(score)
+              var spawn = Spatial.new()
+              spawn.name = "Spawn"
+              game.add_child(spawn)
+              get_root().add_child(game)
+              game.set_process(false)
+              assert(game.stop == true)
+              assert(game.mistake == 0)
+              assert(game.current_velocity == 1)
+              game.stop = false
+              for i in range(2):
+                  var body = Spatial.new()
+                  spawn.add_child(body)
+                  game.keys.append("a")
+                  game._on_area_body_entered(body)
+                  assert(game.mistake == i + 1)
+                  game._process(0)
+                  assert(not game.stop)
+                  yield(self, "idle_frame")
+              var balici = Spatial.new()
+              balici.name = "balici"
+              game.add_child(balici)
+              var audio = AudioStreamPlayer.new()
+              audio.name = "AudioStreamPlayer"
+              game.add_child(audio)
+              var last = Spatial.new()
+              spawn.add_child(last)
+              game.keys.append("a")
+              game._on_area_body_entered(last)
+              game._process(0)
+              assert(game.stop)
+              assert(game.mistake == 0)
+              print("GODOT PASS actual script: first two misses continue; third stops")
+              quit()
+          GD
+          timeout 60 godot3-server --path . --script research_check.gd 2>&1 | tee /tmp/godot-test.log
+          grep -q 'GODOT PASS' /tmp/godot-test.log
+          ! grep -q 'SCRIPT ERROR' /tmp/godot-test.log
