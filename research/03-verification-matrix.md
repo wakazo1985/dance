@@ -141,3 +141,7 @@
 ## PULSEGRID 音声時計と入力同期の追加実行
 - [測定JSON](03-pulsegrid-clock-results.json) 元audio.js/songs.js/chart.js/game.jsを固定commit 1a42d2e082cdf3890b4fca886484973db49df0e2から取得し、元のAudioEngine.playTimeline/_pump、Game.start/songTimeAt/songTimeOfEvent/_press/_resolve/pause/resumeを実行。4曲×4テンポ×3難易度=48条件、60696音楽イベント重複・欠落なし、1920入力PERFECT、通常時のスケジュール誤差0、イベント時計・再開誤差は浮動小数丸めのみ。音声時計/性能時計は制御された入力、音声発音と描画はダブル。実音響・ハードウェア出力の遅延は未計測。
 - 400msのスケジューラ停止では3イベントが同じ1.352秒に遅れて発火（252/152/52ms遅延）。元の25msタイマー・120ms先読みだけでは重負荷時の音声同期を保証できない。譜面・イベント時刻計算は採用候補、逐次音声スケジューラは単独採用しない。StepFeverの音声時計と事前デコード済み音源方式を比較候補とする。工程03継続、ゲーム本体未変更。
+
+## StepFever音声時計比較
+- [元AudioPlayer時計検査](03-stepfever-clock-results.json) 固定commit bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268のAudioPlayer.tsを型構文のみ除去して実行。Tone.Playerと時計はテストダブル。再生時間5条件×時計ポーリング停止25/400/1200ms、15/15で時計・停止・復帰一致。実際のTone.js再生や音響出力は未検証。元コードは事前読み込みTone.Player方式で、PULSEGRIDの逐次発音とは異なる。
+- 実ChromiumのAudioWorkletによる事前読み込み音源のサンプル時刻比較を試みたが、実行環境のローカルHTTPアクセスがERR_BLOCKED_BY_ADMINISTRATORで停止。npmレジストリも名前解決不可。実音声の同期は未測定であり、合格扱いにしない。工程03継続、本体未変更。
