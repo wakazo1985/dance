@@ -47,7 +47,7 @@
 |17|VRoid公式|VRM仕様・モデル参照、実行関数なし。|
 |18|CMU ASF/AMC/C3D|実収録60Hz（対象2件）、C3D mm、AMC元単位換算0.0254/0.45 m、足マーカーと骨点別、圧力なし。|
 |19|open-vrma cmu2vrma/analyze|配布BVH120Hz相当から30Hz VRMA、先頭T-pose除外、推定区間ラベル、実時間の約2倍速。|
-|20|Groovy comparePoses|get torso frame、2Dランドマーク正規化、角度/相対位置/速度。3D物理正解にしない。|
+|20|Groovy comparePoses|torso frame、2Dランドマーク正規化、角度/相対位置/速度。3D物理正解にしない。|
 |21|JustMove landmarksToAvatarOpts|2Dランドマーク、肩幅正規化、左右別腕脚、共通腰位置。奥行き欠落。|
 |22|Clone Dance extract_from_video/_calculate_angles|動画フレーム/FPS→時刻、2D/推定3D座標と関節角。計測範囲を区別。|
 |23|GitHub Pages|静的Web公開、commit/artifact/HTTP。動作品質の測定器ではない。|
@@ -66,7 +66,7 @@
 |36|SOMA Retargeter detect_contacts_velocity_jerk/project_foot_landmarks|Z-up m、世界tx [T,J,7] xyzw、heel/toe局所点とsole normal、速度/jerk、フレームレート。VRMのcalibrationが必要。|
 |37|GMR retarget|SMPLX入力辞書body→position,quaternion、MuJoCoロボットqpos、Z-up、wxyz。mink制約。VRM直接適用しない。|
 |38|footskate_reducer DatasetInference/BasicTemporalModel|OpenPose Body25, T×25×3、hip基準、下半身16点、7時刻×16×2入力、4確率0.5閾値。動画2DからVRM3Dへ直接入力しない。|
-|39|IK-test solveTwoBone|位置・脚長・目標/pole、到達可能距離clamp。元fixtureと実VRMを分離。|
+|39|IK-test twoBoneIK/FootContact|world位置・脚長・目標/pole、到達可能距離clamp、接地位置と速度・dt/halflife。足ごとの単一支点固定で踵/前足部4領域は未実装。元fixtureと実VRMを分離。|
 |40|Kimodo correct_motion/FootSkateFromContacts|Y-up m、wxyz回転、親子骨長固定、root targetとfullBodyMask、4足信号。metricは[T,J,3]と長さ、fps、6接地ではToeEnd除外。|
 |41|osu-framework TestSceneLatency/FrameTimeDisplay|入力イベント→画面変化、GPU/refresh負荷、FPS/frame time/jitter。元C#フレームワークでありWebに直接移植しない。|
 |42|VirtuosoCircuit clock/calibration|時計、出力遅延、停止再開、中央値校正。偽時計単体と実音響を分離。|
