@@ -158,3 +158,7 @@
 ## ダンスゲーム以外の追加WEB調査
 - [連続接地失敗](https://github.com/wakazo1985/dance/actions/runs/48771620817)：4条件不合格、補正後最大足首44.59cm、足メッシュ同一頂点74.41cm、床貫通17.76cm。足首固定単独は不足。頂点移動は支点変更も含む。
 - [追加WEB調査と実コード照合](03-cross-domain-contact-research.md)：新規7リポジトリ、6件の関連実コード取得・確認（残り1件はツリー・概要）。ブラウザCG制作、映像制作、足圧研究、汎用アニメーション、ロボット動作変換の接地・全身IK方式。AnimStudio/video2mocapの元テストを独立実行する[検査ログ](https://github.com/wakazo1985/dance/actions/runs/48772770958)。結果未確定、元ゲーム未変更、工程03未完了。
+
+- [異分野元テスト](https://github.com/wakazo1985/dance/actions/runs/48772770958) AnimStudio 6/6、video2mocap 17/17合格。元コード無変更。実VRMへの転送は別検査。
+- [先行つま先固定比較](https://github.com/wakazo1985/dance/actions/runs/48772344649) 元IKテスト成功、実VRM4条件は全不合格。最大足首変位44.37cm、同一メッシュ頂点72.62cm、床貫通19.94cm。旧方式の再試行を停止。
+- AnimStudioの元findContacts/plantFeet/solveTwoBoneをVRMAの正規化骨格に接続する独立比較[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48773025372)。VRMの骨名を明示する接続のみ追加。旧基準・4条件維持、結果未確定。ゲーム本体未変更。工程03未完了。
