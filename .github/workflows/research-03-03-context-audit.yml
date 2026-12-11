@@ -1,0 +1,150 @@
+name: Research 03-03 - paired contact context audit
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-context-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate continuous segments with unmodified upstream model
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          sh download_model.sh
+          sha256sum mmm_v6_soma_fp16.onnx
+          cat > research-generate.mjs <<'JS'
+          import fs from 'node:fs';
+          import ort from 'onnxruntime-node';
+          import {MotionBricksSOMA, MB} from './motionbricks.js';
+          const sk=JSON.parse(fs.readFileSync('skeleton.json')),meta=JSON.parse(fs.readFileSync('moves.json'));
+          const mb=new MotionBricksSOMA(sk),J=sk.names.length;
+          const bin=fs.readFileSync('moves.bin'),idle=JSON.parse(fs.readFileSync('idle.json'));
+          const win=(w)=>Array.from({length:4},(_,f)=>Array.from({length:J},(_,j)=>{
+            const a=Array.from({length:7},(_,k)=>bin.readInt16LE(((w*4+f)*J*7+j*7+k)*2)*meta.scale);
+            const n=Math.hypot(...a.slice(3));for(let k=3;k<7;k++)a[k]/=n||1;return a;
+          }));
+          const sess=await ort.InferenceSession.create('mmm_v6_soma_fp16.onnx',{executionProviders:['cpu'],graphOptimizationLevel:'all'});
+          const result=[];
+          for(const bpm of [120,150,174])for(const r of meta.routines){
+            let ctx=idle.slice(-4);
+            const tokens=MB.tokensFor(Math.round(120/bpm*30));
+            for(const w of r.windows){
+              const target=win(w),req=mb.encode(ctx,target,{allowedTokens:[tokens]});
+              const feeds=Object.fromEntries(Object.entries(req.tensors).map(([k,v])=>[k,new ort.Tensor(v.data instanceof Int32Array?'int32':'float32',v.data,v.dims)]));
+              const o=await sess.run(feeds),t=Number(o.pred_num_tokens.data[0]);
+              const res=mb.decode(o.pred_global_motions.data,t,req.alignment,ctx,target);
+              if(t!==tokens||res.frames!==MB.validFrames(t)||res.contacts.length!==res.frames)throw Error('invalid model contract');
+              const raw=mb.decode(o.pred_global_motions.data,t,req.alignment,ctx,target,{correct:false});
+              if(JSON.stringify(raw.contacts)!==JSON.stringify(res.contacts))throw Error('contact signal altered');
+              const rawFrames=raw.poses.map(p=>Array.from({length:J},(_,j)=>Array.from(p.slice(j*7,j*7+7))));
+              const frames=res.poses.map(p=>Array.from({length:J},(_,j)=>Array.from(p.slice(j*7,j*7+7))));
+              if(!frames.flat(2).every(Number.isFinite)||!res.contacts.flat().every(Number.isFinite))throw Error('nonfinite');
+              result.push({bpm,mode:r.dance,window:w,frames,rawFrames,context:ctx,target,contacts:res.contacts});
+              ctx=target;
+            }
+          }
+          fs.writeFileSync('generated.json',JSON.stringify(result));
+          console.log('GENERATED',result.length,'segments',result.reduce((n,r)=>n+r.frames.length,0),'frames');
+          JS
+          node research-generate.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - name: Compare isolated and neighboring-frame estimation
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import sys,json,pathlib,numpy as np,torch
+          from scipy.interpolate import interp1d
+          sys.path[:0]=['pressure','engine']
+          from beatbricks.posemath import world_positions
+          from data import TOPOLOGY
+          import models
+          torch.set_num_threads(2)
+          model=models.DeepNetwork(state_dict=torch.load('pressure/pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
+          spec=json.load(open('web/skeleton.json')); names=spec['names']; parents=np.asarray(spec['parents'])
+          def adapt(p):
+              get=lambda n:p[:,names.index(n)]
+              h=get('Hips');s=get('Spine1')
+              m={'pelvis':h,'spine_1':(h+s)*.5,'spine_2':s,'spine_3':get('Spine2'),'spine_4':get('Chest'),'neck':get('Neck2'),'head':get('Head')}
+              for side,S in [('left','Left'),('right','Right')]:
+                  for k,j in [('clavicle','Shoulder'),('shoulder','Arm'),('elbow','ForeArm'),('wrist','Hand'),('hip','Leg'),('knee','Shin'),('ankle','Foot'),('foot','ToeBase')]:
+                      m[side+'_'+k]=get(S+j)
+              a=np.stack([m[k] for k in TOPOLOGY.joints()],axis=1)[:,:,[0,2,1]]
+              a[:,:,1]*=-1
+              assert a.shape[1:]==(23,3) and np.isfinite(a).all()
+              return a
+          def infer(p):
+              a=adapt(p);t=np.arange(len(a))/30;u=np.arange(int(np.ceil(t[-1]*100))+1)/100
+              a=interp1d(t,a,axis=0,bounds_error=False,fill_value=(a[0],a[-1]))(u)
+              with torch.no_grad(): y=model.contacts(torch.tensor(a,dtype=torch.float32).unsqueeze(0))[0].numpy()
+              return y[np.rint(t*100).astype(int)].reshape(-1,4)[:,[2,0,3,1]]
+          # Compare identical center poses with and without neighboring frames.
+          # The source Dancer appends generated frames then its target. This harness
+          # uses native decoder durations and unplaced targets, not actual playback.
+          from itertools import groupby
+          rows=[]
+          def padded_infer(series,start,n):
+              # 3-frame multiples preserve the 30-to-100 Hz sampling phase.
+              pre=min(9,(start//3)*3);post=min(9,((len(series)-start-n)//3)*3)
+              full=infer(series[start-pre:start+n+post])
+              return full[pre:pre+n],pre,post
+          for (bpm,mode),group in groupby(json.load(open('web/generated.json')),key=lambda r:(r['bpm'],r['mode'])):
+              rs=list(group)
+              sequences=[];starts=[];offset=len(rs[0]['context'])
+              for r in rs:
+                  starts.append(offset);offset+=len(r['frames'])+len(r['target'])
+              for key in ('rawFrames','frames'):
+                  chunks=[np.asarray(rs[0]['context'])]
+                  for r in rs:
+                      chunks.extend([np.asarray(r[key]),np.asarray(r['target'])])
+                  sequences.append(world_positions(np.concatenate(chunks),parents))
+              for r,start in zip(rs,starts):
+                  c=np.asarray(r['contacts'])>.5;n=len(c)
+                  a0=infer(sequences[0][start:start+n]);b0=infer(sequences[1][start:start+n])
+                  a1,pre,post=padded_infer(sequences[0],start,n)
+                  b1,p2,p3=padded_infer(sequences[1],start,n)
+                  assert a0.shape==b0.shape==a1.shape==b1.shape==c.shape and (pre,post)==(p2,p3)
+                  edge=np.minimum(np.arange(n),np.arange(n)[::-1])<8
+                  row=dict(bpm=bpm,mode=mode,window=r['window'],frames=n,pre=pre,post=post,
+                      raw_isolated=int(np.sum(c!=a0)),corrected_isolated=int(np.sum(c!=b0)),
+                      raw_context=int(np.sum(c!=a1)),corrected_context=int(np.sum(c!=b1)),
+                      raw_context_change=int(np.sum(a0!=a1)),corrected_context_change=int(np.sum(b0!=b1)),
+                      raw_edge_change=int(np.sum((a0!=a1)[edge])),corrected_edge_change=int(np.sum((b0!=b1)[edge])))
+                  rows.append(row)
+                  print('CONTEXT_AUDIT',json.dumps(row),flush=True)
+          assert len(rows)==144 and sum(r['frames'] for r in rows)==3744
+          keys=('frames','raw_isolated','corrected_isolated','raw_context','corrected_context','raw_context_change','corrected_context_change','raw_edge_change','corrected_edge_change')
+          result={k:sum(r[k] for r in rows) for k in keys}
+          print('CONTEXT_AUDIT_TOTAL',json.dumps(result),flush=True)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(dict(summary=result,rows=rows),indent=2))
+          PY
+          git diff --exit-code -- web/motionbricks.js engine/beatbricks/posemath.py
+          git -C pressure diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-contact-context-audit
+          path: evidence/
+          if-no-files-found: warn
