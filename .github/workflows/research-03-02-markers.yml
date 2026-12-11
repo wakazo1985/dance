@@ -1,0 +1,109 @@
+name: Research 03-02 - original marker geometry
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-markers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  markers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cmu-c3d-sensor-audit
+          run-id: 48799620502
+          github-token: ${{ github.token }}
+          path: c3d
+      - uses: actions/download-artifact@v4
+        with:
+          name: original-bvh-replay
+          run-id: 48795360580
+          github-token: ${{ github.token }}
+          path: bvh
+      - uses: actions/download-artifact@v4
+        with:
+          name: cmu-original-reference
+          run-id: 48780942719
+          github-token: ${{ github.token }}
+          path: amc
+      - uses: actions/download-artifact@v4
+        with:
+          name: vrm-foot-reference
+          run-id: 48780942719
+          github-token: ${{ github.token }}
+          path: vrm
+      - name: Compare measured markers with published skeletal trajectories
+        run: |
+          pip install 'ezc3d==1.5.19' 'numpy==1.26.4' 'scipy==1.13.1'
+          mkdir -p evidence
+          python - <<'PY'
+          import json,pathlib, numpy as np, ezc3d
+          from scipy.spatial.transform import Rotation
+          from scipy.stats import pearsonr
+          def read(p): return json.loads(pathlib.Path(p).read_text())
+          def stat(x,y):
+              x=np.asarray(x);y=np.asarray(y);m=np.isfinite(x)&np.isfinite(y)
+              return dict(n=int(m.sum()),corr=float(pearsonr(x[m],y[m]).statistic),same_lower_side=int((np.sign(x[m])==np.sign(y[m])).sum()),mean_abs_difference_cm=float(np.mean(abs(x[m]-y[m]))*100))
+          allrows=[]
+          for id in ['60_01','60_02']:
+              c=ezc3d.c3d('c3d/'+id+'.c3d')
+              labels=list(c['parameters']['POINT']['LABELS']['value'])
+              units=c['parameters']['POINT']['UNITS']['value'][0].strip().lower()
+              scale={'mm':.001,'cm':.01,'m':1.}[units]
+              pts=c['data']['points'][:3].transpose(2,1,0)*scale
+              residual=c['data']['meta_points']['residuals'][0].T
+              pts[residual<0]=np.nan
+              a=read('amc/'+id+'.json'); raw=np.asarray(a['positions'])*(.0254/.45)
+              assert len(pts)==len(raw)
+              ref=raw[:,[a['joints'].index(x) for x in ['ltibia','rtibia','ltoes','rtoes']]]
+              matches=[]
+              for actor in ['dancerfemale','dancermale']:
+                  arr=pts[:,[labels.index(actor+':'+s) for s in ['LANK','RANK','LTOE','RTOE']]]
+                  half=len(arr)//2
+                  train=arr[:half].reshape(-1,3);target=ref[:half].reshape(-1,3)
+                  valid=np.isfinite(train).all(1)&np.isfinite(target).all(1)
+                  x=train[valid];y=target[valid]; xc=x.mean(0);yc=y.mean(0)
+                  rot,_=Rotation.align_vectors(y-yc,x-xc)
+                  def apply(p):
+                      shape=p.shape
+                      return (rot.apply(p.reshape(-1,3)-xc)+yc).reshape(shape)
+                  fitted=apply(arr); err=np.linalg.norm(fitted-ref,axis=-1)
+                  row=dict(actor=actor,train_valid=int(valid.sum()),test_valid=int(np.isfinite(err[half:]).sum()),train_rmse_cm=float(np.sqrt(np.nanmean(err[:half]**2))*100),test_rmse_cm=float(np.sqrt(np.nanmean(err[half:]**2))*100),rotation=rot.as_matrix().tolist(),translation=(yc-rot.apply(xc)).tolist())
+                  matches.append((row,apply))
+              chosen,apply=min(matches,key=lambda v:v[0]['train_rmse_cm'])
+              actor=chosen['actor']
+              marker_names=['LHEE','LMT5','LTOE','RHEE','RMT5','RTOE']
+              m=apply(pts[:,[labels.index(actor+':'+s) for s in marker_names]])
+              b=read('bvh/'+id+'-source-track.json'); t=b['track']; n=len(t['leftFoot'])
+              idx=np.arange(n)*4
+              assert idx[-1]<len(m)
+              sm=m[idx]; valid=np.isfinite(sm).all(2)
+              # No imputation or pressure labels. Require all three markers per foot for region minima.
+              h=np.stack([np.min(sm[:,:3,1],axis=1),np.min(sm[:,3:,1],axis=1)],axis=1)
+              diff=h[:,0]-h[:,1]
+              bh=np.array(t['leftSole'])[:,1]-np.array(t['rightSole'])[:,1]
+              out=dict(id=id,marker_units=units,raw_frames=len(pts),bvh_frames=n,marker_actor=actor,actor_fit=[x[0] for x in matches],valid_marker_counts=valid.sum(0).tolist(),marker_vs_bvh=stat(diff,bh),vrm=[])
+              for model in ['sample0','sample1']:
+                  v=read('vrm/'+model+'-'+id+'-before.json'); f=np.rint(np.array([r['t'] for r in v['rows']])*30).astype(int)
+                  hh=np.array([[r['foot'][s]['minHeight'] for s in ['left','right']] for r in v['rows']])
+                  out['vrm'].append(dict(model=model,**stat(diff[f],hh[:,0]-hh[:,1])))
+              # Original physical time is 60 Hz; same indexed BVH output has 30 Hz.
+              # The marker sample sequence in physical time is 15 Hz after picking every 4th frame.
+              out['original_sample_rate_after_index_match']=15
+              print('MARKER_AUDIT',json.dumps(out,allow_nan=False)); allrows.append(out)
+              pathlib.Path('evidence/'+id+'-markers.json').write_text(json.dumps(dict(names=marker_names,actor=actor,original_fps=60,marker_positions_m=np.where(np.isfinite(m),m,None).tolist(),bvh_source_indices=idx.tolist()),allow_nan=False))
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(allrows,indent=2,allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cmu-marker-reference
+          path: evidence/
+          if-no-files-found: warn
