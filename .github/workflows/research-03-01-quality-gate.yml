@@ -1,0 +1,22 @@
+name: Research 03-01 - decision contract tests
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-quality-gate.yml'
+      - 'research/03-01-quality-gate.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python research/03-01-quality-gate.py --test
+      - run: git diff --exit-code
