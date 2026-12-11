@@ -145,3 +145,5 @@
 ## StepFever音声時計比較
 - [元AudioPlayer時計検査](03-stepfever-clock-results.json) 固定commit bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268のAudioPlayer.tsを型構文のみ除去して実行。Tone.Playerと時計はテストダブル。再生時間5条件×時計ポーリング停止25/400/1200ms、15/15で時計・停止・復帰一致。実際のTone.js再生や音響出力は未検証。元コードは事前読み込みTone.Player方式で、PULSEGRIDの逐次発音とは異なる。
 - 実ChromiumのAudioWorkletによる事前読み込み音源のサンプル時刻比較を試みたが、実行環境のローカルHTTPアクセスがERR_BLOCKED_BY_ADMINISTRATORで停止。npmレジストリも名前解決不可。実音声の同期は未測定であり、合格扱いにしない。工程03継続、本体未変更。
+
+- 実音声検証をGitHub Actions Ubuntu 24.04/Chromium/Tone.js 15.1.22へ移行。元AudioPlayer.tsを無変更でバンドル、12秒440HzのWAVを事前読み込み。AudioWorkletで音声処理ブロックを記録し、400/1200msのメインスレッド停止中の無音・欠落・音声時計差と一時停止復帰を検査。音声連続性はブラウザ内のデジタル出力を対象とし実スピーカーは対象外。[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48769921162)。結果未確定、ゲーム本体未変更。
