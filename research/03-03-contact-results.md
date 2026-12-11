@@ -74,3 +74,9 @@
 |video2mocap幾何|336111|89325|29577|300187|0.849704981|
 |video2mocap元融合|351887|91312|13801|298200|0.870052278|
 UnderPressure単独が22/22動作で最高F1。元融合は検出漏れを816減らす一方、誤検出を75599増加させる。したがって今回の同一データ・関節入力条件で幾何法・融合を主判定として採用しない。UnderPressureを比較候補として維持する。video2mocapの元想定入力全般で劣るという主張ではない。VRMへの精度転移、意図的な滑りの識別、方向依存、生成時の適合は未検証/未達。対象CMUの足圧正解は存在しない。03-04へ進まない。
+
+## 元骨格・VRMと時間基準の比較
+[run 48806510961](https://github.com/wakazo1985/dance/actions/runs/48806510961) job150058227103 success、[artifact 16532463485](https://github.com/wakazo1985/dance/actions/runs/48806510961/artifacts/16532463485)。元UnderPressureモデルを使用。元AMCの骨端からXsens23関節へ対応する近似アダプターを追加。元モデル無変更。0度の4条件8680領域の不一致: 元骨格の配布時間対実収録時間776、VRMの同比較787、元骨格対VRMの配布時間741、実収録時間788。時間比較は同じ骨格で速度のみ変更。元骨格対VRMは骨格対応・床基準・寸法差を含み、純粋な変換誤差や物理正解率ではない。対象CMUには足圧正解なし。
+## 元のAI生成コードの接地信号の契約
+[Beat Bricks motionbricks.js decode](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/web/motionbricks.js#L120-L144) はモデルの末尾4接地成分を各フレームに保持し、worker.jsはcontactsを返す。[footlock.py](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/engine/beatbricks/footlock.py#L22-L74) は左踵・左前足部・右踵・右前足部の順。UnderPressure data.py Contacts.JOINTS の配列をflattenした順は左前足部・右前足部・左踵・右踵。対応は添字[2,0,3,1]、逆[1,3,0,2]。JSによる全16種類の真偽値の組合せの独立契約検算: 両足支持判定と逆変換16/16一致、並べ替えなしでは左右支持6/16不一致。これは配列契約の検算であり元IKの実行ではない。既存研究の実AI生成144セグメントの証拠はrun48750374021にある。
+現行avatar.js library/animateはmoves.binの4フレーム窓の補間とsampleで動作を作り、生成接地信号を保持していない。工程03では本体改修しない。生成モデルが返す4信号を元座標で保持する方式を優先比較する。VRM後の再推定で無条件に上書きしない。元モデルの接地予測自体の精度と意図的な滑走の区別は未検証。03-03未完了。
