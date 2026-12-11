@@ -51,7 +51,7 @@ jobs:
             for(const mode of Object.keys(rig.lib.routines)){
               const p={},sole=[[],[]];
               for(let i=0;i<=120;i++){
-                apply(sample(rig.lib.routines[mode],i/120),0,mode,i/120);
+                apply(motionPose(rig.lib,mode,i/120),0,mode,i/120);
                 vrm.scene.updateMatrixWorld(true);
                 vrm.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
                 for(let k=0;k<2;k++){
@@ -86,7 +86,7 @@ jobs:
             return {invalid,soleVertices:soles.map(a=>a.length),ratio:rig.ratio,framesPerMove:121,version:vrm.meta.metaVersion,out};
           };
           window.researchRender=(mode,phase,angle)=>{
-            apply(sample(rig.lib.routines[mode],phase),0,mode,phase);vrm.scene.updateMatrixWorld(true);
+            apply(motionPose(rig.lib,mode,phase),0,mode,phase);vrm.scene.updateMatrixWorld(true);
             const d=height*2.1;camera.position.set(Math.sin(angle)*d,height*.55,Math.cos(angle)*d);camera.lookAt(0,height*.5,0);
             renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');
           };
