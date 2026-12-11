@@ -80,3 +80,25 @@ UnderPressure単独が22/22動作で最高F1。元融合は検出漏れを816減
 ## 元のAI生成コードの接地信号の契約
 [Beat Bricks motionbricks.js decode](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/web/motionbricks.js#L120-L144) はモデルの末尾4接地成分を各フレームに保持し、worker.jsはcontactsを返す。[footlock.py](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/engine/beatbricks/footlock.py#L22-L74) は左踵・左前足部・右踵・右前足部の順。UnderPressure data.py Contacts.JOINTS の配列をflattenした順は左前足部・右前足部・左踵・右踵。対応は添字[2,0,3,1]、逆[1,3,0,2]。JSによる全16種類の真偽値の組合せの独立契約検算: 両足支持判定と逆変換16/16一致、並べ替えなしでは左右支持6/16不一致。これは配列契約の検算であり元IKの実行ではない。既存研究の実AI生成144セグメントの証拠はrun48750374021にある。
 現行avatar.js library/animateはmoves.binの4フレーム窓の補間とsampleで動作を作り、生成接地信号を保持していない。工程03では本体改修しない。生成モデルが返す4信号を元座標で保持する方式を優先比較する。VRM後の再推定で無条件に上書きしない。元モデルの接地予測自体の精度と意図的な滑走の区別は未検証。03-03未完了。
+
+
+## 生成4接地信号・端点補正の実行結果
+[run 48808459544](https://github.com/wakazo1985/dance/actions/runs/48808459544)、job150065179503 success、[artifact 16535850358](https://github.com/wakazo1985/dance/actions/runs/48808459544/artifacts/16535850358)。元Beat BricksとUnderPressureを固定版のまま使用。144セグメント、3744フレーム、14976領域。生成の踵/前足部判定が異なる足フレーム482、全4信号OFFのフレーム0、各接地ON数3143/3424/3210/3411。元信号と独立推定の不一致726→729、独立推定自体の変化239領域。接地ONの対応関節位置変化最大15.338cm。これは補正前後の関節位置差であって滑り距離や接地誤差ではない。物理正解がないためF1や品質合格を算出しない。
+実行ログの144行を再集計（既存データのみ、再推論なし）。
+|振付|フレーム|不一致補正前|補正後|差|
+|---|---:|---:|---:|---:|
+|groove|312|3|3|0|
+|shaku|312|1|0|-1|
+|azonto|312|6|0|-6|
+|legwork|312|106|146|+40|
+|steptouch|312|188|184|-4|
+|zanku|312|145|141|-4|
+|hips|312|114|115|+1|
+|handsup|312|11|11|0|
+|low|312|93|81|-12|
+|pop|312|2|0|-2|
+|kick|312|41|39|-2|
+|wave|312|16|9|-7|
+補正前後の不一致数が減った27セグメント、増えた21、同数96。legworkでは12セグメント中8増加、0減少。最大関節位置変化の上位3件はすべてsteptouch（120 BPM window18:15.338cm、174 BPM window16:14.900cm、150 BPM window16:14.674cm）。
+元[motionbricks.js decode/endpointCorrection](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/web/motionbricks.js#L121-L165)では接地信号の抽出後、端点の差分を全フレームのroot/各関節へ補間する。接地を拘束条件に使わず信号も更新しない。元[footlock.py](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/engine/beatbricks/footlock.py)は別工程で踵または前足部のONを足首XZ固定へ集約し、18cm超の移動を解放に扱う。4領域を独立して固定する実装ではない。前回検査はこのfoot_lockを実行していない。
+さらに前回のinferは22〜30フレームの各区間を個別に100Hzへ補間して元UnderPressureを実行している。元Contacts.from_forcesの反復平滑化と前後文脈依存が既知であり、区間端点の判定が連続系列と同じとは限らない。補正の効果と区間分割の影響を切り分ける必要がある。次は同一生成データで元の前後姿勢を含む系列と区間単独の推定を比較し、元foot_lockは別比較として実行する。正式な物理精度は未確認。03-03未完了、本体未変更。
