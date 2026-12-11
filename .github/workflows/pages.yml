@@ -1,0 +1,40 @@
+name: Deploy STEP DRIVE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate game files
+        run: |
+          test -s index.html
+          test -s avatar.js
+          cp avatar.js /tmp/avatar.mjs
+          node --check /tmp/avatar.mjs
+          node -e "const s=require('fs').readFileSync('index.html','utf8'); new Function(s.match(/<script>([\\s\\S]*?)<\\/script>/)[1]);"
+      - uses: actions/configure-pages@v5
+      - name: Prepare static site
+        run: |
+          mkdir -p _site/assets
+          cp index.html avatar.js _site/
+          curl --fail --location --retry 3 --max-time 180 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o _site/assets/AvatarSample_A.vrm
+          python -c "from pathlib import Path; p=Path('_site/assets/AvatarSample_A.vrm'); assert p.stat().st_size>1024 and p.open('rb').read(4)==b'glTF', 'Invalid VRM'"
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
