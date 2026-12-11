@@ -34,10 +34,20 @@ jobs:
           assert match and abs(float(match.group(1))-1/120)<1e-6
           out=src[:match.start(1)]+b'0.016666666666666666'+src[match.end(1):]
           assert out.replace(b'0.016666666666666666',match.group(1),1)==src
-          pathlib.Path(sys.argv[2]).write_bytes(out)
           n=int(re.search(rb'(?m)^Frames:\s*(\d+)',src).group(1))
           assert n=={'60_01':2243,'60_02':2102}[sys.argv[3]]
-          print('NATIVE_HEADER',sys.argv[3],n,'old',match.group(1).decode(),'new 60Hz','sha',hashlib.sha256(out).hexdigest())
+          # Float32 BVH key times can put the exact end just below the
+          # 30-Hz sampling boundary (60_02). Append a one-frame guard after
+          # the original end. It lies outside every requested output sample.
+          guard=0
+          if sys.argv[3]=='60_02':
+              m=re.search(rb'(?m)^Frames:\s*(\d+)',out)
+              out=out[:m.start(1)]+str(n+1).encode()+out[m.end(1):]
+              last=out.rstrip().splitlines()[-1]
+              out=out.rstrip()+b'\n'+last+b'\n'
+              guard=1
+          pathlib.Path(sys.argv[2]).write_bytes(out)
+          print('NATIVE_HEADER',sys.argv[3],n,'old',match.group(1).decode(),'new 60Hz','guard_frames',guard,'sha',hashlib.sha256(out).hexdigest())
           PY
             DUMP_TRACK="evidence/$id-native-track.json" node tools/cmu2vrma.mjs "input/$id-native.bvh" "evidence/$id-native-float.vrma" "evidence/$id-native-analysis.json" 30
             node tools/quantize.mjs "evidence/$id-native-float.vrma" "evidence/$id-native.vrma"
@@ -63,6 +73,8 @@ jobs:
             const keys=Object.keys(p.channels);if(keys.length!==Object.keys(n.channels).length||keys.some(k=>!n.channels[k]))throw Error('channel mismatch');
             const count=p.channels[keys[0]].times.length,nativeCount=n.channels[keys[0]].times.length;
             if(nativeCount!==({ '60_01':1121,'60_02':1051 }[id]))throw Error('native frames '+nativeCount);
+            const expectedEnd=({ '60_01':2241,'60_02':2100 }[id])/60;
+            if(n.channels[keys[0]].times.at(-1)>expectedEnd+1e-5)throw Error('guard sample escaped into native output');
             for(const k of keys){
               const a=p.channels[k],b=n.channels[k],d=k.endsWith(':rotation')?4:3;
               for(let i=0;i<a.times.length&&2*i<b.times.length;i++){
