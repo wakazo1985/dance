@@ -138,7 +138,7 @@ function setWorldQuaternion(bone, worldQuat) {
 
  function initGround(v){
    v.humanoid.resetNormalizedPose();v.update(0);v.scene.updateMatrixWorld(true);
-   const legs=['left','right'].map(side=>({side,upper:v.humanoid.getRawBoneNode(side+'UpperLeg'),lower:v.humanoid.getRawBoneNode(side+'LowerLeg'),foot:v.humanoid.getRawBoneNode(side+'Foot')}));
+   const legs=['left','right'].map(side=>({side,upper:v.humanoid.getRawBoneNode(side+'UpperLeg'),lower:v.humanoid.getRawBoneNode(side+'LowerLeg'),foot:v.humanoid.getRawBoneNode(side+'Foot'),toe:v.humanoid.getRawBoneNode(side+'Toes')}));
    if(legs.some(l=>!l.upper||!l.lower||!l.foot))throw Error('Both complete leg chains required');
    const hip=v.humanoid.getRawBoneNode('hips');
    const feet=legs.map(l=>l.foot.getWorldPosition(V()));
@@ -148,8 +148,8 @@ function setWorldQuaternion(bone, worldQuat) {
        if(p.y<feet[k].y+.025&&ds[k]<.25)candidates[k].push({o,i,y:p.y});
      }
    });
-   legs.forEach((l,k)=>{const low=Math.min(...candidates[k].map(x=>x.y));l.sole=candidates[k].filter(x=>x.y<=low+.025);if(l.sole.length<3)throw Error('Missing sole mesh '+l.side);l.rest=feet[k].clone();l.restQ=l.foot.getWorldQuaternion(Q());});
-   return {hip,legs,center:feet[0].clone().add(feet[1]).multiplyScalar(.5),mode:null};
+   legs.forEach((l,k)=>{const low=Math.min(...candidates[k].map(x=>x.y));l.sole=candidates[k].filter(x=>x.y<=low+.025);if(l.sole.length<3)throw Error('Missing sole mesh '+l.side);l.rest=feet[k].clone();l.restQ=l.foot.getWorldQuaternion(Q());l.toeQ=l.toe?.getWorldQuaternion(Q());l.soleOffset=l.rest.y-soleMin(l);l.reach=l.upper.getWorldPosition(V()).distanceTo(l.lower.getWorldPosition(V()))+l.lower.getWorldPosition(V()).distanceTo(l.rest);});
+   return {hip,legs,center:feet[0].clone().add(feet[1]).multiplyScalar(.5),hipRest:hip.getWorldPosition(V()),mode:null};
  }
  function soleMin(l){let min=Infinity;for(const {o,i} of l.sole){o.skeleton.update();min=Math.min(min,o.localToWorld(o.getVertexPosition(i,V())).y)}return min}
  function moveHip(hip,delta){const p=hip.getWorldPosition(V()).add(delta);hip.position.copy(hip.parent.worldToLocal(p));hip.updateWorldMatrix(false,true)}
@@ -158,37 +158,51 @@ function setWorldQuaternion(bone, worldQuat) {
  // of orangeduck/Motion-Matching controller.cpp contact_update.
  // Deterministic phase-based anchors for this loop prototype; actual generated
  // motion contact labels and stateful transitions remain for the next integration.
+
  function groundPose(mode,phase){
    const g=rig.ground;if(!g)return;const {hip,legs,center}=g,floorY=-.006;
    vrm.scene.updateMatrixWorld(true);
-   const p=legs.map(l=>l.foot.getWorldPosition(V())),low=legs.map(soleMin);
-   if(low.some(x=>!Number.isFinite(x)))return;
-   const theta=phase*Math.PI*2,side=Math.sin(theta),half=Math.max(.11,rig.ratio*.12);
-   const targets=p.map(v=>v.clone()),lifts=[0,0],anchors=legs.map((l,k)=>{
-     const sign=Math.sign(l.rest.x-center.x)||(k===0?1:-1);
-     return V().set(center.x+sign*half,0,l.rest.z);
-   });
+   const side=Math.sin(phase*Math.PI*2),half=Math.max(.11,rig.ratio*.12);
    const steps=['legwork','steptouch','zanku','kick','hips'].includes(mode);
-   for(let k=0;k<2;k++){
+   const lifts=[],targets=legs.map((l,k)=>{
+     const sign=Math.sign(l.rest.x-center.x)||(k===0?1:-1);
      const swing=Math.max(0,k===0?-side:side);
-     // Feet retain their fixed support points; only the airborne foot travels.
      const amp=mode==='groove'?.014:mode==='legwork'?.12:mode==='kick'?.14:mode==='zanku'?.09:mode==='steptouch'?.07:mode==='hips'?.05:.009;
-     lifts[k]=amp*swing;
-     const travel=steps?.06*swing*swing:0;
-     targets[k].x=anchors[k].x+(anchors[k].x-center.x>0?1:-1)*travel;
-     targets[k].z=anchors[k].z+(steps?.07*swing*swing:0);
-     targets[k].y=p[k].y+floorY-low[k]+lifts[k];
-   }
-   // Retain source upper-body motion, but constrain pelvis to the support area.
-   const hp=hip.getWorldPosition(V()),dx=center.x+side*.045-hp.x;
-   moveHip(hip,V().set(dx,Math.min(floorY-Math.min(...low),0)-.045,0));
-   const axis=V().set(1,0,0).applyQuaternion(vrm.scene.getWorldQuaternion(Q()));
-   // Keep foot orientation stable during support; correct sole clearance
-   // again after the orientation adjustment, using the real skinned mesh.
+     const lift=amp*swing;lifts[k]=lift;
+     // Do not translate horizontally until the shoe has cleared the contact band.
+     const travel=steps?Math.pow(Math.max(0,lift-.025)/Math.max(.001,amp-.025),2):0;
+     return V().set(center.x+sign*(half+.06*travel),floorY+l.soleOffset+lift+.001,l.rest.z+.07*travel);
+   });
+   const hp=hip.getWorldPosition(V());
+   // Recenter depth using the calibrated rest pelvis, retain vertical source movement.
+   moveHip(hip,V().set(g.hipRest.x+side*.045-hp.x,-.055,g.hipRest.z-hp.z));
+   // Both ankle goals must be reachable with knee flexion reserve.
+   let down=0;
    for(let k=0;k<2;k++){
-     const l=legs[k];setWorldQuaternion(l.foot,l.restQ);solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);
-     setWorldQuaternion(l.foot,l.restQ);
-     for(let j=0;j<2;j++){const delta=floorY+lifts[k]-soleMin(l);if(Math.abs(delta)<.0005)break;targets[k].y=l.foot.getWorldPosition(V()).y+delta;solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);}
+     const l=legs[k],a=l.upper.getWorldPosition(V()),t=targets[k],reach=Math.max(.01,l.reach-.025);
+     const horizontal=Math.hypot(a.x-t.x,a.z-t.z);
+     const maxVertical=Math.sqrt(Math.max(0,reach*reach-horizontal*horizontal));
+     down=Math.max(down,a.y-t.y-maxVertical);
+   }
+   if(down>0)moveHip(hip,V().set(0,-down,0));
+   const axis=V().set(1,0,0).applyQuaternion(vrm.scene.getWorldQuaternion(Q()));
+   for(let k=0;k<2;k++){
+     const l=legs[k];
+     setWorldQuaternion(l.foot,l.restQ);if(l.toe&&l.toeQ)setWorldQuaternion(l.toe,l.toeQ);
+     solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);
+     setWorldQuaternion(l.foot,l.restQ);if(l.toe&&l.toeQ)setWorldQuaternion(l.toe,l.toeQ);
+   }
+   // Reevaluate both feet after both IK chains and constraints; the shoe is
+   // skinned, so any residual clearance correction must use the rendered mesh.
+   for(let pass=0;pass<4;pass++){
+     vrm.nodeConstraintManager?.update();vrm.scene.updateMatrixWorld(true);
+     const errors=legs.map((l,k)=>floorY+lifts[k]+.001-soleMin(l));
+     if(errors.every(e=>Math.abs(e)<.0005))break;
+     for(let k=0;k<2;k++){
+       const l=legs[k];targets[k].y=l.foot.getWorldPosition(V()).y+errors[k];
+       solveTwoBoneIK(l.upper,l.lower,l.foot,targets[k],axis);
+       setWorldQuaternion(l.foot,l.restQ);if(l.toe&&l.toeQ)setWorldQuaternion(l.toe,l.toeQ);
+     }
    }
    vrm.nodeConstraintManager?.update();vrm.scene.updateMatrixWorld(true);
  }
