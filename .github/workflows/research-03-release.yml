@@ -1,0 +1,137 @@
+name: Research 03 - footlock release comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate continuous segments with unmodified upstream model
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          sh download_model.sh
+          sha256sum mmm_v6_soma_fp16.onnx
+          cat > research-generate.mjs <<'JS'
+          import fs from 'node:fs';
+          import ort from 'onnxruntime-node';
+          import {MotionBricksSOMA, MB} from './motionbricks.js';
+          const sk=JSON.parse(fs.readFileSync('skeleton.json')),meta=JSON.parse(fs.readFileSync('moves.json'));
+          const mb=new MotionBricksSOMA(sk),J=sk.names.length;
+          const bin=fs.readFileSync('moves.bin'),idle=JSON.parse(fs.readFileSync('idle.json'));
+          const win=(w)=>Array.from({length:4},(_,f)=>Array.from({length:J},(_,j)=>{
+            const a=Array.from({length:7},(_,k)=>bin.readInt16LE(((w*4+f)*J*7+j*7+k)*2)*meta.scale);
+            const n=Math.hypot(...a.slice(3));for(let k=3;k<7;k++)a[k]/=n||1;return a;
+          }));
+          const sess=await ort.InferenceSession.create('mmm_v6_soma_fp16.onnx',{executionProviders:['cpu'],graphOptimizationLevel:'all'});
+          const result=[];
+          for(const bpm of [120,150,174])for(const r of meta.routines){
+            let ctx=idle.slice(-4);
+            const tokens=MB.tokensFor(Math.round(120/bpm*30));
+            for(const w of r.windows){
+              const target=win(w),req=mb.encode(ctx,target,{allowedTokens:[tokens]});
+              const feeds=Object.fromEntries(Object.entries(req.tensors).map(([k,v])=>[k,new ort.Tensor(v.data instanceof Int32Array?'int32':'float32',v.data,v.dims)]));
+              const o=await sess.run(feeds),t=Number(o.pred_num_tokens.data[0]);
+              const res=mb.decode(o.pred_global_motions.data,t,req.alignment,ctx,target);
+              if(t!==tokens||res.frames!==MB.validFrames(t)||res.contacts.length!==res.frames)throw Error('invalid model contract');
+              const frames=res.poses.map(p=>Array.from({length:J},(_,j)=>Array.from(p.slice(j*7,j*7+7))));
+              if(!frames.flat(2).every(Number.isFinite)||!res.contacts.flat().every(Number.isFinite))throw Error('nonfinite');
+              result.push({bpm,mode:r.dance,window:w,frames,contacts:res.contacts});
+              ctx=target;
+            }
+          }
+          fs.writeFileSync('generated.json',JSON.stringify(result));
+          console.log('GENERATED',result.length,'segments',result.reduce((n,r)=>n+r.frames.length,0),'frames');
+          JS
+          node research-generate.mjs
+      - name: Compare predicted contacts and original foot-lock correction
+        run: |
+          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'
+          mkdir -p motionbricks/animation motionbricks/utils evidence
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          cat > research_contacts.py <<'PY'
+          import json,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock,measure_skate
+          from beatbricks.posemath import world_positions
+          wp.init()
+          wp.set_device('cpu')
+          spec=json.load(open('web/skeleton.json'))
+          ref=np.asarray(spec['ref'],dtype=np.float32)
+          sk=Skeleton(spec['names'],spec['parents'],[wp.transform(*r[:3],*r[3:]) for r in ref])
+          ids=[sk.joint_index(n) for n in ('LeftFoot','RightFoot')]
+          legids={sk.joint_index(n) for n in ('LeftLeg','LeftShin','LeftFoot','RightLeg','RightShin','RightFoot')}
+          other=[j for j in range(len(ref)) if j not in legids]
+          def drift(frames,c):
+              p=world_positions(frames,sk._np_parent_indices)[:,ids,:]
+              planted=np.stack([c[:,:2].max(1)>.5,c[:,2:].max(1)>.5],axis=1)
+              maxd=0;count=0
+              for k in range(2):
+                  anchor=None
+                  for i,on in enumerate(planted[:,k]):
+                      if on:
+                          count+=1
+                          if anchor is None:anchor=p[i,k,[0,2]].copy()
+                          maxd=max(maxd,float(np.linalg.norm(p[i,k,[0,2]]-anchor)))
+                      else:anchor=None
+              return maxd,count
+          rows=[]; comparisons=[]
+          for r in json.load(open('web/generated.json')):
+              x=np.asarray(r['frames'],np.float32);c=np.asarray(r['contacts'],np.float32)
+              y=foot_lock(x,c,sk)
+              before,n=drift(x,c);after,_=drift(y,c)
+              raw=measure_skate(x,c,sk);fixed=measure_skate(y,c,sk)
+              assert np.isfinite(y).all() and np.array_equal(x[:,other],y[:,other])
+              # Compare the unmodified upstream function with only its documented
+              # max_drift argument changed; preserve model labels and source pose.
+              variants={}
+              for limit in (.18,.25,.35,.50):
+                  z=y if limit==.18 else foot_lock(x,c,sk,max_drift=limit)
+                  d,_=drift(z,c)
+                  assert np.isfinite(z).all() and np.array_equal(x[:,other],z[:,other])
+                  xyz=world_positions(z,sk._np_parent_indices)
+                  base=world_positions(x,sk._np_parent_indices)
+                  bones=max(float(np.max(np.abs(np.linalg.norm(xyz[:,j]-xyz[:,sk._np_parent_indices[j]],axis=1)-np.linalg.norm(base[:,j]-base[:,sk._np_parent_indices[j]],axis=1)))) for j in legids)
+                  assert bones<1e-4
+                  variants[str(limit)]=dict(drift=d,mean=measure_skate(z,c,sk),boneError=bones,pass5cm=n>0 and d<=.05)
+              comparisons.append(dict(bpm=r['bpm'],mode=r['mode'],window=r['window'],variants=variants))
+              if r['mode']=='hips':print('HIP_COMPARE',json.dumps(comparisons[-1]))
+              rows.append(dict(bpm=r['bpm'],mode=r['mode'],window=r['window'],frames=len(x),contactSamples=n,before=before,after=after,raw=raw,fixed=fixed,pass5cm=n>0 and after<=.05))
+          groups={}
+          for r in rows:
+              k=(r['bpm'],r['mode']);g=groups.setdefault(k,[]);g.append(r)
+          for (bpm,mode),rs in groups.items():
+              print('CONTACT_CASE',json.dumps(dict(bpm=bpm,mode=mode,segments=len(rs),contacts=sum(r['contactSamples'] for r in rs),maxBefore=max(r['before'] for r in rs),maxAfter=max(r['after'] for r in rs),meanBefore=np.mean([r['raw'] for r in rs]),meanAfter=np.mean([r['fixed'] for r in rs]),pass5cm=all(r['pass5cm'] for r in rs))))
+          print('CONTACT_TOTAL',len(groups),'cases',len(rows),'segments',sum(r['pass5cm'] for r in rows),'segments within 5cm')
+          json.dump(rows,open('evidence/results.json','w'),indent=2)
+          assert len(groups)==36
+          for limit in ('0.18','0.25','0.35','0.5'):
+              rs=[r['variants'][limit] for r in comparisons]
+              print('RELEASE_COMPARE',json.dumps(dict(limit=limit,passed=sum(r['pass5cm'] for r in rs),total=len(rs),maxDrift=max(r['drift'] for r in rs),maxBoneError=max(r['boneError'] for r in rs))))
+          json.dump(comparisons,open('evidence/release-comparison.json','w'),indent=2)
+          PY
+          PYTHONPATH="engine:." python research_contacts.py
+          git diff --exit-code -- web/motionbricks.js engine/beatbricks/footlock.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-comparison-evidence
+          path: evidence/
+          if-no-files-found: ignore
