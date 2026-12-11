@@ -32,16 +32,26 @@ jobs:
         run: |
           sha256sum short.mp4 pose_landmarker_heavy.task
           FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
-          "$FFMPEG" -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -c:v libx264 -pix_fmt yuv420p -an -vsync passthrough decoded.mp4
+          "$FFMPEG" -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -vf format=yuv420p -an -fps_mode passthrough -f framehash original.hash
+          "$FFMPEG" -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -c:v libx264 -crf 0 -pix_fmt yuv420p -an -fps_mode passthrough decoded.mp4
+          "$FFMPEG" -v error -i decoded.mp4 -map 0:v:0 -vf format=yuv420p -an -fps_mode passthrough -f framehash decoded.hash
           python - <<'PY'
-          import cv2
-          c=cv2.VideoCapture('decoded.mp4'); assert c.isOpened(); assert int(c.get(cv2.CAP_PROP_FRAME_COUNT))==732; assert c.get(cv2.CAP_PROP_FPS)==30; assert c.read()[0]; c.release()
+          import cv2,json
+          def hashes(p): return [line.rsplit(',',1)[1].strip() for line in open(p) if line.strip() and not line.startswith('#')]
+          a,b=hashes('original.hash'),hashes('decoded.hash')
+          print('DECODE_HASH_COUNTS',len(a),len(b),flush=True)
+          assert a and a==b, 'Decoded frame content/count changed'
+          c=cv2.VideoCapture('decoded.mp4'); assert c.isOpened(); meta=int(c.get(cv2.CAP_PROP_FRAME_COUNT)); fps=c.get(cv2.CAP_PROP_FPS); n=0
+          while c.read()[0]: n+=1
+          c.release(); print('DECODE_OPENCV',json.dumps(dict(metadata_frames=meta,decoded_frames=n,source_decoded_frames=len(a),original_header_frames=732,fps=fps)),flush=True)
+          assert n==len(a) and fps>0, 'OpenCV decoder frame count mismatch'
+          json.dump(dict(frames=n,fps=fps,header_frames=732),open('decoded-info.json','w'))
           PY
           python pose_extractor.py decoded.mp4
           python - <<'PY'
           import json,math
           x=json.load(open('test_extraction.json'));m=x['metadata'];p=x['poses']
-          assert m['fps']>0 and p and m['total_frames']==732
+          d=json.load(open('decoded-info.json')); assert m['fps']==d['fps'] and p and all(0<=v['frame']<d['frames'] for v in p)
           assert all(b['timestamp']>a['timestamp'] and b['frame']>a['frame'] for a,b in zip(p,p[1:]))
           assert all(abs(v['timestamp']-v['frame']/m['fps'])<=.00051 for v in p)
           assert all(math.isfinite(l[k]) for v in p for l in v['landmarks'] for k in ('x','y','z','visibility'))
