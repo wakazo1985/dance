@@ -39,9 +39,22 @@ VRM0.x/1.0のVRoidが、待機時から両足でリズムを取り、成功入�
 - 証拠は各検査の固定コミット、入力ハッシュ、条件、元関数、アダプター差分、実行ログ、数値JSON、映像（必要な場合）、合否を台帳へ記録。以前の失敗ログは保持。
 - 工程03は研究用ファイルのみ。index.html、avatar.js、既存テスト、公開設定、上位ROADMAP.mdを変更しない。
 
-## 数値条件の扱い
-上位ROADMAPの接地5cm、床貫通1cm、非ジャンプ両足浮き0、反応100ms、着拍50ms、30fps以上、60fps目標を維持する。72ケースは既存36動作×2モデルの比較用展開。拍検出精度、足幅/重心の範囲、自然な遷移、連続負荷時間などの追加基準は03-02で根拠と測定法を決める。今回のロードマップでは未指定の閾値を勝手に合格判定へ使わない。
+## 数値条件の扱い（旧暫定値・根拠照合まで合格判定を保留）
+上位ROADMAPの接地5cm、床貫通1cm、反応100ms、着拍50ms、30/60fpsは過去の暫定設計目標であり、公開コード由来の品質基準とは確認されていない。履歴と従来の測定結果は維持するが、正式な合否根拠としない。ユーザー要求の非ジャンプ両足浮き0、MISS中断等は維持する。72ケースは既存36動作×2モデルの比較用展開。拍検出精度、足幅/重心の範囲、自然な遷移、連続負荷時間などの追加基準は03-02で根拠と測定法を決める。今回のロードマップでは未指定の閾値を勝手に合格判定へ使わない。
 ユーザーPCの物理出力など現環境で実行不能な項目は未検証のまま明記し、代替計測と混同しない。
 
 ## 現時点の再開位置
-**03-01（入力契約・調査結果の棚卸し）。** 03-02の原本比較、接地正解と足裏基準確立を済ませるまで新たな連続補正の検査は行わない。工程03全体は未完了。ここで記載したのは作業計画であり、新規の動作検証・実装は実施していない。
+**03-01（公開コードの評価基準の抽出・入力契約・調査結果の棚卸し）。** 03-02の原本比較、接地正解と足裏基準確立を済ませるまで新たな連続補正の検査は行わない。工程03全体は未完了。ここで記載したのは作業計画であり、新規の動作検証・実装は実施していない。
+
+## 03-01 必須追加：元コードの評価基準を先に照合
+2026-12-11訂正。既存ゲームやCG制作ソフトの実ソースから、実際の判定・検査・処理設定を抽出する。次の数値は元コードの値であり、別の物理量や素材に勝手に転用しない。
+|出典・元コード|実際の基準/設定|適用範囲|
+|---|---|---|
+|[StepMania Player.cpp L109-127](https://github.com/stepmania/stepmania/blob/5_1-new/src/Player.cpp#L109-L127)|W1〜W5: 22.5/45/90/135/180ms|入力判定の既定値。アバター着拍誤差や描画遅延とは別|
+|[StepFever judgment/engine.ts](https://github.com/religa/stepfever/blob/bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268/packages/core/src/judgment/engine.ts)・[元境界テスト](https://github.com/religa/stepfever/blob/bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268/packages/core/tests/judgment.test.ts)|22.5/45/90/135/180ms、180ms超でMISS|入力判定・境界とオフセット。既存ゲームの判定設定は無断変更しない|
+|[PULSEGRID chart.js L330-344](https://github.com/ctbot000/rhythm-game/blob/1a42d2e082cdf3890b4fca886484973db49df0e2/js/chart.js#L330-L344)|PERFECT 45ms、GREAT 90ms、GOOD 140ms、MISS外側境界190ms。judgeForは140ms超でMISS|得点判定とノーツ処理の外側境界を区別|
+|[Beat Bricks Live app.js](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/web/app.js)|モーション30サンプル/秒、描画requestAnimationFrame、生成時間推定が1.2拍超で遅延警告、先読みは生成実測に連動|30Hzモーション更新は最低描画FPSではない。100ms応答保証でもない|
+|[Beat Bricks footlock.py](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/engine/beatbricks/footlock.py)|接地閾値0.5、blend_in 3、blend_out 5、max_drift 18cm|接地予測・アンカー解除等の処理設定。18cmを許容滑りとみなさない|
+|[AnimStudio contacts.test.js](https://github.com/Sheggyb/AnimStudio/blob/f61e3e08019a6223f10aceb5bc5df7fd9416c459/tests/contacts.test.js)|補正後maxSlide 5mm未満かつ元の20%未満、sink 2mm未満、ループ差身長比0.5%未満、待機足首移動1cm未満|元の歩行・静止テスト専用。元footReportの定義とデータ条件で再現し、連続VRMダンスへの妥当性を別途検証|
+|[Motion Matching controller.cpp](https://github.com/orangeduck/Motion-Matching/blob/main/controller.cpp)|ik_foot_height 2cm|足の基準高さ設定。床貫通の許容誤差ではない|
+03-01の合格条件に、出典/固定版/関数/単位/評価対象/元テスト/適用限界の対応表を追加。各数値が処理パラメータ、元テストの合否、実測性能、ユーザー要求のどれかを明記。未調査の正式基準（実描画反応、着拍、フレームレート、実ダンス接地、重心、拍検出等）は「未確定」とする。元コードから数値が見つからない場合、他ゲーム・CG・研究の実測と元評価を調査し、根拠ある候補を提示する。無断決定しない。旧暫定基準での不合格ログは保存する。工程03-01未完了、他工程未移行。
