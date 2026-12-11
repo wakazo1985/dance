@@ -39,3 +39,17 @@ rightLowerLeg:[step*(.17+rightLift*.65+d*.48),0,0],
 leftFoot:[step*(-.05-leftLift*.2-d*.18),0,0],rightFoot:[step*(-.05-rightLift*.2-d*.18),0,0]}}
 function frame(now){requestAnimationFrame(frame);const dt=clamp((now-previous)/1000,0,.05);previous=now;const game=window.stepDriveState?.();if(!game)return;if(!vrm)return;fit();if(game.state==='paused'){renderer.render(scene,camera);return}const playing=game.state==='playing'&&game.time>=game.lead;const p=playing?(game.time-game.lead)*game.bpm/60:0;const power=Number(strength.value),k=1-Math.exp(-dt*14);if(game.hit&&game.hit.id!==lastHit){lastHit=game.hit.id;if(playing)accent[game.hit.lane]=game.hit.grade===0?1:game.hit.grade===1?.8:.55}for(let i=0;i<4;i++)accent[i]=playing?Math.max(accent[i]*Math.exp(-dt*5),game.active[i]?.55:0):0;const v=pose(p,playing,accent,power);for(const n of names){if(!Array.isArray(v[n]))continue;const a=v[n],baseline=n==='leftUpperArm'?-1.18:n==='rightUpperArm'?1.18:n==='leftLowerArm'?-.12:n==='rightLowerArm'?.12:0;bone(n,a[0]*power,a[1]*power,baseline+(a[2]-baseline)*power,k)}pivot.position.x=mix(pivot.position.x,v.x*height,k);pivot.position.y=mix(pivot.position.y,v.y*height,k);pivot.rotation.y=mix(pivot.rotation.y,v.yaw,k);if(vrm.expressionManager){const t=now/1000;if(t-lastBlink>3.8){lastBlink=t;blink=1}blink=Math.max(0,blink-dt*6);vrm.expressionManager.setValue('blink',Math.sin(blink*Math.PI));vrm.expressionManager.setValue('happy',playing?Math.min(.65,Math.max(...accent)*.65+.12):.08)}vrm.update(dt);renderer.render(scene,camera)}
 requestAnimationFrame(frame);
+
+const defaultModelURL='https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm';
+async function loadDefault(){
+ const token=loadId;
+ status.textContent='標準キャラクターを取得中…';
+ try{
+  const res=await fetch(defaultModelURL);
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const blob=await res.blob();
+  if(loadId!==token)return;
+  await load(new File([blob],'AvatarSample_A.vrm',{type:'model/gltf-binary'}));
+ }catch(e){if(loadId===token)status.textContent='標準モデルの取得失敗: '+e.message+' / 再読み込みまたはVRM選択が可能です'}
+}
+window.loadDefaultDancer=loadDefault;
