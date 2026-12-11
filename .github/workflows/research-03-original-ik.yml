@@ -1,0 +1,100 @@
+name: Research 03 - original footlock and editor IK
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-original-ik.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  footlock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute original Python footlock and NVIDIA IK on CPU
+        run: |
+          pip install numpy warp-lang
+          mkdir -p beatbricks motionbricks/animation motionbricks/utils
+          b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in footlock.py posemath.py; do curl -fsSL --retry 2 "$b/engine/beatbricks/$f" -o "beatbricks/$f"; done
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          curl -fsSL --retry 2 "$b/web/skeleton.json" -o skeleton.json
+          curl -fsSL --retry 2 "$b/web/moves.json" -o moves.json
+          curl -fsSL --retry 2 "$b/web/moves.bin" -o moves.bin
+          python - <<'PY'
+          import json,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock,measure_skate
+          from beatbricks.posemath import world_positions
+          wp.init()
+          wp.set_device("cpu")
+          spec=json.load(open("skeleton.json"))
+          ref=np.asarray(spec["ref"],dtype=np.float32)
+          sk=Skeleton(spec["names"],spec["parents"],[wp.transform(*row) for row in ref])
+          meta=json.load(open("moves.json"))
+          J=len(ref)
+          frames=np.repeat(ref[None,:,:],60,axis=0)
+          frames[:,0,0]+=np.linspace(0,.06,60,dtype=np.float32)
+          # Known sliding fixture: left contact remains on; right is free.
+          contacts=np.zeros((60,4),np.float32);contacts[:,0:2]=1
+          out=foot_lock(frames,contacts,sk)
+          assert np.isfinite(out).all()
+          assert np.array_equal(frames[:,0],out[:,0])
+          xyz=world_positions(frames,sk._np_parent_indices)
+          fixed=world_positions(out,sk._np_parent_indices)
+          left=sk.joint_index("LeftFoot");right=sk.joint_index("RightFoot")
+          raw=float(np.linalg.norm(xyz[-1,left,[0,2]]-xyz[0,left,[0,2]]))
+          drift=float(np.linalg.norm(fixed[-1,left,[0,2]]-fixed[3,left,[0,2]]))
+          untouched=float(np.max(np.abs(fixed[:,right]-xyz[:,right])))
+          print("FOOTLOCK fixture",raw,drift,untouched,measure_skate(frames,contacts,sk),measure_skate(out,contacts,sk))
+          assert drift<.01 and untouched<1e-5
+          assert np.array_equal(foot_lock(frames,np.zeros_like(contacts),sk),frames)
+          # Real authored source windows: inferred contacts, not model labels.
+          windows=np.fromfile("moves.bin",dtype="<i2").reshape(meta["count"],4,J,7).astype(np.float32)*meta["scale"]
+          for routine in meta["routines"]:
+              clip=np.concatenate([windows[i] for i in routine["windows"]])
+              clip[:,:,3:]/=np.maximum(np.linalg.norm(clip[:,:,3:],axis=-1,keepdims=True),1e-8)
+              xyz=world_positions(clip,sk._np_parent_indices)
+              idx=[sk.joint_index(n) for n in ("LeftFoot","LeftToeBase","RightFoot","RightToeBase")]
+              feet=xyz[:,idx,:]
+              labels=(feet[:,:,1]<=feet[:,:,1].min(axis=1,keepdims=True)+.025).astype(np.float32)
+              out=foot_lock(clip,labels,sk)
+              print("FOOTLOCK routine",routine["dance"],measure_skate(clip,labels,sk),measure_skate(out,labels,sk),np.isfinite(out).all())
+              assert np.isfinite(out).all() and np.array_equal(clip[:,0],out[:,0])
+          print("FOOTLOCK PASS source function and actual NVIDIA CPU IK, 12 authored window groups")
+          PY
+  ekza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ekza-space/ekza-studio
+          ref: b7e3e92f25d2656caace50c0869aeef0d562dbf3
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run mcp:build
+      - run: pnpm --filter web e2e m2a-01-leg-ik-holds-feet.spec.ts --project=chromium-swiftshader --workers=1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ekza-leg-ik-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: ignore
