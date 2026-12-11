@@ -1,0 +1,83 @@
+name: Research 03-03 - compare original contact detectors
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-contact-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: freddysae0/video2mocap
+          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
+          path: mocap
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: sensor
+      - name: Evaluate original detector and original estimator fusion
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1 matplotlib
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import sys,json,pathlib,types,numpy as np,torch
+          sys.path[:0]=['pressure','mocap/src']
+          import metrics
+          from data import Contacts,FRAMERATE
+          from video2mocap.process.contacts import detect_contacts
+          assert FRAMERATE==100
+          labels=['left_front','right_front','left_back','right_back']
+          def stat(p,g):
+              return dict(tp=int((p&g).sum()),fp=int((p&~g).sum()),fn=int((~p&g).sum()),tn=int((~p&~g).sum()),f1=float(metrics.Fscore(p,g)))
+          allp={k:[] for k in ['network','geometric','upstream_fusion']};allg=[];rows=[]
+          files=sorted(pathlib.Path('sensor').glob('*.pt'));assert len(files)==22
+          for f in files:
+              d=torch.load(f,map_location='cpu',weights_only=False)
+              p=d['positions'].float().numpy();g=d['contacts'].bool();network=d['network'].bool()
+              # The same foot/ankle joint indices used by the pressure paper's own heuristic.
+              # These are joint coordinates, not anatomical surface vertices.
+              points=p[:,Contacts.JIDXS.reshape(-1).numpy()]
+              motion=types.SimpleNamespace(fps=100,skeleton=labels,contacts={},fk=lambda:(points,None))
+              geo=detect_contacts(motion,labels,up_axis=2)
+              motion.contacts={k:v.numpy() for k,v in zip(labels,network.reshape(-1,4).T)}
+              fused=detect_contacts(motion,labels,up_axis=2)
+              pred={'network':network,'geometric':torch.from_numpy(np.column_stack([geo[k] for k in labels])).reshape_as(g),'upstream_fusion':torch.from_numpy(np.column_stack([fused[k] for k in labels])).reshape_as(g)}
+              assert all(v.shape==g.shape for v in pred.values())
+              for k,v in pred.items():allp[k].append(v)
+              allg.append(g)
+              rows.append(dict(sequence=f.stem,frames=len(g),metrics={k:stat(v,g) for k,v in pred.items()}))
+              print('SEQUENCE',json.dumps(rows[-1]),flush=True)
+          g=torch.cat(allg);assert len(g)==188800
+          result=dict(sequences=len(files),frames=len(g),regions=labels,methods={},per_sequence=rows)
+          for k,v in allp.items():
+              p=torch.cat(v);result['methods'][k]=dict(overall=stat(p,g),regions={label:stat(p.reshape(-1,4)[:,i],g.reshape(-1,4)[:,i]) for i,label in enumerate(labels)})
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(result,indent=2))
+          print('DETECTOR_COMPARE',json.dumps({k:v for k,v in result.items() if k!='per_sequence'}))
+          PY
+          git -C pressure diff --exit-code
+          git -C mocap diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contact-detector-comparison
+          path: evidence/
+          if-no-files-found: warn
