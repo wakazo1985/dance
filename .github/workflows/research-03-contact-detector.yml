@@ -1,0 +1,122 @@
+name: Research 03 - upstream contact detector comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-contact-detector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  footlock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute original Python footlock and NVIDIA IK on CPU
+        run: |
+          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'
+          mkdir -p beatbricks motionbricks/animation motionbricks/utils
+          b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in footlock.py posemath.py; do curl -fsSL --retry 2 "$b/engine/beatbricks/$f" -o "beatbricks/$f"; done
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          curl -fsSL --retry 2 "$b/web/skeleton.json" -o skeleton.json
+          curl -fsSL --retry 2 "$b/web/moves.json" -o moves.json
+          curl -fsSL --retry 2 "$b/web/moves.bin" -o moves.bin
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/resources/generate_database.py -o original_contact.py
+          python - <<'PY'
+          import json,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock,measure_skate
+          from beatbricks.posemath import world_positions,forward_kinematics
+          wp.init()
+          wp.set_device("cpu")
+          spec=json.load(open("skeleton.json"))
+          ref=np.asarray(spec["ref"],dtype=np.float32)
+          sk=Skeleton(spec["names"],spec["parents"],[wp.transform(*row[:3], *row[3:]) for row in ref])
+          meta=json.load(open("moves.json"))
+          J=len(ref)
+          frames=np.repeat(ref[None,:,:],60,axis=0)
+          frames[:,0,0]+=np.linspace(0,.06,60,dtype=np.float32)
+          # Known sliding fixture: left contact remains on; right is free.
+          contacts=np.zeros((60,4),np.float32);contacts[:,0:2]=1
+          out=foot_lock(frames,contacts,sk)
+          assert np.isfinite(out).all()
+          assert np.array_equal(frames[:,0],out[:,0])
+          xyz=world_positions(frames,sk._np_parent_indices)
+          fixed=world_positions(out,sk._np_parent_indices)
+          left=sk.joint_index("LeftFoot");right=sk.joint_index("RightFoot")
+          raw=float(np.linalg.norm(xyz[-1,left,[0,2]]-xyz[0,left,[0,2]]))
+          drift=float(np.linalg.norm(fixed[-1,left,[0,2]]-fixed[3,left,[0,2]]))
+          untouched=float(np.max(np.abs(fixed[:,right]-xyz[:,right])))
+          print("FOOTLOCK fixture",raw,drift,untouched,measure_skate(frames,contacts,sk),measure_skate(out,contacts,sk))
+          assert drift<.01 and untouched<1e-5
+          assert np.array_equal(foot_lock(frames,np.zeros_like(contacts),sk),frames)
+          # Compare independently controlled leg joints, contacts explicitly off during intended motion.
+          from scipy.spatial.transform import Rotation as R
+          frames=np.repeat(ref[None,:,:],90,axis=0)
+          L=sk.joint_index('LeftLeg');Rleg=sk.joint_index('RightLeg')
+          world=forward_kinematics(ref,sk._np_parent_indices)
+          parent=sk._np_parent_indices[L]
+          parent_rot=R.from_quat(world[parent,3:])
+          for k in range(90):
+              phase=np.clip((k-25)/30,0,1)
+              # only left leg swings; right planted while left is in the air
+              theta=.40*np.sin(np.pi*phase)
+              frames[k,L,3:]=(parent_rot.inv()*R.from_rotvec([theta,0,0])*parent_rot*R.from_quat(ref[L,3:])).as_quat()
+          c=np.ones((90,4),np.float32);c[20:65,0:2]=0
+          raw=world_positions(frames,sk._np_parent_indices)
+          for limit in (.18,.25,.35,.50):
+              fixed=foot_lock(frames,c,sk,max_drift=limit)
+              pos=world_positions(fixed,sk._np_parent_indices)
+              err=float(np.max(np.linalg.norm(pos[26:65,left]-raw[26:65,left],axis=1)))
+              rightDrift=float(np.max(np.linalg.norm(pos[:,right,[0,2]]-pos[0,right,[0,2]],axis=1)))
+              swing=float(np.max(np.linalg.norm(raw[26:65,left]-raw[26,left],axis=1)))
+              print("STEP_RELEASE",limit,"swing",swing,"error",err,"right_drift",rightDrift)
+              assert swing>.1 and err<1e-5 and rightDrift<.005
+              assert np.array_equal(fixed[:,0],frames[:,0])
+          # Explicitly false contact labels: ensure escape still activates for >25 cm travel.
+          frames=np.repeat(ref[None,:,:],120,axis=0)
+          frames[:,0,0]+=np.linspace(0,.40,120,dtype=np.float32)
+          c=np.zeros((120,4),np.float32);c[:,0:2]=1
+          raw=world_positions(frames,sk._np_parent_indices)
+          for limit in (.18,.25):
+              fixed=foot_lock(frames,c,sk,max_drift=limit)
+              pos=world_positions(fixed,sk._np_parent_indices)
+              moved=float(np.linalg.norm(pos[-1,left,[0,2]]-pos[0,left,[0,2]]))
+              print("FALSE_CONTACT_RELEASE",limit,"travel",moved)
+              assert moved>.15
+          print("STEP_RELEASE PASS explicit swing and mislabeled long step escape")
+          # Execute the exact upstream detector body, not a reimplementation.
+          import textwrap
+          from scipy import ndimage
+          source=open('original_contact.py').read()
+          code=textwrap.dedent(source[source.index('        contact_velocity_threshold ='):source.index('        """ Append to Database """')])
+          def detect(pos):
+              env=dict(np=np,ndimage=ndimage,bone_names=['LeftToe','RightToe'],global_velocities=np.gradient(pos,1/60,axis=0))
+              exec(code,env)
+              return env['contacts']
+          fixtures=[]
+          for side in (0,1):
+              for duration in (.5,1.,3.,5.):
+                  p=np.zeros((600,2,3))
+                  t=np.arange(600)/60
+                  phase=np.clip((t-1)/duration,0,1)
+                  p[:,side,0]=.30*(1-np.cos(np.pi*phase))/2
+                  p[:,side,1]=.12*np.sin(np.pi*phase)
+                  c=detect(p)
+                  active=(phase>.1)&(phase<.9)
+                  hit=float((~c[active,side]).mean())
+                  print('DETECTOR_SWING',side,duration,hit,'support_accuracy',float(c[:,1-side].mean()))
+                  assert c[:,1-side].all()
+                  fixtures.append(hit)
+          for speed in (.05,.10,.14,.16,.25,.40):
+              p=np.zeros((240,2,3));p[:,0,0]=np.arange(240)/60*speed
+              c=detect(p)
+              print('DETECTOR_DRIFT',speed,'classified_contact',float(c[:,0].mean()))
+              assert c[:,1].all()
+              assert bool(c[10:-10,0].all())==(speed<.15)
+          print('DETECTOR_PASS 14 fixtures, independent legs; slow movement below original threshold remains contact')
+          PY
