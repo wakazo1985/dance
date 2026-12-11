@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
 import {VRMAnimationLoaderPlugin,createVRMAnimationClip,VRMLookAtQuaternionProxy} from '@pixiv/three-vrm-animation';
 
-const $=id=>document.getElementById(id), canvas=$('avatarCanvas'), status=$('avatarStatus'), file=$('vrmFile'), strength=$('dancePower');
+const $=id=>document.getElementById(id), canvas=$('avatarCanvas'), status=$('avatarStatus'), file=$('vrmFile');
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(33,1,.01,100);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
@@ -33,7 +33,7 @@ function frame(now){requestAnimationFrame(frame);const dt=clamp((now-previous)/1
 const playing=game.state==='playing'&&game.time>=game.lead;
 if(playing){const t=game.time-game.lead;if(!playingBefore)blendStart=t;const bpm=sourceBpm?[sourceBpm/2,sourceBpm,sourceBpm*2].sort((a,b)=>Math.abs(a-game.bpm)-Math.abs(b-game.bpm))[0]:null;const rate=bpm?clamp(game.bpm/bpm,.7,1.5):1;
 const start=Math.min(Math.max(.15,firstBeat),clip.duration*.15);const span=clip.duration-start;action.time=start+((t*rate)%span);action.paused=true;mixer.update(0);
-const blend=clamp((t-blendStart)/.35,0,1);if(blend<1){for(const [name,p] of Object.entries(idlePose)){const b=vrm.humanoid.getNormalizedBoneNode(name);if(!b)continue;if(p.rotation)b.quaternion.slerp(new THREE.Quaternion().fromArray(p.rotation),1-blend);if(p.position)b.position.lerp(new THREE.Vector3().fromArray(p.position),1-blend);}}
+const blend=clamp((t-blendStart)/.35,0,1);if(blend<1){for(const [name,p] of Object.entries(idlePose)){const b=vrm.humanoid.getNormalizedBoneNode(name);if(!b)continue;if(p.rotation)b.quaternion.slerp(new THREE.Quaternion().fromArray(p.rotation),1-blend);}}
 }else{vrm.humanoid.setNormalizedPose(idlePose)}
 playingBefore=playing;
 if(vrm.expressionManager){vrm.expressionManager.setValue('blink',Math.max(0,1-Math.abs((now/1000%4)-2)*12));vrm.expressionManager.setValue('happy',playing?.2:0);}
