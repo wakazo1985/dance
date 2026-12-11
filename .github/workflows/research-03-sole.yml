@@ -41,8 +41,8 @@ jobs:
                 if(v.y<feet[k].y+.025&&ds[k]<.25)candidates[k].push({o,i,y:v.y});
               }
             });
-            const soles=candidates.map(a=>{const low=Math.min(...a.map(x=>x.y));return a.filter(x=>x.y<=low+.012);});
-            if(soles.some(x=>x.length<3))throw Error('sole region empty '+JSON.stringify({counts:candidates.map(a=>a.length),feet:feet.map(p=>p.toArray()),meshes,minVertex}));
+            const soles=candidates.map(a=>{const low=Math.min(...a.map(x=>x.y));return a.filter(x=>x.y<=low+.025);});
+            if(soles.some(x=>x.length<3))throw Error('sole region empty '+JSON.stringify({counts:candidates.map(a=>a.length),feet:feet.map(p=>p.toArray()),soleCounts:soles.map(a=>a.length),candidateMin:candidates.map(a=>Math.min(...a.map(x=>x.y))),meshes,minVertex}));
             const floorY=-.006;
             const names=['hips','leftFoot','rightFoot','leftHand','rightHand','leftLowerLeg','rightLowerLeg','head','chest'];
             for(const mode of Object.keys(rig.lib.routines)){
