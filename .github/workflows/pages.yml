@@ -32,9 +32,6 @@ jobs:
           cp index.html avatar.js _site/
           curl --fail --location --retry 3 --max-time 180 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o _site/assets/AvatarSample_A.vrm
           python -c "from pathlib import Path; p=Path('_site/assets/AvatarSample_A.vrm'); assert p.stat().st_size>1024 and p.open('rb').read(4)==b'glTF', 'Invalid VRM'"
-          curl --fail --location --retry 3 --max-time 180 https://huggingface.co/datasets/Sanami/open-vrma/resolve/main/cmu/60_01.vrma -o _site/assets/dance.vrma
-          python -c "import struct,json; from pathlib import Path; b=Path('_site/assets/dance.vrma').read_bytes(); assert b[:4]==b'glTF'; n=struct.unpack_from('<I',b,12)[0]; j=json.loads(b[20:20+n]); assert 'VRMC_vrm_animation' in j.get('extensions',{}); assert len(j.get('animations',[]))>0; print('VRMA validated')"
-          curl --fail --location --retry 2 --max-time 60 https://huggingface.co/datasets/Sanami/open-vrma/resolve/main/cmu/60_01.motion.json -o _site/assets/dance.motion.json || rm -f _site/assets/dance.motion.json
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
