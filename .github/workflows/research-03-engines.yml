@@ -17,6 +17,7 @@ jobs:
       - run: |
           dotnet new console --no-restore -o /tmp/unity-check
           cd /tmp/unity-check
+          sed -i 's|<ImplicitUsings>enable</ImplicitUsings>|<ImplicitUsings>disable</ImplicitUsings>|' unity-check.csproj
           curl -fsSL --retry 2 'https://raw.githubusercontent.com/DominikEndrych/Yakuza-Dancing-Game/fe27aeb3a6b0442730891f65ddcb2b836500ca1d/Yakuza%20Dancing%20Game/Assets/Scripts/DancerController.cs' -o DancerController.cs
           curl -fsSL --retry 2 'https://raw.githubusercontent.com/reakain/Rhythm-Dance/4a985c73f8a536dc34b42e1da2e266f017650674/Rhythm-Dance/Assets/Rhythm-Dance/Scripts/SyncedDancer.cs' -o SyncedDancer.cs
           git hash-object DancerController.cs SyncedDancer.cs
@@ -87,9 +88,9 @@ jobs:
       - name: Run actual GDScript in Godot 3
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y godot3-server
-          godot3-server --version
-          timeout 180 godot3-server --path . --editor --quit > /tmp/import.log 2>&1 || { tail -80 /tmp/import.log; exit 1; }
+          sudo apt-get install -y godot3-server godot3 xvfb
+          godot3-server --version || true
+          timeout 180 xvfb-run -a godot3 --path . --editor --quit > /tmp/import.log 2>&1 || { tail -80 /tmp/import.log; exit 1; }
           cat > research_check.gd <<'GD'
           extends SceneTree
           func _init():
