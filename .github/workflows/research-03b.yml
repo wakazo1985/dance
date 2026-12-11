@@ -1,0 +1,66 @@
+name: Research 03B - upstream inference and avatar tests
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03b.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beatbricks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original port and beat tests
+        working-directory: web
+        run: npm test
+      - name: Original ONNX CPU inference test
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          sh download_model.sh
+          sha256sum mmm_v6_soma_fp16.onnx
+          npm run test:model
+      - name: Verify upstream source unchanged
+        if: always()
+        run: git diff --exit-code -- '*.js' '*.mjs' '*.json'
+  groovy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JoeyWangTW/groovy
+          ref: 7aebdba8cc4a94251598a973e6e6996350df1300
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx vitest run tests/unit/scoring tests/unit/pose
+      - if: always()
+        run: git diff --exit-code -- '*.ts' '*.js'
+  vrm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pixiv/three-vrm
+          ref: 52e006029a3180f004a3fcbcdbfe2cb8ee193d89
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable && pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - if: always()
+        run: git diff --exit-code -- '*.ts' '*.js'
