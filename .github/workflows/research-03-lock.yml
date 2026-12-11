@@ -74,5 +74,53 @@ jobs:
           gcc -std=c99 -O2 geno/check.c -lm -o /tmp/geno-lock
           /tmp/mm-lock
           /tmp/geno-lock
+          python - <<'PY'
+          from pathlib import Path
+          m=Path('motion/controller.cpp').read_text()
+          a=m[m.index('void ik_two_bone('):m.index('//--------------------------------------',m.index('void ik_two_bone('))]
+          g=Path('geno/genoview.c').read_text()
+          b=g[g.index('static inline float Max('):g.index('// Camera',g.index('static inline float Max('))]
+          b=b[:b.rfind('//----------------------------------------------------------------------------------')]
+          b+=g[g.index('static inline void TwoBoneInverseKinematics('):g.index('static inline Quaternion BoneOrientTowards(')]
+          Path('motion/ikcheck.cpp').write_text('#include <cstdio>\n#include <cassert>\n#include "spring.h"\n'+a+r'''
+          int main(){
+            const vec3 a(0,.9,0),b(0,.5,.1),c(0,.1,0);const quat id;
+            float maxerr=0;
+            for(int i=0;i<120;i++){
+              float ph=i*6.2831853f/120;
+              vec3 target(.10f*sinf(ph),.24f+.07f*cosf(ph),.10f);
+              quat hip,knee;
+              ik_two_bone(hip,knee,a,b,c,target,vec3(0,0,1),id,id,id,.001f);
+              vec3 mid=a+quat_mul_vec3(hip,b-a);
+              vec3 end=mid+quat_mul_vec3(quat_mul(hip,knee),c-b);
+              float e=length(end-target);maxerr=fmaxf(e,maxerr);
+              assert(isfinite(e));assert(fabsf(length(mid-a)-length(b-a))<1e-5f);assert(fabsf(length(end-mid)-length(c-b))<1e-5f);
+            }
+            printf("MOTION IK 120 targets max_error_m=%.9f\n",maxerr);assert(maxerr<.001f);
+          }
+          ''')
+          Path('geno/ikcheck.c').write_text('#include <stdio.h>\n#include <stdbool.h>\n#include <assert.h>\n#define RAYMATH_STATIC_INLINE\n#include "raymath.h"\ntypedef struct {Vector3 translation;Quaternion rotation;Vector3 scale;} Transform;\n'+b+r'''
+          int main(){
+            const Vector3 a={0,.9,0},b={0,.5,.1},c={0,.1,0};const Quaternion id={0,0,0,1};
+            Transform p={{0,0,0},id,{1,1,1}},h={a,id,{1,1,1}},k={b,id,{1,1,1}},f={c,id,{1,1,1}};
+            float maxerr=0;
+            for(int i=0;i<120;i++){
+              float ph=i*6.2831853f/120;
+              Vector3 t={.10f*sinf(ph),.24f+.07f*cosf(ph),.10f};
+              Quaternion hip,knee;
+              TwoBoneInverseKinematics(&hip,&knee,p,h,k,f,t,(Vector3){1,0,0},Vector3Distance(a,b)+Vector3Distance(b,c),.01f);
+              Vector3 mid=Vector3Add(a,Vector3RotateByQuaternion(Vector3Subtract(b,a),hip));
+              Vector3 end=Vector3Add(mid,Vector3RotateByQuaternion(Vector3Subtract(c,b),QuaternionMultiply(hip,knee)));
+              float e=Vector3Distance(end,t);maxerr=fmaxf(maxerr,e);
+              assert(isfinite(e));assert(fabsf(Vector3Distance(mid,a)-Vector3Distance(b,a))<1e-5f);assert(fabsf(Vector3Distance(end,mid)-Vector3Distance(c,b))<1e-5f);
+            }
+            printf("GENO IK 120 targets max_error_m=%.9f\n",maxerr);assert(maxerr<.001f);
+          }
+          ''')
+          PY
+          g++ -std=c++17 -O2 motion/ikcheck.cpp -o /tmp/mm-ik
+          gcc -std=c99 -O2 geno/ikcheck.c -lm -o /tmp/geno-ik
+          /tmp/mm-ik
+          /tmp/geno-ik
           git -C motion diff --exit-code
           git -C geno diff --exit-code
