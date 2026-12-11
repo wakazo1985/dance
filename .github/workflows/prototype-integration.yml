@@ -1,0 +1,84 @@
+name: Prototype - integrated motion engine
+on:
+  push:
+    paths:
+      - '.github/workflows/prototype-integration.yml'
+      - 'motion-engine.js'
+      - 'tests/motion-engine.mjs'
+      - 'avatar.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Unit tests
+        run: node tests/motion-engine.mjs
+      - name: Prepare original worker and model
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3 onnxruntime-web@1.20.1
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/integrated/assets/beatbricks /tmp/integrated/motionbricks/ort evidence
+          cp index.html motion-engine.js /tmp/integrated/
+          npx esbuild avatar.js --bundle --format=esm --outfile=/tmp/integrated/avatar.js
+          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a/web
+          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 "$base/$f" -o "/tmp/integrated/assets/beatbricks/$f"; done
+          for f in worker.js motionbricks.js; do curl -fsSL --retry 2 "$base/$f" -o "/tmp/integrated/motionbricks/$f"; done
+          for f in ort.webgpu.min.mjs ort-wasm-simd-threaded.jsep.mjs ort-wasm-simd-threaded.jsep.wasm ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do cp "node_modules/onnxruntime-web/dist/$f" "/tmp/integrated/motionbricks/ort/$f"; done
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/integrated/assets/AvatarSample_A.vrm
+          curl -fsSL --retry 2 https://media.githubusercontent.com/media/NVlabs/motionbricks/main/motionbricks/assets/onnx/soma/mmm_v6_soma_fp16.onnx -o /tmp/integrated/model.onnx
+          sha256sum /tmp/integrated/model.onnx
+      - name: Browser integration with real ONNX runtime
+        run: |
+          cat > server.py <<'PY'
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          class Handler(SimpleHTTPRequestHandler):
+              def __init__(self,*a,**kw): super().__init__(*a,directory='/tmp/integrated',**kw)
+              def end_headers(self):
+                  self.send_header('Cross-Origin-Opener-Policy','same-origin')
+                  self.send_header('Cross-Origin-Embedder-Policy','require-corp')
+                  super().end_headers()
+          ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+          PY
+          python server.py &
+          cat > integration.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+          try{
+            const p=await b.newPage();const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE_ERROR',e.message)});
+            await p.route('https://media.githubusercontent.com/media/NVlabs/motionbricks/main/motionbricks/assets/onnx/soma/mmm_v6_soma_fp16.onnx',route=>route.fulfill({path:'/tmp/integrated/model.onnx',headers:{'Access-Control-Allow-Origin':'*','Cross-Origin-Resource-Policy':'cross-origin'}}));
+            // Worker fetch routing is not reliable, so use the same model bytes at same origin in the isolated bundle.
+            await p.goto('http://127.0.0.1:8765/');
+            await p.waitForFunction(()=>window.stepDriveAvatarDebug?.().ready,{},{timeout:90000});
+            await p.waitForFunction(()=>['ready','failed'].includes(window.stepDriveAvatarDebug().ai),{},{timeout:180000});
+            const state=await p.evaluate(()=>window.stepDriveAvatarDebug());console.log('AI_READY',JSON.stringify(state));assert.equal(state.ai,'ready');
+            await p.selectOption('#difficulty','0');await p.click('#start');
+            await p.waitForFunction(()=>{const g=window.stepDriveState();return g.state==='playing'&&g.time>=g.lead+.005},{},{timeout:30000});
+            await p.keyboard.press('ArrowLeft');
+            await p.waitForFunction(()=>window.stepDriveAvatarDebug().mode==='steptouch',{},{timeout:1500});
+            await p.screenshot({path:'evidence/hit.png'});
+            await p.waitForFunction(()=>window.stepDriveState().events.some(e=>e.grade===3),{},{timeout:5000});
+            await p.waitForFunction(()=>window.stepDriveAvatarDebug().mode==='groove');
+            assert.equal(await p.evaluate(()=>window.stepDriveAvatarDebug().aiGenerated),false);
+            await p.screenshot({path:'evidence/miss.png'});
+            assert.deepEqual(errors,[]);console.log('PASS actual worker ready, real hit and MISS, stale segment absent');
+          }finally{await b.close()}
+          JS
+          # Same model bytes as upstream. Only URL is replaced in the isolated bundle.
+          sed -i 's|https://media.githubusercontent.com/media/NVlabs/motionbricks/main/motionbricks/assets/onnx/soma/mmm_v6_soma_fp16.onnx|http://127.0.0.1:8765/model.onnx|g' /tmp/integrated/avatar.js
+          sleep 1
+          node integration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-evidence
+          path: evidence/
+          if-no-files-found: ignore
