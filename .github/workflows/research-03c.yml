@@ -1,0 +1,111 @@
+name: Research 03C - real VRM dance and original game playback
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03c.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vrma-dance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install official libraries and browser
+        run: |
+          npm install --no-audit --no-fund three@0.180.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright
+          npx playwright install --with-deps chromium
+          mkdir -p assets evidence
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm' -o assets/vrm1.vrm
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm' -o assets/vrm0.vrm
+          for clip in 60_01 60_02; do curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$clip.vrma" -o "assets/$clip.vrma"; done
+          sha256sum assets/*
+      - name: Exercise official VRMA loader on two real avatars
+        run: |
+          cat > index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","@pixiv/three-vrm":"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"/node_modules/@pixiv/three-vrm-animation/lib/three-vrm-animation.module.js"}}</script>
+          <script type="module">
+          import * as THREE from 'three';
+          import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+          import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+          import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const scene=new THREE.Scene();scene.background=new THREE.Color(0x303743);
+          const camera=new THREE.PerspectiveCamera(35,1,0.01,30);camera.position.set(0,1.1,4.8);camera.lookAt(0,.85,0);
+          const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,640);document.body.appendChild(renderer.domElement);
+          scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2.5));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(2,3,4);scene.add(light);
+          scene.add(new THREE.GridHelper(8,16));
+          const names=['hips','spine','chest','head','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm'];
+          window.runCase=async(model,motion)=>{
+            const [g,a]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+motion+'.vrma')]);const v=g.userData.vrm;VRMUtils.rotateVRM0(v);scene.add(v.scene);v.scene.updateMatrixWorld(true);
+            const clip=createVRMAnimationClip(a.userData.vrmAnimations[0],v);const mixer=new THREE.AnimationMixer(v.scene);mixer.clipAction(clip).play();
+            const nodes=Object.fromEntries(names.map(n=>[n,v.humanoid.getNormalizedBoneNode(n)]));if(names.some(n=>!nodes[n]))throw Error('required normalized bone missing');
+            const stats=Object.fromEntries(names.map(n=>[n,{travel:0,maxAngle:0,minY:Infinity,prev:null,first:null}]));
+            let invalid=0;
+            for(let i=0;i<Math.floor(clip.duration*30);i++){
+              mixer.setTime(i/30);v.update(0);v.scene.updateMatrixWorld(true);
+              for(const n of names){const b=nodes[n],p=b.getWorldPosition(new THREE.Vector3()),q=b.quaternion.clone(),s=stats[n];if(![...p.toArray(),...q.toArray()].every(Number.isFinite))invalid++;if(s.prev)s.travel+=p.distanceTo(s.prev);if(!s.first)s.first=q;s.maxAngle=Math.max(s.maxAngle,q.angleTo(s.first)*180/Math.PI);s.minY=Math.min(s.minY,p.y);s.prev=p;}
+            }
+            mixer.setTime(clip.duration*.35);v.update(0);renderer.render(scene,camera);
+            window.cleanupCase=()=>{mixer.stopAllAction();scene.remove(v.scene);VRMUtils.deepDispose(v.scene)};
+            return {version:v.meta.metaVersion,duration:clip.duration,tracks:clip.tracks.length,frames:Math.floor(clip.duration*30),invalid,stats:Object.fromEntries(Object.entries(stats).map(([n,s])=>[n,{travel:s.travel,maxAngle:s.maxAngle,minY:s.minY}]))};
+          };
+          </script>
+          HTML
+          cat > run.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import {writeFileSync} from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:700,height:700}});
+          const errors=[],results=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          try{
+            await page.goto('http://127.0.0.1:8765/');
+            await page.waitForFunction(()=>typeof window.runCase==='function',{},{timeout:30000});
+            for(const model of ['vrm0','vrm1'])for(const motion of ['60_01','60_02']){
+              const r=await page.evaluate(([m,c])=>window.runCase(m,c),[model,motion]);
+              console.log(JSON.stringify({model,motion,...r}));results.push({model,motion,...r});
+              await page.screenshot({path:'evidence/'+model+'-'+motion+'.png'});
+              await page.evaluate(()=>window.cleanupCase());
+              assert.equal(r.invalid,0);
+              for(const n of ['leftFoot','rightFoot','leftUpperArm','rightUpperArm'])assert(r.stats[n].travel>0.01,n+' movement absent');
+              for(const n of ['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'])assert(r.stats[n].maxAngle>1,n+' rotation absent');
+            }
+            assert.equal(errors.length,0,errors.join(';'));
+          }finally{writeFileSync('evidence/results.json',JSON.stringify({results,errors},null,2));await browser.close()}
+          JS
+          python -m http.server 8765 >/tmp/research-http.log 2>&1 &
+          node run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-vrm-dance-comparison
+          path: evidence/
+  original-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original browser test with real AI model
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          sh download_model.sh
+          if ! command -v google-chrome >/dev/null; then
+            npx --yes playwright install --with-deps chromium
+            export CHROME="$(find ~/.cache/ms-playwright -type f -name chrome | head -1)"
+          fi
+          node tests/test_game.mjs --stages 0
+      - if: always()
+        run: git diff --exit-code -- '*.js' '*.mjs'
