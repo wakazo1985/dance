@@ -30,7 +30,7 @@
 |---:|---|---|
 |1|StepMania Player: JudgedRows/JudgeRow/GetWindowSeconds/UpdateHoldNotes|ノーツ行・列、譜面拍・秒、判定窓秒、ホールド開始/終端。判定済み行を重複処理しない。現行判定幅を置換しない。|
 |2|DancingCharacters LoadNextSong/Update|曲BPMとゲーム状態からrest/warmup/dance、再生倍率。常時成功ダンスは不採用。|
-|3|StepFever judgeHit/checkMiss/Conductor/AudioPlayer|譜面時刻、入力時刻、offsetと判定窓ms、Toneの秒時計。音声停止・復帰は時計を共有。|
+|3|StepFever judgeHit/checkMiss/Conductor/AudioPlayer|譜面時刻、入力時刻、offsetと判定窓はAPI内部秒（22.5ms=0.0225s）、getTimingErrorの出力はms、Toneの秒時計。音声停止・復帰は時計を共有。|
 |4|In-the-Browser Game.metricsIni/step|画面px距離、描画Canvas。秒基準に直接変換しない。判定ロジック・MISS欠落は不採用。|
 |5|4koneko Renderer/LongNote|PIXI.Spriteとpx座標、開始/中間/末尾、ms。フレームごとの移動は音声時刻の代替にしない。|
 |6|PULSEGRID buildChart/judgeFor|音楽イベント、BPM、難易度→時刻・レーン。逐次音源とMP3解析は別。|
@@ -61,7 +61,7 @@
 |31|EDGE eval_pfc|30Hz、Z-up、足水平変位×骨盤加速度、ゼロ分母を無効。|
 |32|AnimStudio findContacts/plantFeet/footReport|Y-up, m, clip全区間、左右足、踵/前足部支点切替、groundとheight、元の速度と距離の定義。|
 |33|video2mocap detect_contacts/lock_feet|Y-up m、Motion skeleton固定offset、wxyz、fps、別々の接地点、全区間の低域処理。|
-|34|UnderPressure DeepNetwork/Contacts/Feet/Cleaner|Z-up m, 100Hz, Xsens23骨、[front/back,left/right]、圧力→体重比、元global quaternionの規約。BeatBricksへ[2,0,3,1]、逆[1,3,0,2]。元足圧正解と予測は別。|
+|34|UnderPressure DeepNetwork/Contacts/Feet/Cleaner|Z-up m, 100Hz, Xsens23骨、[front/back,left/right]、圧力→体重比、元global quaternionはwxyz（util.SU2.identityの先頭成分1）。BeatBricksへ[2,0,3,1]、逆[1,3,0,2]。元足圧正解と予測は別。|
 |35|ozz-animation IKTwoBoneJob|骨行列、target/pole、重み、最大伸展、足元raycast、親子順。接地分類は外部。|
 |36|SOMA Retargeter detect_contacts_velocity_jerk/project_foot_landmarks|Z-up m、世界tx [T,J,7] xyzw、heel/toe局所点とsole normal、速度/jerk、フレームレート。VRMのcalibrationが必要。|
 |37|GMR retarget|SMPLX入力辞書body→position,quaternion、MuJoCoロボットqpos、Z-up、wxyz。mink制約。VRM直接適用しない。|
