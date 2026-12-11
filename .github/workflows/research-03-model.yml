@@ -1,0 +1,36 @@
+name: Research 03 - model and reference execution
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original port and beat tests
+        working-directory: web
+        run: npm test
+      - name: Download original model and install runtime
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          sh download_model.sh
+          sha256sum mmm_v6_soma_fp16.onnx
+      - name: Original ONNX inference test against Python reference
+        working-directory: web
+        run: npm run test:model
+      - name: Verify source unchanged
+        if: always()
+        run: git diff --exit-code -- '*.js' '*.mjs' '*.py' '*.html'
