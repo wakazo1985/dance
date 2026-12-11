@@ -121,3 +121,7 @@
 
 - 元重心補正そのままの比較 [48762375742](https://github.com/wakazo1985/dance/actions/runs/48762375742)：VRM0は121/121重心範囲外、VRM1は121/121範囲内。ただし要求骨盤横幅8.224cm→実0.406cm、VRM1は10.856cm→実0.589cmで約95%のリズムが消失。前後補正試作 [48761558605](https://github.com/wakazo1985/dance/actions/runs/48761558605) もVRM0は57/121範囲外。両方式を不採用候補と記録。
 - [足裏支持位置アダプター検査](https://github.com/wakazo1985/dance/actions/runs/48762897849) 固定8頂点ではなく全足ウェイト頂点から各姿勢の床接触面を抽出。元balanceOverFeetの反復処理・定数を維持し、supportCentreに足首ではなく接触点平均と指定横移動を渡す比較。既存の床浮き・貫通・固定頂点滑り・上半身・骨長の基準を維持し、横移動幅75%以上を追加検査基準として設定（ユーザー指定ではなく比較用）。結果未確定。実際の質量分布と支持力は未計測。本体未変更。
+
+## 方式変更：人間の実収録モーションを基準にする
+- [接触位置アダプター](https://github.com/wakazo1985/dance/actions/runs/48762897849) VRM1合格、VRM0でfixture target out of reach。反復する骨盤補正方式を中止し、採用しない。
+- 以前の[公式VRMA比較](https://github.com/wakazo1985/dance/actions/runs/48737041210) は2モデル×2実サルサ素材、2170姿勢、4/4実行成功。これを基礎に、公式VRMAnimationLoaderPlugin/createVRMAnimationClip/AnimationMixerのまま実人間の収録データを比較する独立検査（commit 08baab4b648859eb3b284b4c7162388e393c1afc）を追加。[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48763381073)。現行avatar.js、SOMA回転変換、独自待機姿勢、足固定、骨盤補正は使用しない。30fpsの全骨格軌跡・左右足間隔・骨長・動作量、最初6秒の前方/側方15fps動画を取得。元メタデータも取得する。動的ダンスに静止重心の判定を強制しないが、既存の接地・貫通・タイミング品質基準を撤廃するものではない。新しい実測は未確定。参照収録をそのまま連続再生するゲームへの変更ではなく、後続の入力駆動AI生成の評価用基準。ゲーム本体未変更。
