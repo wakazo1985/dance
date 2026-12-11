@@ -14,7 +14,7 @@
 | 8 | Yakuza Dancing Game | [再実行成功](https://github.com/wakazo1985/dance/actions/runs/48747809832) 元C#の切替、3種中Dance3を指定する範囲外バグ再現 | [補正版検査](https://github.com/wakazo1985/dance/actions/runs/48748236781) 合格（振付数0–10、拍飛び100回、イベント解除）。Unity APIダブル、実描画なし |
 | 9 | Dance Duel | [ビルド](https://github.com/wakazo1985/dance/actions/runs/48740186753) 成功、元関数抽出で成功・誤キー・期限切れを確認 | MISSでダンス継続、通信と描画未検証 |
 | 10 | threejs-osc-dance | 元calculateTimescale 120/150/174で1/1.25/1.45（2秒4拍） | レイヤ合成と描画未実行 |
-| 11 | Beat Bricks Live | [元ブラウザ](https://github.com/wakazo1985/dance/actions/runs/48738239665) 10/10、[推論速度](https://github.com/wakazo1985/dance/actions/runs/48738834441) 20/20、12振付座標 | stage0のみ。 [元footlock.pyとNVIDIA CPU IK](https://github.com/wakazo1985/dance/actions/runs/48749776737/job/149862362281) 実行成功、合成6cm滑り→0.0212cm残差、12振付すべて平均滑り減少。ただし接地ラベル推定・SOMA骨格、VRM靴底とは別 |
+| 11 | Beat Bricks Live | [元ブラウザ](https://github.com/wakazo1985/dance/actions/runs/48738239665) 10/10、[推論速度](https://github.com/wakazo1985/dance/actions/runs/48738834441) 20/20、12振付座標 | [全6ステージ](https://github.com/wakazo1985/dance/actions/runs/48750374021/job/149864336608) 元E2E全合格（5ステージ全入力成功、Icarusは仕様上11/16、AI再起動1回・復旧後7生成）。 [元footlock.pyとNVIDIA CPU IK](https://github.com/wakazo1985/dance/actions/runs/48749776737/job/149862362281) 実行成功、合成6cm滑り→0.0212cm残差、12振付すべて平均滑り減少。ただし接地ラベル推定・SOMA骨格、VRM靴底とは別 |
 | 12 | NVIDIA MotionBricks | [公式モデル](https://github.com/wakazo1985/dance/actions/runs/48736479019) Python参照と比較、22frames/7tokens 最大1.1cm | Python全エンジン・GPU未実行 |
 | 13 | Motion Matching | [元接地関数](https://github.com/wakazo1985/dance/actions/runs/48739706710) 3/3 | [元IK関数](https://github.com/wakazo1985/dance/actions/runs/48749895741) 120目標合格、最大到達誤差0.000000517m、骨長維持。GUI全体未実施 |
 | 14 | GenoView/Foot Locking | 同上、元接地関数3/3 | [元IK関数](https://github.com/wakazo1985/dance/actions/runs/48749895741) 120目標合格、最大到達誤差0.000000354m、骨長維持。GUI全体未実施 |
@@ -49,3 +49,7 @@
 - Beat Bricks元footlock.pyは初回SciPy不足。依存を修正したrun 48749776737のfootlockジョブ成功。元コードは無変更。左足だけ接地する合成60フレームで最後の位置と固定成立時の位置の差0.00021195m、右脚変化0、骨盤変化0、接地なしは入力完全一致。元12振付の疎な16フレーム窓（高さからの推定接地）平均滑りは12/12低減。Hip Sway 5.1347→3.3917cm/標本、Step Touch 3.2244→1.4243cm/標本。最大区間変位5cm目標との直接比較は禁止。元データは4フレーム窓を連結しており連続フレームと同一ではない。
 - Ekza元のPlaywright E2E実行合格。Motion Matching/GenoView元IKを実際にコンパイル・120目標ずつ到達と骨長を確認。
 - 既報の画像は取得記録と実際の目視確認を区別する。現行の記録にある目視の裏付けは再取得が必要で、連続動画の自然さは未検証。
+
+## AI生成接地の36条件比較
+[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48750374021/job/149864336062)。3BPM×12振付×4窓、144独立セグメント・3744フレーム。モデル自身の4接地信号を用いた元footlock.pyの比較。接地中の最大水平変位5cm以下は141/144セグメント、33/36条件。Hip Swayのみ120/150/174 BPMで19.2526→9.6337/12.8405/12.8405cm、不合格。全144セグメントで補正対象6脚骨以外の局所変換完全一致、NaNなし。別々のセグメントを評価しており全曲連続接地・靴底・映像の保証ではない。
+元足固定処理はmax_drift=.18mを超えると固定を解除する。原因切り分けとして同一生成条件で元関数の引数.18/.25/.35/.50mを比較する[独立検証](https://github.com/wakazo1985/dance/actions/runs/48751233444)を開始。接地信号、評価基準5cm、上半身の維持を変更せず骨長も比較。解除閾値を高くすることの安全性・振付維持は別途要確認。結果未確定。工程03継続。
