@@ -1,0 +1,126 @@
+name: Research 03-03 - independent contact inference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-pressure-adapter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: sensor
+      - uses: actions/download-artifact@v4
+        with:
+          name: vrm-foot-reference
+          run-id: 48780942719
+          github-token: ${{ github.token }}
+          path: vrm
+      - name: Execute original network with sampled sensor reference and VRM skeleton
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import json, pathlib, time, numpy as np, torch
+          from scipy.spatial.transform import Rotation
+          from scipy.interpolate import interp1d
+          import models, metrics
+          from data import TOPOLOGY, FRAMERATE
+          torch.set_num_threads(2)
+          model=models.DeepNetwork(state_dict=torch.load('pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
+          heuristic=models.HeuristicThresholds.optimal()
+          def infer(pos):
+              with torch.no_grad(): return model.contacts(pos.unsqueeze(0)).squeeze(0)
+          def stat(pred,gt):
+              return dict(tp=int((pred&gt).sum()),fp=int((pred&~gt).sum()),fn=int((~pred&gt).sum()),tn=int((~pred&~gt).sum()),f1=float(metrics.Fscore(pred,gt)))
+          def sample(pos,src,dst):
+              src=np.asarray(src);dst=np.asarray(dst)
+              return torch.from_numpy(interp1d(src,pos.numpy(),axis=0,bounds_error=False,fill_value=(pos[0].numpy(),pos[-1].numpy()))(dst).astype(np.float32))
+          refs=[]; gt_all=[];pred_all=[]; native_all=[]
+          for f in sorted(pathlib.Path('sensor').glob('*.pt')):
+              item=torch.load(f,map_location='cpu',weights_only=False)
+              p=item['positions'].float();gt=item['contacts'].bool()
+              native=infer(p)
+              assert torch.equal(native,item['network'].bool()),f'baseline mismatch {f}'
+              t=np.arange(len(p))/100
+              t30=np.arange(int(np.floor(t[-1]*30))+1)/30
+              down=sample(p,t,t30)
+              up=sample(down,t30,t)
+              pred=infer(up)
+              refs.append(dict(name=f.stem,frames=len(gt),native=stat(native,gt),resampled=stat(pred,gt)))
+              gt_all.append(gt);pred_all.append(pred);native_all.append(native)
+          assert len(refs)==22
+          gt=torch.cat(gt_all);pred=torch.cat(pred_all);native=torch.cat(native_all)
+          sensor=dict(sequences=len(refs),frames=len(gt),native=stat(native,gt),resampled=stat(pred,gt),regions={})
+          for i,region in enumerate(['front','back']):
+              for j,side in enumerate(['left','right']):
+                  sensor['regions'][side+'_'+region]=dict(native=stat(native[:,i,j],gt[:,i,j]),resampled=stat(pred[:,i,j],gt[:,i,j]))
+          print('SENSOR_ADAPTER',json.dumps(sensor),flush=True)
+          pathlib.Path('evidence/sensor.json').write_text(json.dumps(dict(summary=sensor,results=refs),indent=2))
+          # Explicit adapter: VRM joint positions, m, Y-up -> Z-up. Xsens has 4 spine joints,
+          # VRM has 3; add one interpolation between hips and spine (not upstream).
+          results=[]
+          for f in sorted(pathlib.Path('vrm').glob('*-before.json')):
+              a=json.loads(f.read_text()); q=np.asarray(a['frames']); names=a['names'];parents=a['parents']
+              def idx(side,j):return names.index('Normalized_J_Bip_'+side+'_'+j)
+              wp=np.zeros(q.shape[:-1]+(3,));wq=np.zeros(q.shape[:-1]+(4,))
+              for j,p in enumerate(parents):
+                  local=Rotation.from_quat(q[:,j,3:7])
+                  if p<0:wp[:,j]=q[:,j,:3];wq[:,j]=local.as_quat()
+                  else:
+                      parent=Rotation.from_quat(wq[:,p])
+                      wp[:,j]=wp[:,p]+parent.apply(q[:,j,:3])
+                      wq[:,j]=(parent*local).as_quat()
+              mid=lambda j:wp[:,idx('C',j)]
+              mapping={'pelvis':mid('Hips'),'spine_1':(mid('Hips')+mid('Spine'))*.5,'spine_2':mid('Spine'),'spine_3':mid('Chest'),'spine_4':mid('UpperChest'),'neck':mid('Neck'),'head':mid('Head')}
+              for side,short in [('left','L'),('right','R')]:
+                  for key,vrmbone in [('clavicle','Shoulder'),('shoulder','UpperArm'),('elbow','LowerArm'),('wrist','Hand'),('hip','UpperLeg'),('knee','LowerLeg'),('ankle','Foot'),('foot','ToeBase')]:
+                      mapping[side+'_'+key]=wp[:,idx(short,vrmbone)]
+              arr=np.stack([mapping[k] for k in TOPOLOGY.joints()],axis=1)
+              arr[:,:,1]-=a['floor']
+              arr=arr[:,:,[0,2,1]];arr[:,:,1]*=-1
+              pos=torch.tensor(arr,dtype=torch.float32)
+              assert pos.shape[1:]==(23,3) and torch.isfinite(pos).all()
+              t=np.array([r['t'] for r in a['rows']]);t100=np.arange(int(np.floor(t[-1]*100))+1)/100
+              p100=sample(pos,t,t100)
+              out=[];tracks={}
+              for yaw in [0,90,180,270]:
+                  yawpos=torch.tensor(Rotation.from_euler('z',yaw,degrees=True).apply(p100.numpy().reshape(-1,3)).reshape(p100.shape),dtype=torch.float32)
+                  start=time.perf_counter();pred=infer(yawpos); elapsed=(time.perf_counter()-start)*1000
+                  assert pred.shape==(len(t100),2,2)
+                  pred=pred[torch.from_numpy(np.clip(np.rint(t*100).astype(int),0,len(t100)-1))]
+                  tracks[str(yaw)]=pred.int().tolist()
+                  # Compare with geometry only: no pressure ground truth in CMU.
+                  heights=torch.tensor([[[r['foot'][s]['regions'][reg]['height'] for s in ['left','right']] for reg in ['toe','heel']] for r in a['rows']])
+                  out.append(dict(yaw=yaw,frames=len(pred),contacts=pred.sum(0).tolist(),independent=int((pred[:,0]!=pred[:,1]).sum()),both_feet_no_contact=int((~pred.any((1,2))).sum()),predicted_region_above_bind_floor=int((pred&(heights>0)).sum()),network_ms=elapsed))
+              row=dict(model=a['model'],id=a['id'],frames=len(pos),network_frames=len(p100),variants=out)
+              base=np.array(tracks['0']);row['yaw_disagreements']={k:int(np.count_nonzero(base!=np.array(v))) for k,v in tracks.items()}
+              print('VRM_PRESSURE',json.dumps(row),flush=True);results.append(row)
+              pathlib.Path('evidence/'+f.stem+'-predictions.json').write_text(json.dumps(dict(t=t.tolist(),order='front/back x left/right',tracks=tracks)))
+          assert len(results)==4
+          pathlib.Path('evidence/vrm-summary.json').write_text(json.dumps(results,indent=2))
+          PY
+          git diff --exit-code -- anim.py models.py data.py metrics.py preprocess.py parsing.py util.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-contact-adapter
+          path: evidence/
+          if-no-files-found: warn
