@@ -137,3 +137,7 @@
 - In-the-Browser元Gameクラス（blob 19ff432a9d407295fc0caf42247ea5b4b48046fd）を無変更で抽出実行。実checkKeyPress/metricsIni/moveArrows/getDelay、DOMとArrowのみテストダブル。結果: {"boundaries":20,"total":20,"early":{"hits":0,"remaining":1},"late":{"hits":1,"remaining":0,"score":0},"simultaneousMiss":{"misses":1,"remaining":1},"chord":{"hits":2,"score":10},"timing":[{"bpm":30,"actual":1999,"expected":2000},{"bpm":120,"actual":499,"expected":500},{"bpm":174,"actual":343.82758620689657,"expected":344.82758620689657},{"bpm":300,"actual":199,"expected":200}]}。判定境界20/20、同時押し2/2。負の距離-61で無得点にもかかわらずhit計上・消去、同時MISS時の配列spliceで片方を飛ばす、1拍ごと1ms引くタイマー方式の問題を確認。元コードの判定・時刻方式は直接採用しない。UIの比較資料として残す。本体未変更。
 
 - PULSEGRIDの実ソース1a42d2e082cdf3890b4fca886484973db49df0e2から、midi音名変換、元renderSong、元buildChart、元4楽曲を無変更で実行。元4テンポおよび各曲30/123.45/300 BPMの3変種×3難度の48条件、10922ノーツ。音楽イベント一致、時間順、ID、レーン、ホールド非重複、同時押し上限、得点の全条件合格。[測定JSON](03-pulsegrid-results.json)。音声出力・UI・MIDIファイル取込は対象外。以前のMIDI実曲という記述を元コードのトラッカーパターン方式に訂正。ゲーム本体は未変更。
+
+## PULSEGRID 音声時計と入力同期の追加実行
+- [測定JSON](03-pulsegrid-clock-results.json) 元audio.js/songs.js/chart.js/game.jsを固定commit 1a42d2e082cdf3890b4fca886484973db49df0e2から取得し、元のAudioEngine.playTimeline/_pump、Game.start/songTimeAt/songTimeOfEvent/_press/_resolve/pause/resumeを実行。4曲×4テンポ×3難易度=48条件、60696音楽イベント重複・欠落なし、1920入力PERFECT、通常時のスケジュール誤差0、イベント時計・再開誤差は浮動小数丸めのみ。音声時計/性能時計は制御された入力、音声発音と描画はダブル。実音響・ハードウェア出力の遅延は未計測。
+- 400msのスケジューラ停止では3イベントが同じ1.352秒に遅れて発火（252/152/52ms遅延）。元の25msタイマー・120ms先読みだけでは重負荷時の音声同期を保証できない。譜面・イベント時刻計算は採用候補、逐次音声スケジューラは単独採用しない。StepFeverの音声時計と事前デコード済み音源方式を比較候補とする。工程03継続、ゲーム本体未変更。
