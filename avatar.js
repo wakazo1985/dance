@@ -45,9 +45,7 @@ async function loadDefault(){
  const token=loadId;
  status.textContent='標準キャラクターを取得中…';
  try{
-  const res=await fetch(defaultModelURL);
-  if(!res.ok)throw Error('HTTP '+res.status);
-  const blob=await res.blob();
+  let blob;for(const url of ['./assets/AvatarSample_A.vrm',defaultModelURL]){try{const res=await fetch(url);if(!res.ok)throw Error('HTTP '+res.status);const candidate=await res.blob();const header=await candidate.slice(0,4).text();if(header!=='glTF')throw Error('Invalid VRM');blob=candidate;break}catch(e){console.warn('VRM source failed',url,e)}}if(!blob)throw Error('No valid VRM source');
   if(loadId!==token)return;
   await load(new File([blob],'AvatarSample_A.vrm',{type:'model/gltf-binary'}));
  }catch(e){if(loadId===token)status.textContent='標準モデルの取得失敗: '+e.message+' / 再読み込みまたはVRM選択が可能です'}
