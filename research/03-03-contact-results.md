@@ -23,3 +23,7 @@
 - [models.py DeepNetwork](https://github.com/InterDigitalInc/UnderPressure/blob/e7ab73e7466444f262ec1c55f2f26afe51168796/models.py#L49-L90) は全関節座標をflattenし、kernel7のConv1dを4層、両側padding。受容野25サンプル、中心の前後12。100Hzでは未来120ms分の入力が必要。これは構造から求めた値であり実測応答遅延ではない。クリップ全体既知の場合とリアルタイム入力を区別。
 - 次の検証は元S8正解に対し水平回転と未来サンプル欠落の影響を測る。実VRMの床と接地の不整合を無断で閾値変更して合格にしない。既存SOMA/AnimStudio/video2mocapの接地方式と比較する。
 03-03は独立判定の接続成功のみ。誤固定防止、実VRM接地品質、リアルタイム運用は未達/未検証。03-04へ移行しない。
+
+## 回転方向・未来サンプルへの依存検査
+[追加検査](../.github/workflows/research-03-03-pressure-robustness.yml)。元学習済みモデル・元Contacts.from_forces・元metrics.Fscoreは変更せず、S8実測22動作を固定。水平0/90/180/270度で実測ラベルと比較し、同一4方向の力出力平均も比較候補として測る。平均化は上流の機能ではなく検査用の比較であり、本採用も性能改善も未確認。
+初回[run 48804284914](https://github.com/wakazo1985/dance/actions/runs/48804284914)はHoppingLeftFootで full context mismatch により失敗。原因はネットワークの25サンプル受容野を最終接地判定の受容野と誤認した検査設計。元data.py Contacts.from_forcesは5サンプルガウス平滑化、11サンプル移動平均を反復収束まで行う。従って前後12サンプルでは全系列の接地判定と一致する保証がない。ニューラルネットの生出力差と最終判定差を別々に記録するよう変更。過去48サンプルと未来0/3/6/9/12/24/48の各条件で、20フレームごとに選択した同じ中心時刻・同じ実測ラベルを比較。短い窓と全系列の不一致を隠さず集計する。修正後[run 48804435619](https://github.com/wakazo1985/dance/actions/runs/48804435619)。合否は未確認。03-04には進まない。
