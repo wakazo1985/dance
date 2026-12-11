@@ -108,3 +108,45 @@ three 0.180.0、@pixiv/three-vrmおよびthree-vrm-animation 3.5.3。VRM0 Avatar
 
 ### 進捗
 第1回6件に追加し、公式VRM/Groovyの元テスト、Beat Bricksの実推論と元ゲーム、JustMoveの関数、threejs-osc-danceの拍速度計算を実行した。公式VRMA適用は4条件を完了。残るStepMania/Godot/Unity系・Motion Matching/GenoView・Ekza・Clone Dance等の実行検証は未完。工程03全体を完了とはしない。ゲーム本体・既存公開設定は変更せず、03B/03Cの調査ワークフローと報告を追加した。既存のPages workflowはmainのpushで別途起動する。
+
+## 7. 第2回追加実行と再検証（2026-12-11）
+### MotionBricksの実モデル
+[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48736479019)、[workflow](../.github/workflows/research-03-model.yml)。上流Beat Bricks Live固定commit 37e82202319dab6cfab775fae4d7a52eed41441a を取得、元の npm test および npm run test:model を変更せず実行。ONNXモデル SHA256 6c9f78e23decbda8e1cfd1b0cc96980ea4b24b3ca2c808d03b058f48f82fc9ef。
+- port 11/11、beat 2/2、model 2/2 合格。Python参照とのencode最大差6.6e-5、decode位置差6.0e-7m、端点補正後7.7e-7m。
+- 実fp16 ONNX CPU推論、7 tokens、22 frames。公式Python参照との最大位置差0.011m（許容0.03m）、ウォームアップ後の1回181ms。反応開始100ms目標はこのCPU推論の完了待ちでは達成できない。反応と推論を分離する設計が必要。ブラウザWebGPU/WASMの速度、連続推論の分布、ゲーム連動は未測定。
+- 100BPMのテスト音源で99.4BPM、38拍の誤差中央値7ms。これは上流のテスト音源であり現行3曲の結果ではない。
+
+### 元モーションのFK測定
+Beat Bricks Liveの固定commitからmoves.bin（blob c505e41d8066e0a7736418028a66e4a529e217bf、206976バイト）と骨格、定義を取得。元のMotionBricksSOMA.fkを実行、各振付4窓×4フレームの16標本を測定した。補間前の離散標本であり、床の貫通・接地判定ではない。単位m。
+| 振付 | 左足上下範囲 | 右足上下範囲 | 腰左右範囲 |
+|---|---:|---:|---:|
+| groove | .0102 | .0102 | 0 |
+| shaku | .0061 | .0061 | 0 |
+| azonto | .0054 | .0054 | 0 |
+| legwork | .2837 | .2837 | .2000 |
+| steptouch | .0277 | .0278 | .3600 |
+| zanku | .0061 | .3101 | .0600 |
+| hips | .0273 | .0268 | 0 |
+| handsup | .0075 | .0075 | 0 |
+| low | .0142 | .0142 | 0 |
+| pop | .0054 | .0054 | 0 |
+| kick | .2499 | .2499 | .1200 |
+| wave | .0047 | .0047 | 0 |
+待機grooveには骨盤左右移動がない。zankuは右脚主体。両脚が同時に大きく動くこと自体をダンスの合格条件にはせず、左右の支持切替と参照意図との一致を検査する。
+
+### 公式VRMAローダーによるVRM 0.x/1.0への転送
+[workflow](../.github/workflows/research-03-vrma.yml)。公式three-vrm/three-vrm-animation 3.5.3、three 0.184.0、Chromium。現行ゲームのコードを使わず独立した検査ページで公式のcreateVRMAnimationClip、AnimationMixer、vrm.updateを呼ぶ。
+- 1回目 [48736631899](https://github.com/wakazo1985/dance/actions/runs/48736631899) はPlaywright 1.56.1がUbuntu 26.04非対応で停止。
+- 2回目 [48736739544](https://github.com/wakazo1985/dance/actions/runs/48736739544) はUbuntu 24.04へ変更し素材取得成功、ブラウザ初期化タイムアウト。
+- 3回目 [48737041210](https://github.com/wakazo1985/dance/actions/runs/48737041210) は依存をesbuildでbundleしエラーログ追加、4/4合格、page errors 0。素材は同じものを使い、検査基準は維持した。
+- VRM0は現行と同じAvatarSample_A、VRM1はpixiv公式Constraint Twist Sample。CMU由来60_01/60_02のVRMA、23トラック。30Hzで実骨格のワールド座標と回転を採取。
+| モデル | 素材 | 標本数 | 左足累積移動m | 右足累積移動m | 左手累積移動m | 右手累積移動m | 腰累積移動m | 非有限値 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| VRM0 | 60_01 | 560 | 19.299 | 18.031 | 21.992 | 21.413 | 14.072 | 0 |
+| VRM0 | 60_02 | 525 | 19.821 | 18.000 | 23.340 | 22.195 | 14.109 | 0 |
+| VRM1 | 60_01 | 560 | 19.721 | 18.326 | 21.416 | 20.664 | 14.259 | 0 |
+| VRM1 | 60_02 | 525 | 20.476 | 18.529 | 22.682 | 21.533 | 14.297 | 0 |
+計2170姿勢標本。左右股関節・膝・足首・上腕・肘・腰の必須11骨に回転変化あり。累積移動距離は全再生時間にわたる値で、足を上げた高さではない。世界座標移動にはルート移動も含まれる。接地時滑り・足裏貫通・元ASF/AMCとの時系列一致・映像の自然さはこの試験では未検証。証拠画像とJSONは上記成功runのartifact vrma-retarget-evidenceに保存。画像を目視したとは主張しない。
+
+### 工程03の残り
+実際のONNX推論と公式VRMA転送の未検証は解消。StepMania・Godot/Unity系・Motion Matching/GenoView等の実行比較、元ゲームの全身座標比較、ブラウザ推論速度は未完了。ゲーム本体を変更せず、未実行項目を合格にしない。工程03全体は未完了。
