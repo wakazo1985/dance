@@ -1,0 +1,96 @@
+name: Research 03 - remaining native and evaluation functions
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-functions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install numpy tqdm
+          mkdir -p source
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/stepmania/stepmania/5_1-new/src/Player.cpp -o source/Player.cpp
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/stepmania/stepmania/5_1-new/src/DancingCharacters.cpp -o source/DancingCharacters.cpp
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/algomlop/Clone-Dance/main/pose_extractor.py -o source/pose_extractor.py
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/Stanford-TML/EDGE/17c3428669ed6733edd9d8c66f7dc62060b8e46d/eval/eval_pfc.py -o source/eval_pfc.py
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          expected={'Player.cpp':'3bfecf3de568530ead5662f4e872bc555e157157','DancingCharacters.cpp':'69b6e7b2cea703a48cbb42b4077c02ede5433b41','pose_extractor.py':'dee85a0c3d1b32631477d80da0a96ae003ad1163','eval_pfc.py':'acce16af71775bc7b694b8ad9bf624adb6b5f34e'}
+          for name,sha in expected.items():
+              data=Path('source',name).read_bytes()
+              assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==sha,name
+          p=Path('source/Player.cpp').read_text()
+          a=p[p.index('class JudgedRows'):p.index('RString ATTACK_DISPLAY_X_NAME',p.index('class JudgedRows'))]
+          start=p.index('float Player::GetWindowSeconds(')
+          b=p[start:p.index('\n}',start)+2]
+          d=Path('source/DancingCharacters.cpp').read_text()
+          start=d.index('float fBPM = GAMESTATE->m_Position.m_fCurBPS*60;')
+          end=d.index('FOREACH_PlayerNumber',start)
+          bpm=d[start:end]
+          Path('test.cpp').write_text('#include <vector>\n#include <algorithm>\n#include <cassert>\n#include <cstdio>\n#include <cmath>\n'+a+'''
+          using TimingWindow=int;
+          struct Player {float m_fTimingWindowSeconds[3]={.045f,.09f,.135f};float m_fTimingWindowScale=2,m_fTimingWindowAdd=.01f;float GetWindowSeconds(TimingWindow);};
+          '''+b+'''
+          #define SCALE(x,a,b,c,d) ((c)+((x)-(a))*((d)-(c))/((b)-(a)))
+          #define CLAMP(x,a,b) x=std::clamp(x,a,b)
+          struct Game {struct {float m_fCurBPS;} m_Position; struct {struct {float m_fMusicRate=1;} options;auto GetCurrent(){return options;}} m_SongOptions;};
+          float animScale(float bpm){Game g;g.m_Position.m_fCurBPS=bpm/60;auto GAMESTATE=&g;
+          '''+bpm+'''
+          return fUpdateScale;}
+          int main(){
+            JudgedRows j;int n=0;for(int i=0;i<10000;i++){assert(!j.JudgeRow(i));assert(j.JudgeRow(i));n+=2;}
+            j.Reset(0);assert(!j.JudgeRow(1000));assert(j.JudgeRow(1000));
+            for(int i=0;i<1000;i++)assert(!j.JudgeRow(i));assert(j.JudgeRow(1000));
+            Player p;assert(std::abs(p.GetWindowSeconds(0)-.10f)<1e-6);
+            for(float b:{120.f,150.f,174.f})printf("BPM_SCALE %.0f %.6f\\n",b,animScale(b));
+            printf("STEPMANIA PASS %d sequential row checks, out-of-order, resize, reset and timing window\\n",n);
+          }
+          ''')
+          PY
+          g++ -std=c++17 -O2 test.cpp -o /tmp/stepcheck
+          /tmp/stepcheck
+          python - <<'PY'
+          import ast, numpy as np, tempfile, pickle, io, contextlib
+          from pathlib import Path
+          from typing import List, Dict, Tuple
+          t=ast.parse(Path('source/pose_extractor.py').read_text())
+          f=[n for n in ast.walk(t) if isinstance(n,ast.FunctionDef) and n.name in ('_calculate_angles','_compute_angle')]
+          assert len(f)==2
+          # Config fixture only; use original angle and visibility functions.
+          class Config: ANGLE_JOINTS={'left_knee':(23,25,27),'right_knee':(24,26,28)}
+          cls=ast.ClassDef(name='Extractor',bases=[],keywords=[],body=f,decorator_list=[])
+          exec(compile(ast.fix_missing_locations(ast.Module(body=[cls],type_ignores=[])),'upstream','exec'))
+          obj=Extractor()
+          pts=[dict(id=i,x=x,y=y,z=0,visibility=1) for i,x,y in [(23,0,0),(25,0,1),(27,1,1),(24,2,0),(26,2,1),(28,2,2)]]
+          result=obj._calculate_angles(pts)
+          assert abs(result['left_knee']-90)<.1 and abs(result['right_knee']-180)<.1
+          pts[2]['visibility']=.2
+          result=obj._calculate_angles(pts)
+          assert result['left_knee'] is None and result['right_knee'] is not None
+          print('CLONE PASS left/right angles and visibility')
+          import runpy
+          score=runpy.run_path('source/eval_pfc.py')['calc_physical_score']
+          for case in ('static','planted','sliding'):
+              with tempfile.TemporaryDirectory() as folder:
+                  x=np.zeros((60,22,3));t=np.arange(60)/30
+                  if case!='static':x[:,0,0]=t*t
+                  if case=='sliding':x[:,[7,10,8,11],0]=t[:,None]
+                  with open(Path(folder,'test.pkl'),'wb') as f:pickle.dump({'full_pose':x},f)
+                  buf=io.StringIO()
+                  with contextlib.redirect_stdout(buf):score(folder)
+                  value=float(buf.getvalue().split()[-1])
+                  print('EDGE',case,value)
+                  if case=='static':assert np.isnan(value)
+                  elif case=='planted':assert value==0
+                  else:assert np.isfinite(value) and value>0
+          print('EDGE original zero-acceleration defect reproduced; other fixtures pass')
+          PY
