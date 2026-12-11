@@ -1,0 +1,96 @@
+name: Research 03 - actual Web Audio playback
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-stepfever-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test original StepFever player in Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund tone@15.1.22 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          mkdir -p evidence
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/religa/stepfever/bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268/packages/web/src/engine/AudioPlayer.ts -o AudioPlayer.ts
+          python - <<'PY'
+          import wave,math,struct
+          with wave.open('fixture.wav','wb') as w:
+              w.setparams((1,2,48000,0,'NONE','not compressed'))
+              w.writeframes(b''.join(struct.pack('<h',round(10000*math.sin(2*math.pi*440*i/48000))) for i in range(48000*12)))
+          PY
+          cat > monitor.js <<'JS'
+          class Monitor extends AudioWorkletProcessor {
+            constructor(){super();this.rows=[];this.port.onmessage=()=>{this.port.postMessage(this.rows);};}
+            process(inputs,outputs){
+              const input=inputs[0]?.[0], out=outputs[0]?.[0];
+              if(out)out.fill(0);
+              if(input){let sq=0;for(const x of input)sq+=x*x;this.rows.push([currentFrame,input.length,Math.sqrt(sq/input.length)]);}
+              else this.rows.push([currentFrame,128,0]);
+              return true;
+            }
+          }
+          registerProcessor('monitor',Monitor);
+          JS
+          cat > entry.js <<'JS'
+          import * as Tone from 'tone';
+          import {AudioPlayer} from './AudioPlayer.ts';
+          const wait=ms=>new Promise(r=>setTimeout(r,ms));
+          window.run=async()=>{
+            const p=new AudioPlayer('/fixture.wav');
+            await p.load();
+            const ctx=Tone.getContext().rawContext;
+            await ctx.audioWorklet.addModule('/monitor.js');
+            const monitor=new AudioWorkletNode(ctx,'monitor',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+            // Observe the actual source output, without changing the original player.
+            Tone.connect(p.player,monitor);monitor.connect(ctx.destination);
+            const rate=ctx.sampleRate, results=[];
+            p.play();await wait(650);
+            for(const ms of [400,1200]){
+              const before=ctx.currentTime, posBefore=p.getPosition(), wall=performance.now();
+              while(performance.now()-wall<ms){}
+              const after=ctx.currentTime, posAfter=p.getPosition();
+              await wait(200);
+              results.push({requestedMs:ms,before,after,posBefore,posAfter,elapsedMs:performance.now()-wall,clockErrorMs:Math.abs((posAfter-posBefore)-(after-before))*1000});
+            }
+            p.pause();const paused=p.getPosition();await wait(400);const pausedLater=p.getPosition();p.resume();await wait(300);const resumed=p.getPosition();
+            const rows=await new Promise(r=>{monitor.port.onmessage=e=>r(e.data);monitor.port.postMessage('dump')});
+            for(const test of results){
+              const blocks=rows.filter(([frame,n])=>frame/rate>=test.before+.02&&(frame+n)/rate<=test.after-.02);
+              test.blocks=blocks.length;test.silentBlocks=blocks.filter(x=>x[2]<.01).length;
+              test.gaps=blocks.slice(1).filter((x,i)=>x[0]!==blocks[i][0]+blocks[i][1]).length;
+              test.audioAdvanceMs=(test.after-test.before)*1000;
+            }
+            const result={sampleRate:rate,results,pausedErrorMs:Math.abs(pausedLater-paused)*1000,resumeAdvanceMs:(resumed-paused)*1000,latencyMs:p.getOutputLatency(),blocks:rows.length};
+            p.stop();p.dispose();monitor.disconnect();return result;
+          };
+          JS
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          echo '<!doctype html><body><button id="go">Start</button><script type="module" src="/bundle.js"></script></body>' > index.html
+          cat > test.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const b=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+          try{
+            const p=await b.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.run==='function');
+            const r=await p.evaluate(()=>window.run());r.pageErrors=errors;
+            fs.writeFileSync('evidence/results.json',JSON.stringify(r,null,2));console.log('AUDIO_RESULT',JSON.stringify(r));
+            if(errors.length||r.results.some(x=>x.audioAdvanceMs<x.requestedMs*.8||x.blocks<50||x.silentBlocks||x.gaps||x.clockErrorMs>10)||r.pausedErrorMs>1||r.resumeAdvanceMs<200||r.resumeAdvanceMs>500)throw Error('audio continuity or clock criterion failed');
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/audio-http.log 2>&1 &
+          sleep 1
+          node test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-stepfever-audio
+          path: evidence/
+          if-no-files-found: ignore
