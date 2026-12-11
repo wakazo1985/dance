@@ -1,0 +1,65 @@
+name: Research 03-02 - CMU original C3D sensor audit
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-c3d.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  c3d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect two official C3D files using ezc3d
+        shell: bash
+        run: |
+          pip install 'ezc3d==1.5.19' 'numpy<2' requests beautifulsoup4
+          mkdir -p evidence
+          python - <<'PY'
+          import requests, json, hashlib, pathlib, urllib.parse, re, ezc3d
+          from bs4 import BeautifulSoup
+          out=pathlib.Path('evidence')
+          session=requests.Session()
+          session.headers['User-Agent']='CMU mocap research / two specified reference trials'
+          ids=['60_01','60_02']
+          links={}
+          for page in ['https://mocap.cs.cmu.edu/search.php?subjectnumber=60','http://mocap.cs.cmu.edu/search.php?subjectnumber=60']:
+              try:
+                  res=session.get(page,timeout=25); res.raise_for_status()
+                  (out/'source-index.html').write_text(res.text)
+                  for a in BeautifulSoup(res.text,'html.parser').find_all('a',href=True):
+                      href=a['href']
+                      for id in ids:
+                          if re.search(r'(?<!\d)'+id+r'\.c3d(?:$|[?&#])',href,re.I):
+                              links[id]=urllib.parse.urljoin(res.url,href)
+                  if len(links)==2: break
+              except Exception as exc:
+                  print('INDEX_FETCH',page,str(exc))
+          print('OFFICIAL_LINKS',links)
+          (out/'links.json').write_text(json.dumps(links,indent=2))
+          if set(links)!=set(ids):
+              raise RuntimeError('Could not establish both official links; no inferred C3D contents')
+          report=[]
+          for id in ids:
+              res=session.get(links[id],timeout=60);res.raise_for_status()
+              raw=res.content
+              p=out/(id+'.c3d');p.write_bytes(raw)
+              c=ezc3d.c3d(str(p))
+              def param(group,name):
+                  v=c['parameters'].get(group,{}).get(name,{}).get('value',[])
+                  return v.tolist() if hasattr(v,'tolist') else list(v)
+              a=c['data']['analogs']; pts=c['data']['points']
+              r=dict(id=id,url=res.url,sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),pointRate=param('POINT','RATE'),pointLabels=param('POINT','LABELS'),pointFrames=pts.shape[-1],analogShape=list(a.shape),analogRate=param('ANALOG','RATE'),analogUsed=param('ANALOG','USED'),analogLabels=param('ANALOG','LABELS'),analogUnits=param('ANALOG','UNITS'),forcePlatformUsed=param('FORCE_PLATFORM','USED'),forcePlatformTypes=param('FORCE_PLATFORM','TYPE'))
+              print('C3D_AUDIT',json.dumps(r));report.append(r)
+          (out/'c3d-summary.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cmu-c3d-sensor-audit
+          path: evidence/
+          if-no-files-found: warn
