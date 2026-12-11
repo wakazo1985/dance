@@ -1,0 +1,148 @@
+name: Research 03 - human motion reference baseline
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-human-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retarget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare independent official loader comparison
+        run: |
+          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          mkdir -p assets evidence
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm' -o assets/sample0.vrm
+          curl -fsSL --retry 2 'https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm' -o assets/sample1.vrm
+          for id in 60_01 60_02; do
+            curl -fsSL --retry 2 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.vrma" -o "assets/$id.vrma"
+            curl -fsSL --retry 2 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.motion.json" -o "assets/$id.motion.json"
+            cp "assets/$id.motion.json" evidence/
+          done
+          sha256sum assets/*
+          cat > index.html <<'HTML'
+          <!doctype html><meta charset="utf-8">
+          <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","@pixiv/three-vrm":"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"/node_modules/@pixiv/three-vrm-animation/lib/three-vrm-animation.module.js"}}</script>
+          <script type="module">
+          import * as THREE from 'three';
+          import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+          import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+          import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();
+          loader.register(p=>new VRMLoaderPlugin(p));
+          loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);
+          const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(640,640);document.body.append(renderer.domElement);
+          scene.background=new THREE.Color(0x334155);scene.add(new THREE.HemisphereLight(0xffffff,0x555555,3));
+          const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(2,3,4);scene.add(light);
+          const floor=new THREE.GridHelper(6,24);scene.add(floor);
+          const names=['hips','head','chest','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftHand','rightHand'];
+          window.measure=async(model,id)=>{
+            const [m,a]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+id+'.vrma')]);
+            const v=m.userData.vrm,animation=a.userData.vrmAnimations[0];if(!v||!animation)throw Error('load');
+            VRMUtils.rotateVRM0(v);scene.add(v.scene);v.update(0);v.scene.updateMatrixWorld(true);
+            const box=new THREE.Box3().setFromObject(v.scene),h=box.max.y-box.min.y;v.scene.position.y-=box.min.y;
+            camera.position.set(0,h*.55,h*2.1);camera.lookAt(0,h*.5,0);
+            const clip=createVRMAnimationClip(animation,v),mixer=new THREE.AnimationMixer(v.scene);mixer.clipAction(clip).play();
+            const bones=Object.fromEntries(names.map(n=>[n,v.humanoid.getRawBoneNode(n)]));
+            // Official loader + AnimationMixer only: no procedural groove, custom
+            // retargeter, foot pinning, pelvis correction or static COM constraint.
+            const metric={},rows=[],images=[];let nonfinite=0;const count=Math.floor(clip.duration*30);
+            const norm=n=>v.humanoid.getNormalizedBoneNode(n);
+            const V=()=>new THREE.Vector3();
+            const restShoulder=bones.leftUpperArm.getWorldPosition(V()).distanceTo(bones.rightUpperArm.getWorldPosition(V()));
+            const legLength=side=>bones[side+'UpperLeg'].getWorldPosition(V()).distanceTo(bones[side+'LowerLeg'].getWorldPosition(V()))+bones[side+'LowerLeg'].getWorldPosition(V()).distanceTo(bones[side+'Foot'].getWorldPosition(V()));
+            const restLengths=['left','right'].map(legLength);
+            const bbox=new THREE.Box3(),q=new THREE.Quaternion();
+            for(let i=0;i<=count;i++){
+              mixer.setTime(Math.min(i/30,clip.duration-1e-6));v.update(0);v.scene.updateMatrixWorld(true);
+              const p=Object.fromEntries(Object.entries(bones).map(([n,b])=>[n,b.getWorldPosition(V()).toArray()]));
+              const normalized=Object.fromEntries(names.map(n=>[n,norm(n).getWorldQuaternion(q).toArray()]));
+              const lr=V().fromArray(p.leftUpperLeg).sub(V().fromArray(p.rightUpperLeg));lr.y=0;lr.normalize();
+              const footDiff=V().fromArray(p.leftFoot).sub(V().fromArray(p.rightFoot));
+              const widths={signedLateral:footDiff.dot(lr),distance:footDiff.length(),ratio:footDiff.dot(lr)/restShoulder};
+              rows.push({t:i/30,p,normalized,widths,legLengths:['left','right'].map(legLength)});
+              // Actual continuous capture at 15 fps for the opening six seconds.
+              // Camera tracks hips translation, stays wide enough for full body.
+              if(i<=180&&i%2===0){
+                const center=bones.hips.getWorldPosition(V());center.y=0;
+                const front=V().set(lr.z,0,-lr.x); // body-relative view; both directions captured
+                for(const view of ['front','side']){
+                  const d=view==='front'?front:lr;
+                  camera.position.copy(center).addScaledVector(d,h*2.9);camera.position.y=h*.58;
+                  camera.lookAt(center.x,h*.55,center.z);renderer.render(scene,camera);
+                  images.push({view,frame:i/2,png:renderer.domElement.toDataURL('image/png')});
+                }
+              }
+              for(const [name,b] of Object.entries(bones)){if(!b)continue;
+                const p=b.getWorldPosition(new THREE.Vector3()),q=b.getWorldQuaternion(new THREE.Quaternion());
+                if(![...p.toArray(),...q.toArray()].every(Number.isFinite))nonfinite++;
+                const r=metric[name]??={distance:0,rotationRad:0,minY:Infinity,maxY:-Infinity,previous:null,prevQ:null};
+                if(r.previous){r.distance+=p.distanceTo(r.previous);r.rotationRad+=q.angleTo(r.prevQ);}
+                r.minY=Math.min(r.minY,p.y);r.maxY=Math.max(r.maxY,p.y);r.previous=p;r.prevQ=q;
+              }
+            }
+            for(const r of Object.values(metric)){delete r.previous;delete r.prevQ;}
+            mixer.setTime(Math.min(1,clip.duration*.5));v.update(0);v.scene.updateMatrixWorld(true);renderer.render(scene,camera);
+            const screenshot=renderer.domElement.toDataURL('image/png');
+            scene.remove(v.scene);VRMUtils.deepDispose(v.scene);
+            return {model,id,version:v.meta.metaVersion,frames:count+1,duration:clip.duration,tracks:clip.tracks.length,metric,nonfinite,screenshot,rows,images,restShoulder,restLengths};
+          };
+          HTML
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          html=p.read_text()
+          src=html.split('<script type="module">',1)[1].split('</script>',1)[0]
+          Path('entry.js').write_text(src)
+          p.write_text('<!doctype html><meta charset="utf-8"><body><script type="module" src="/bundle.js"></script></body>')
+          PY
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          cat > test.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const p=await b.newPage();const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE_ERROR',e.message)});p.on('console',m=>{if(m.type()==='error')console.error('CONSOLE_ERROR',m.text())});p.on('requestfailed',r=>console.error('REQUEST_FAILED',r.url(),r.failure()));
+          try{
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.measure==='function',{},{timeout:15000});
+            let failed=false;
+            for(const model of ['sample0','sample1'])for(const id of ['60_01','60_02']){
+              const r=await p.evaluate(([m,i])=>window.measure(m,i),[model,id]);const img=r.screenshot;delete r.screenshot;
+              const frames='frames/'+model+'-'+id;
+              for(const view of ['front','side'])fs.mkdirSync(frames+'/'+view,{recursive:true});
+              for(const c of r.images)fs.writeFileSync(frames+'/'+c.view+'/'+String(c.frame).padStart(4,'0')+'.png',Buffer.from(c.png.split(',')[1],'base64'));
+              delete r.images;
+              fs.writeFileSync('evidence/'+model+'-'+id+'.png',Buffer.from(img.split(',')[1],'base64'));
+              const rows=r.rows;delete r.rows;
+              fs.writeFileSync('evidence/'+model+'-'+id+'-trajectory.json',JSON.stringify(rows));
+              const widths=rows.map(x=>x.widths.signedLateral);
+              r.reference={minWidth:Math.min(...widths),maxWidth:Math.max(...widths),meanAbsWidth:widths.reduce((a,x)=>a+Math.abs(x),0)/widths.length,hipRange:[0,1,2].map(k=>Math.max(...rows.map(x=>x.p.hips[k]))-Math.min(...rows.map(x=>x.p.hips[k]))),maxLegLengthError:Math.max(...rows.flatMap(x=>x.legLengths.map((v,k)=>Math.abs(v-r.restLengths[k]))))};
+              fs.writeFileSync('evidence/'+model+'-'+id+'.json',JSON.stringify(r,null,2));
+              const required=['leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','hips'];
+              const pass=r.nonfinite===0&&required.every(n=>r.metric[n]?.rotationRad>.01)&&r.metric.leftFoot.distance>.01&&r.metric.rightFoot.distance>.01;
+              console.log('VRMA_RESULT',JSON.stringify({...r,pass}));failed||=!pass;
+            }
+            console.log('PAGE_ERRORS',JSON.stringify(errors));if(failed||errors.length)process.exitCode=1;
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/vrma-http.log 2>&1 &
+          sleep 1
+          node test.mjs
+          for dir in frames/*/*; do
+            name=$(basename "$(dirname "$dir")")-$(basename "$dir")
+            ffmpeg -hide_banner -loglevel error -y -framerate 15 -i "$dir/%04d.png" -c:v libx264 -pix_fmt yuv420p "evidence/$name.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-motion-reference-evidence
+          path: evidence/
+          if-no-files-found: ignore
