@@ -1,0 +1,144 @@
+name: Research 03-01 - remaining source input contracts
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-source-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  landmarks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NVIDIA/soma-retargeter
+          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 scipy==1.13.1 warp-lang==1.20.0
+      - name: Execute the unchanged public projection function in NumPy and Warp
+        run: |
+          python - <<'PY'
+          import numpy as np,warp as wp,json
+          from scipy.spatial.transform import Rotation
+          from soma_retargeter.animation.contact_phase import FootLandmarkRuntime,FootLandmarkModel,project_foot_landmarks
+          wp.init();wp.set_device('cpu')
+          f=[]
+          for i,s in enumerate(('left','right')):
+              f.append(FootLandmarkRuntime(i,s+'Foot',s+'Toe',None,2*i,2*i+1,-1,np.array([0,-.05,-.04],np.float32),np.array([0,.02,-.02],np.float32),np.array([0,0,1],np.float32),'foot'))
+          model=FootLandmarkModel('bones',f)
+          x=np.zeros((4,4,7),np.float32);x[:,:,6]=1
+          x[:,:,:3]=[[-.2,0,.04],[-.2,.1,.02],[.2,0,.04],[.2,.1,.02]]
+          rot=Rotation.from_euler('z',[0,90,180,270],degrees=True)
+          x[:,:,:3]=rot.apply(x[:,:,:3].reshape(-1,3)).reshape(4,4,3) if False else np.stack([rot[i].apply(x[i,:,:3]) for i in range(4)])
+          x[:,:,3:]=rot.as_quat()[:,None,:]
+          a=project_foot_landmarks(x,model,use_warp=False)
+          b=project_foot_landmarks(x,model,use_warp=True)
+          ref=[]
+          for j,foot in enumerate(f):
+              for key,idx,local in [('heel_positions',foot.foot_joint_index,foot.heel_local_in_foot),('toe_pivot_positions',foot.toe_joint_index,foot.toe_pivot_local_in_toe)]:
+                  expected=x[:,idx,:3]+rot.apply(np.broadcast_to(local,(4,3)))
+                  np.testing.assert_allclose(getattr(a,key)[:,j],expected,atol=1e-6,rtol=0)
+          for key in ('heel_positions','toe_pivot_positions','sole_normals'):
+              np.testing.assert_allclose(getattr(a,key),getattr(b,key),atol=1e-6,rtol=0)
+          print('LANDMARK_CONTRACT',json.dumps(dict(frames=4,regions=16,max_cpu_warp_error=max(float(np.abs(getattr(a,k)-getattr(b,k)).max()) for k in ('heel_positions','toe_pivot_positions','sole_normals')))))
+          PY
+          git diff --exit-code
+  kimodo-metrics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: nv-tlabs/kimodo
+          ref: e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1 einops==0.8.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute actual upstream foot metric classes without loading generation model
+        run: |
+          python - <<'PY'
+          import pathlib,sys,types,torch,json
+          # Isolate package initializers only: use the original metric, decorator,
+          # geometry, velocity and contact functions without importing model loaders.
+          root=pathlib.Path.cwd()
+          for name in ('kimodo','kimodo.motion_rep','kimodo.metrics'):
+              m=types.ModuleType(name);m.__path__=[str(root.joinpath(*name.split('.')))];sys.modules[name]=m
+          # Skeleton adapter supplies only the documented index contract used
+          # by these functions; no metric or math implementation is replaced.
+          skmod=types.ModuleType('kimodo.skeleton');skmod.SkeletonBase=object;sys.modules[skmod.__name__]=skmod
+          from kimodo.metrics.foot_skate import FootSkateFromHeight,FootSkateFromContacts,FootSkateRatio,FootContactConsistency
+          sk=types.SimpleNamespace(foot_joint_idx=[0,1,2,3],left_foot_joint_idx=[0,1],right_foot_joint_idx=[2,3])
+          T=30; fps=30.; lengths=torch.tensor([T]); c=torch.ones(1,T,4)
+          metrics=[x(skeleton=sk,fps=fps) for x in (FootSkateFromHeight,FootSkateFromContacts,FootSkateRatio,FootContactConsistency)]
+          for case,speed,height in [('static',0.,0.),('slow',.1,0.),('slide',.3,0.),('air',.3,.2)]:
+              p=torch.zeros(1,T,4,3);p[...,1]=height;p[...,0]=torch.arange(T)[None,:,None]*speed/fps
+              out={k:float(v.item()) for m in metrics for k,v in m(posed_joints=p,foot_contacts=c,lengths=lengths).items()}
+              assert all(torch.isfinite(torch.tensor(list(out.values()))))
+              assert abs(out['foot_skate_ratio']-(1. if case=='slide' else 0.))<1e-5
+              assert abs(out['foot_skate_from_pred_contacts']-speed)<1e-5
+              print('KIMODO_METRIC_CONTRACT',json.dumps(dict(case=case,metrics=out,has_height_contact=height<.05)))
+          PY
+          git diff --exit-code
+  pressure-cleaner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Execute actual cleaner on original held-out sensor sequence, not VRM integration
+        run: |
+          pip install numpy==1.26.4
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unrar
+          mkdir -p downloads evidence
+          for kind in insoles mocap-mvnx; do
+            curl -fL --retry 2 --max-time 480 "https://files.inria.fr/UnderPressure/S8-$kind.rar" -o "downloads/S8-$kind.rar"
+            unrar x -o+ "downloads/S8-$kind.rar" dataset/
+          done
+          cp -a dataset/S8-insoles/S8/moticon.txt dataset/S8/
+          cp -a dataset/S8-insoles/S8/sync.csv dataset/S8/
+          cp -a dataset/S8-mocap-mvnx/S8/xsens.mvnx dataset/S8/
+          python - <<'PY'
+          import torch,json,time,anim,models,util
+          from data import Subject,TOPOLOGY
+          from preprocess import parse_sequence
+          from footskate import Feet,Cleaner
+          torch.set_num_threads(2)
+          subject=Subject.from_id('S8')
+          seq=sorted(f.stem for f in subject.mocap_mvnx_files() if subject.sync_csv_file(f.stem).is_file())[0]
+          dst=subject.preprocessed_file(seq);parse_sequence(subject,seq,dst)
+          d=torch.load(dst,map_location='cpu',weights_only=False)
+          a,s,t=d['angles'][:300],d['skeleton'],d['trajectory'][:300]
+          m=models.DeepNetwork(state_dict=torch.load('pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
+          # Source input contract: rotations F,J,4; skeleton 1,J,3;
+          # trajectory F,1,3. Keep source feet height regression.
+          assert a.shape[-2:]==(TOPOLOGY.njoints,4)
+          p=anim.FK(a,s,t,TOPOLOGY)
+          with torch.no_grad():contacts=m.contacts(p.unsqueeze(0)).squeeze(0)
+          assert contacts.any()
+          start=time.perf_counter()
+          # Small iteration count for source interface execution only, not
+          # proof of cleaning accuracy or a replacement production setting.
+          aa,ss,tt=Cleaner(m,iterations=5,margin=5)(a,s,t)
+          q=anim.FK(aa,ss,tt,TOPOLOGY)
+          assert q.shape==p.shape and torch.isfinite(q).all()
+          assert torch.allclose(s,ss,atol=1e-6,rtol=0)
+          print('CLEANER_CONTRACT',json.dumps(dict(sequence=seq,frames=len(a),iterations=5,elapsed_ms=(time.perf_counter()-start)*1000,contact_regions=int(contacts.sum()),max_joint_displacement_m=float((q-p).norm(dim=-1).max()))))
+          PY
+          git diff --exit-code -- '*.py'
