@@ -29,7 +29,7 @@ jobs:
           import json,numpy as np,warp as wp
           from motionbricks.animation.skeleton import Skeleton
           from beatbricks.footlock import foot_lock,measure_skate
-          from beatbricks.posemath import world_positions
+          from beatbricks.posemath import world_positions,forward_kinematics
           wp.init()
           wp.set_device("cpu")
           spec=json.load(open("skeleton.json"))
@@ -57,11 +57,14 @@ jobs:
           from scipy.spatial.transform import Rotation as R
           frames=np.repeat(ref[None,:,:],90,axis=0)
           L=sk.joint_index('LeftLeg');Rleg=sk.joint_index('RightLeg')
+          world=forward_kinematics(ref,sk._np_parent_indices)
+          parent=sk._np_parent_indices[L]
+          parent_rot=R.from_quat(world[parent,3:])
           for k in range(90):
               phase=np.clip((k-25)/30,0,1)
               # only left leg swings; right planted while left is in the air
               theta=.40*np.sin(np.pi*phase)
-              frames[k,L,3:]=(R.from_rotvec([theta,0,0])*R.from_quat(ref[L,3:])).as_quat()
+              frames[k,L,3:]=(parent_rot.inv()*R.from_rotvec([theta,0,0])*parent_rot*R.from_quat(ref[L,3:])).as_quat()
           c=np.ones((90,4),np.float32);c[20:65,0:2]=0
           raw=world_positions(frames,sk._np_parent_indices)
           for limit in (.18,.25,.35,.50):
