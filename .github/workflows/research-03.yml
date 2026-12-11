@@ -1,0 +1,67 @@
+name: Research 03 - upstream execution comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: vrm-ik
+            repo: norio/vrm-game-starter
+            ref: b14c236fd8150855348ad085b7820c298eac4b30
+          - name: full-body
+            repo: nirholas/three-ws-motion
+            ref: b989e14bcf8544591622f40fb439d1a3123eeec3
+          - name: rhythm
+            repo: religa/stepfever
+            ref: bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268
+          - name: dance-contact
+            repo: htlin222/walk-cycle-animation
+            ref: 905d9f5acc7dc7c29f9e77995a2dba1039feb92e
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Execute unchanged upstream tests
+        env:
+          CASE: ${{ matrix.name }}
+        run: |
+          set -o pipefail
+          git rev-parse HEAD
+          case "$CASE" in
+            vrm-ik)
+              npm install --no-audit --no-fund --ignore-scripts
+              npx vitest run test/FootIK.test.ts
+              ;;
+            full-body)
+              npm test
+              ;;
+            rhythm)
+              cd packages/core
+              npm install --no-audit --no-fund --ignore-scripts --workspaces=false
+              npm install --no-save --no-audit --no-fund --workspaces=false vitest@3.2.4 typescript@5.8.3
+              npx vitest run tests/judgment.test.ts tests/conductor.test.ts tests/timing.test.ts
+              ;;
+            dance-contact)
+              python -m pip install playwright
+              python -m playwright install --with-deps chromium
+              python analysis/check_dance.py
+              ;;
+          esac
+      - name: Verify source files unchanged
+        if: always()
+        run: git diff --exit-code -- '*.ts' '*.js' '*.py' '*.html'
