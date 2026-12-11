@@ -1,0 +1,125 @@
+name: Research 03-02 - dance raw sensor synchronization and four-region reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-dance-pressure-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synchronize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JLPM22/Step2Motion
+          ref: a7bdc4033eac42791071b6d09b6c0e4508aac772
+          sparse-checkout: |
+            data/dancing
+            src
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure-reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1 upc-pymotion==0.2.3
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Compare exact sensor readings with source body motion clock
+        run: |
+          mkdir -p evidence
+          PYTHONPATH=src python - <<'PY'
+          import ast, pathlib, json, re, numpy as np, torch
+          from datetime import datetime
+          from types import SimpleNamespace
+          from process_step2motion import process_insole_file,process_sync_file,process_pose_file,sync_insole_to_pose,interpolate_data
+          from dataset import MotionDataset
+          from pymotion.io.bvh import BVH
+          torch.set_num_threads(2)
+          base=pathlib.Path('data/dancing')
+          x,begin=process_insole_file(str(base/'0.txt'));sync=process_sync_file(str(base/'0.json'))
+          dt=(datetime.fromisoformat(sync)-datetime.strptime(begin,'%d.%m.%Y %H:%M:%S.%f')).total_seconds()
+          timestamps=[];valid=[];cols=[]
+          for line in open(base/'0.txt'):
+              if line.startswith('# time'):cols=line[2:].rstrip('\r\n').split('\t')
+              if line.startswith('#') or not line.strip():continue
+              a=line.rstrip('\r\n').split('\t')
+              timestamps.append(float(a[0])); valid.append([bool(s.strip()) for s in (a[1:]+['']*50)[:50]])
+          t=np.asarray(timestamps);m=np.asarray(valid,dtype=bool)
+          assert len(t)==len(x)==len(m) and np.all(np.diff(t)>0)
+          assert len(cols)==51
+          assert all(cols[i+1].startswith('left pressure ') for i in range(16))
+          assert all(cols[i+26].startswith('right pressure ') for i in range(16))
+          # Use the exact source grouping and size-6 calibrated sensor areas.
+          # Source Forces.from_pressures returns bodyweight units and requires
+          # the measured subject weight (not provided for this dance). Do not
+          # invent it. Retain raw N instead of calling Contacts.from_forces.
+          mod=ast.parse(pathlib.Path('pressure-reference/data.py').read_text())
+          cls=next(n for n in mod.body if isinstance(n,ast.ClassDef) and n.name=='Forces')
+          env={'torch':torch};exec(compile(ast.Module(body=[cls],type_ignores=[]),'upstream Forces','exec'),env)
+          Forces=env['Forces'];areas=torch.tensor(Forces.CELL_AREAS[6])
+          assert Forces.BACK_CELLS==[0,1,2,3] and Forces.FRONT_CELLS==list(range(8,16))
+          p=x[:,np.r_[0:16,25:41]].reshape(-1,2,16);pv=m[:,np.r_[0:16,25:41]].reshape(-1,2,16)
+          f=p*areas
+          # source FB,LR -> LH,LF,RH,RF
+          region=Forces.gather(f).reshape(-1,4)[:,[2,0,3,1]].numpy()
+          v=np.stack([pv[:,0,Forces.BACK_CELLS].all(1),pv[:,0,Forces.FRONT_CELLS].all(1),pv[:,1,Forces.BACK_CELLS].all(1),pv[:,1,Forces.FRONT_CELLS].all(1)],axis=1)
+          total=x[:,[22,47]].numpy();full=pv.all(2)&m[:,[22,47]]
+          err=np.abs(f.sum(2).numpy()-total)
+          # Numeric comparison to separately exported total-force columns,
+          # not a threshold for contact.
+          print('RAW_FORCE_AUDIT',json.dumps(dict(size=6,source_group_order=['LH','LF','RH','RF'],area_sum=float(areas.sum()),valid_force_rows=full.sum(0).tolist(),max_total_force_disagreement_N=float(err[full].max()),mean_total_force_disagreement_N=float(err[full].mean()),raw_invalid_region_counts=(~v).sum(0).tolist(),missing_sensor_fields=int((~pv).sum()),zero_total_rows=((total==0)&full).sum(0).tolist(),region_positive_counts=((region>0)&v).sum(0).tolist())),flush=True)
+          poses,quats,parents,root,grot,offsets=process_pose_file(str(base/'0.bvh'),True)
+          assert poses.shape[0]==20027 and poses.shape[1]==63
+          rate=25.; q=dt+np.arange(len(poses))/rate
+          k=np.searchsorted(t,q).clip(1,len(t)-1)
+          nearest=np.where(abs(t[k-1]-q)<=abs(t[k]-q),k-1,k)
+          dist=np.abs(t[nearest]-q)
+          # nearest raw sensor within half the native 100Hz sample interval.
+          # Other frames are explicitly unknown. This is a time match, not
+          # a physical contact threshold or an interpolation of missing data.
+          present=(dist<=.005+1e-8)&(q>=t[0])&(q<=t[-1])
+          valid_regions=v[nearest]&present[:,None]
+          region_sync=region[nearest].copy();region_sync[~valid_regions]=np.nan
+          # Region pressure-present observations only; exact physical support
+          # and intent are not implied by positive/zero readings.
+          obs=np.where(valid_regions,(region_sync>0).astype(np.int8),-1)
+          tpose=np.arange(len(poses))/rate
+          summary=dict(source_motion_hz=rate,source_sensor_hz=100,offset_s=dt,source_motion_frames=len(poses),valid_time_frames=int(present.sum()),unknown_time_frames=int((~present).sum()),all_four_valid_frames=int(valid_regions.all(1).sum()),region_valid_counts=valid_regions.sum(0).tolist(),positive_counts=(obs==1).sum(0).tolist(),zero_counts=(obs==0).sum(0).tolist(),unknown_counts=(obs<0).sum(0).tolist(),max_time_match_error_ms=float(dist[present].max()*1000),time_out_of_range=int(((q<t[0])|(q>t[-1])).sum()))
+          print('DANCE_NATIVE_SYNC',json.dumps(summary),flush=True)
+          np.savez_compressed('evidence/dance-native-reference.npz',time_s=tpose,source_sensor_index=nearest,source_sensor_time_s=t[nearest],time_match_error_s=dist,region_force_N=region_sync,region_valid=valid_regions,pressure_present=obs,poses=poses.numpy(),root=root.numpy(),quats=quats.numpy(),parents=parents.numpy(),offsets=offsets.numpy(),channel_order=np.array(['LH','LF','RH','RF']))
+          # Reproduce the original published preprocessing/split sequence
+          # on original data. Raw gap handling above is kept separate.
+          trimmed=sync_insole_to_pose(x,begin,sync,SimpleNamespace(insole_hz=100.))
+          n=len(poses); duration_p=n/25.; duration_i=len(trimmed)/100.
+          if duration_i>=duration_p:
+              endtrim=int((duration_i-duration_p)*100);trimmed=trimmed[:len(trimmed)-endtrim]
+          else:
+              endtrim=int((duration_p-duration_i)*25);n-=endtrim
+          nframes=int(round(n*30/25))
+          sync_pressure=interpolate_data(trimmed,nframes)
+          split_rows=[]
+          for split,starts,ends in [('train',[0,11280],[8400,21600]),('val',[8400,21600],[11280,24010]),('test',[8400,21600],[11280,24010])]:
+              obj=MotionDataset.load(str(base/f'dance_{split}.pt'),torch.device('cpu'))
+              for i,(start,end) in enumerate(zip(starts,ends)):
+                  a=sync_pressure[start+1:end];b=obj.insole[i]
+                  ids=np.r_[0:16,22:25,25:41,47:50]
+                  assert a.shape==b.shape
+                  delta=(a[:,ids]-b[:,ids]).abs()
+                  split_rows.append(dict(split=split,clip=i,frames=len(b),max_pressure_force_cop_diff=float(delta.max()),mean_diff=float(delta.mean()),exact_match=bool(torch.equal(a[:,ids],b[:,ids]))))
+          print('DANCE_SPLIT_REPLAY',json.dumps(dict(nframes=nframes,rows=split_rows)),flush=True)
+          json.dump(dict(native_sync=summary,published_replay=split_rows,contact_binary='not asserted; subject mass not recorded, observation is measured pressure present, unknown=-1'),open('evidence/summary.json','w'),indent=2)
+          PY
+          git diff --exit-code -- src
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dance-native-reference
+          path: evidence/
