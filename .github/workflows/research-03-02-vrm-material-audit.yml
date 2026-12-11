@@ -1,0 +1,37 @@
+name: Research 03-02 - reference mesh material audit
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-vrm-material-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p evidence
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o evidence/sample0.vrm
+          python - <<'PY'
+          import json,struct,pathlib,hashlib
+          b=pathlib.Path('evidence/sample0.vrm').read_bytes()
+          n,typ=struct.unpack_from('<II',b,12)
+          assert typ==0x4e4f534a
+          g=json.loads(b[20:20+n])
+          report={'sha256':hashlib.sha256(b).hexdigest(),'meshes':[{ 'name':m.get('name'),'primitives':[{'attributes':p['attributes'],'material':p.get('material'),'indices':p.get('indices')} for p in m['primitives']]} for m in g['meshes']], 'materials':g['materials'],'vrmMaterials':g['extensions']['VRM'].get('materialProperties',[])}
+          pathlib.Path('evidence/material-audit.json').write_text(json.dumps(report,indent=2))
+          for m in report['meshes']:
+              if 'Body' in (m['name'] or ''):
+                  for i,p in enumerate(m['primitives']):
+                      q=report['materials'][p['material']]
+                      v=report['vrmMaterials'][p['material']]
+                      print('MATERIAL',i,q.get('name'),q.get('alphaMode'),v.get('shader'),v.get('floatProperties',{}),v.get('vectorProperties',{}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vrm-material-audit
+          path: evidence/
