@@ -1,0 +1,59 @@
+# 工程03：公開コードの比較・動作確認（第1回）
+実施日 2026-12-11。目的：工程01・02で調査したコードの動作を、元コードを変更しない状態で実行し、現行ゲームの不足に対する技術候補を絞る。ゲーム本体・楽曲・難易度・採点・操作・ロードマップ・既存公開設定は維持する。
+
+## 1. 実行証拠
+[GitHub Actions run 48734559348](https://github.com/wakazo1985/dance/actions/runs/48734559348)。調査用workflow .github/workflows/research-03.yml を追加。commit 1baaab211e209e93b71ca5c7a574a17226739af9。Ubuntu、Node 24、必要な依存を導入し、各元リポジトリを固定コミットで取得してテストを実行。4ジョブすべて成功、各ジョブで git diff により元のts/js/py/htmlの変更なしを確認。既存Pages workflowはmainのpushに反応するため、調査用ファイルの追加でも別の公開処理が起動する。ゲームコード・公開設定を変更したわけではない。
+
+| 対象 | 固定commit | 実行コマンド | 結果・ログ |
+|---|---|---|---|
+| VRM Game Starter | b14c236fd8150855348ad085b7820c298eac4b30 | npx vitest run test/FootIK.test.ts | 6/6 [job](https://github.com/wakazo1985/dance/actions/runs/48734559348/job/149811698828) |
+| three-ws-motion | b989e14bcf8544591622f40fb439d1a3123eeec3 | npm test | 54/54、10 suites、失敗0、skip0 [job](https://github.com/wakazo1985/dance/actions/runs/48734559348/job/149811698865) |
+| StepFever | bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268 | npx vitest run tests/judgment.test.ts tests/conductor.test.ts tests/timing.test.ts | 65/65（16+30+19） [job](https://github.com/wakazo1985/dance/actions/runs/48734559348/job/149811698708) |
+| Walk Cycle Animation | 905d9f5acc7dc7c29f9e77995a2dba1039feb92e | python analysis/check_dance.py（Chromium） | 3ダンス×6基準=18/18 [job](https://github.com/wakazo1985/dance/actions/runs/48734559348/job/149811698299) |
+
+単体テスト計125/125。ダンス品質基準18/18は別集計。これは上流コードの結果であり、STEP//DRIVEの完成・統合合格ではない。
+
+## 2. 実際のダンスの数値比較
+Walk Cycle Animationのブラウザテストのログから転記。Lは元プロジェクトの脚長で正規化した長さ。値はログの丸め精度であり厳密な0を保証しない。元の描画は2Dで、VRMでの実測ではない。
+| スタイル | BPM | 拍/周期 | 接地サンプル数 | 継目超過 | 足滑り L/s | 床貫通 L | 接地切替超過 L | 腰位置誤差 L | 非有限値 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Charleston | 185.02 | 4 | 17751 | 0 | 0.0 | -0.0 | -0.00034 | 0.0 | 0 |
+| Salsa | 82.25 | 4 | 25126 | 0 | 0.0 | -0.0 | -0.00034 | 0.0 | 0 |
+| Indian | 77.09 | 1 | 24001 | 0 | 0.0 | -0.0 | -0.00005 | 0.0 | 0 |
+
+全スタイルで seam/slip/floor/pop/waist/nan がok、ブラウザpage errorsは空配列。現行avatar.jsには同等の左右足・床・遷移の検査がない。VRMの左右の足首・踵・つま先を別に測り、同等の検査を作る。上流サルサの82.25は前回60_01の82推定と近いが、別の素材・区間を含むので同一テンポ確定ではない。
+
+## 3. 追加実行：PULSEGRIDの譜面生成
+元のjs/chart.js blob 5ddfed1b151a66566f9d7812c6bab2da33ce7e90 を取得。実行環境でES moduleのexport指定のみ除いて元関数を評価し、合成イベント32拍（16分のlead、4分のkick、裏拍のsnare、8分のarp）を入力。元の楽曲そのものではない。3BPM×3難易度の9ケースを検査。
+| BPM | EASY | NORMAL | HARD |
+|---|---:|---:|---:|
+| 120 | 32 | 97 | 131 |
+| 150 | 32 | 83 | 130 |
+| 174 | 32 | 83 | 113 |
+全9ケースでレーン範囲外0、時刻非有限0、16分グリッド外0、時刻逆転0。同時押し最大数EASY 1、NORMAL/HARD 2。判定テスト入力 [-.141,-.14,-.09,-.045,0,.045,.09,.14,.141] 秒→[MISS,GOOD,GREAT,PERFECT,PERFECT,PERFECT,GREAT,GOOD,MISS]。現行5難易度・判定幅は変更せず、密度/同時押し制約の設計とテストに参考利用。
+
+## 4. 追加実行：Beat Bricks Liveの全身モーション入出力
+固定commit 37e82202319dab6cfab775fae4d7a52eed41441a の web/motionbricks.js と web/skeleton.json を取得。ES module exportだけ除去して実際のMotionBricksSOMAクラスを実行。実骨格77関節、モデル対象30関節。基準姿勢4フレーム、目標姿勢1フレーム（腰x+0.14、LeftLegとRightArmの回転を0.4rad）、allowedTokens=[9] をencode。人工の推論出力（64×366 float、単位回転、接地[1,0,0,1]）をdecodeし始終点を比較。
+| 項目 | 実測 |
+|---|---|
+| 骨格数 | 77 |
+| モデル関節数 | 30 |
+| 入力テンソル | 7種、全要素有限 |
+| local_poses shape | [1,8,267] |
+| 出力フレーム | 30（4×9−6と一致） |
+| 開始姿勢最大誤差 | 4.768407961680544e-7 |
+| 終了姿勢最大誤差 | 4.768407961680544e-7 |
+| 接地データ先頭 | [1,0,0,1] と入力一致 |
+| 出力非有限値 | 0 |
+誤差は局所位置のユークリッド距離・符号同値な単位クォータニオンの距離の最大。これはモデルの入出力処理のテストであり、ONNXモデル推論・GPU性能・実際のダンス生成を検証したものではない。
+
+## 5. 比較に基づく採用候補
+- VRM Game Starter：6つのIKの数値検査が成功。VRM用の両脚IK・膝・足首の補正候補。水平接地固定は別処理が必要。
+- three-ws-motion：54テスト成功。全身の骨長、両脚接地、骨盤下降、体幹・重心、ループ・クォータニオン検証に利用。独自の参照骨格での結果なのでVRM変換の追加試験が必要。
+- Walk Cycle Animation：CMU由来の実ダンス3種について描画サンプラーによる検査が成功。左右独立の接地・足の滑り・ループ境界を評価する基準として使う。2D実装をそのまま3Dへ移植しない。
+- StepFever：65テスト成功。音声時計に基づく判定・MISS・停止と再開の基準として利用。
+- PULSEGRID：音に対応した譜面を作る処理が9ケースで動作。現行の5難易度を維持したうえで譜面検証に利用。
+- Beat Bricks Live：SOMAの入出力・端点補正が動作。ONNXモデルを用いた実推論は未確認。MISS後の自動継続を禁止する制御を別に検証。
+
+## 6. 残作業・判定
+工程03第1回は主要6プロジェクトの実コード検査を実行した。工程01/02で挙げた全資料の実行確認が済んだわけではない。StepMania、Godot/Unity系、threejs-osc-dance、公式VRM/VRMA、Motion Matching/GenoView、Groovy/JustMove/Clone Dance、NVIDIAの実推論、Ekza等の独立実行は未実施。threejs-osc-danceの公開ページは取得したがアニメーション操作は未実施。PULSEGRID公開ページは通常WEB取得不可、実コードを直接検査した。利用許諾調査は今回の工程目的に含めない。工程03全体は未完了と判定する。本実装へ進まない。
