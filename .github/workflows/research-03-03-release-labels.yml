@@ -1,0 +1,123 @@
+name: Research 03-03 - fixed-input release contact labels
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-release-labels.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-upstream-footlock
+          run-id: 48810316025
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: fixed
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixed-contact-release-audit
+          run-id: 48811308479
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: trace
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - name: Audit independent labels on the exact released contact frames
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          gzip -dc fixed/generated.json.gz > web/generated.json
+          sha256sum -c fixed/generated.sha256
+          cmp fixed/skeleton.json web/skeleton.json
+          python - <<'PY'
+          import sys,json,pathlib,numpy as np,torch
+          from scipy.interpolate import interp1d
+          sys.path[:0]=['pressure','engine']
+          from beatbricks.posemath import world_positions
+          from data import TOPOLOGY
+          import models
+          torch.set_num_threads(2)
+          model=models.DeepNetwork(state_dict=torch.load('pressure/pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
+          spec=json.load(open('web/skeleton.json')); names=spec['names']; parents=np.asarray(spec['parents'])
+          def adapt(p):
+              get=lambda n:p[:,names.index(n)]
+              h=get('Hips');s=get('Spine1')
+              m={'pelvis':h,'spine_1':(h+s)*.5,'spine_2':s,'spine_3':get('Spine2'),'spine_4':get('Chest'),'neck':get('Neck2'),'head':get('Head')}
+              for side,S in [('left','Left'),('right','Right')]:
+                  for k,j in [('clavicle','Shoulder'),('shoulder','Arm'),('elbow','ForeArm'),('wrist','Hand'),('hip','Leg'),('knee','Shin'),('ankle','Foot'),('foot','ToeBase')]:
+                      m[side+'_'+k]=get(S+j)
+              a=np.stack([m[k] for k in TOPOLOGY.joints()],axis=1)[:,:,[0,2,1]]
+              a[:,:,1]*=-1
+              assert a.shape[1:]==(23,3) and np.isfinite(a).all()
+              return a
+          def infer(p):
+              a=adapt(p);t=np.arange(len(a))/30;u=np.arange(int(np.ceil(t[-1]*100))+1)/100
+              a=interp1d(t,a,axis=0,bounds_error=False,fill_value=(a[0],a[-1]))(u)
+              with torch.no_grad(): y=model.contacts(torch.tensor(a,dtype=torch.float32).unsqueeze(0))[0].numpy()
+              return y[np.rint(t*100).astype(int)].reshape(-1,4)[:,[2,0,3,1]]
+          from itertools import groupby
+          meta=json.load(open('web/moves.json'))
+          J=len(names)
+          windows=np.fromfile('web/moves.bin',dtype='<i2').reshape(meta['count'],4,J,7).astype(np.float64)*meta['scale']
+          windows[:,:,:,3:]/=np.linalg.norm(windows[:,:,:,3:],axis=-1,keepdims=True).clip(1e-12)
+          idle=np.asarray(json.load(open('web/idle.json'))[-4:])
+          released={(r['bpm'],r['mode'],r['window']):r['events'] for r in json.load(open('trace/release.json')) if r['condition']=='endpoint' and r['events']}
+          assert len(released)==3 and sum(map(len,released.values()))==11
+          ids=[names.index(n) for n in ('LeftFoot','LeftToeBase','RightFoot','RightToeBase')]
+          rows=[]
+          for (bpm,mode),group in groupby(json.load(open('web/generated.json')),key=lambda r:(r['bpm'],r['mode'])):
+              rs=list(group)
+              if not any((bpm,mode,r['window']) in released for r in rs):continue
+              starts=[];offset=len(idle)
+              for r in rs:
+                  starts.append(offset);offset+=len(r['frames'])+4
+              sequences=[]
+              for key in ('rawFrames','frames'):
+                  chunks=[idle]
+                  for r in rs:chunks.extend([np.asarray(r[key]),windows[r['window']]])
+                  sequences.append(world_positions(np.concatenate(chunks),parents))
+              for r,start in zip(rs,starts):
+                  events=released.get((bpm,mode,r['window']))
+                  if not events:continue
+                  n=len(r['frames'])
+                  pre=min(9,start//3*3);post=min(9,(len(sequences[0])-start-n)//3*3)
+                  raw,endpoint=sequences
+                  local=[infer(p[start:start+n]) for p in sequences]
+                  contextual=[infer(p[start-pre:start+n+post])[pre:pre+n] for p in sequences]
+                  target=world_positions(windows[r['window']],parents)
+                  for ev in events:
+                      f=ev['frame'];g=start+f;s=ev['side'];sel=slice(s*2,s*2+2);j=ids[s*2:s*2+2]
+                      row=dict(bpm=bpm,mode=mode,window=r['window'],frame=f,side=s,generated=ev['signals'],weight=ev['weight'],anchor_distance_m=ev['distance_m'],raw_isolated=local[0][f,sel].tolist(),endpoint_isolated=local[1][f,sel].tolist(),raw_context=contextual[0][f,sel].tolist(),endpoint_context=contextual[1][f,sel].tolist(),raw_joint_height_m=raw[g,j,1].tolist(),endpoint_joint_height_m=endpoint[g,j,1].tolist(),target_joint_height_m=target[0,j,1].tolist(),raw_to_target_xz_m=np.linalg.norm(raw[g,j][:,[0,2]]-target[0,j][:,[0,2]],axis=1).tolist(),endpoint_to_target_xz_m=np.linalg.norm(endpoint[g,j][:,[0,2]]-target[0,j][:,[0,2]],axis=1).tolist())
+                      rows.append(row);print('RELEASE_LABEL',json.dumps(row),flush=True)
+          assert len(rows)==11
+          totals={k:np.sum([r[k] for r in rows],axis=0).astype(int).tolist() for k in ('raw_isolated','endpoint_isolated','raw_context','endpoint_context')}
+          print('RELEASE_LABEL_TOTAL',json.dumps(totals),flush=True)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(dict(totals=totals,rows=rows),indent=2))
+          PY
+          git diff --exit-code -- web/motionbricks.js engine/beatbricks/posemath.py
+          git -C pressure diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixed-release-contact-labels
+          path: evidence/
+          if-no-files-found: error
