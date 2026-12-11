@@ -1,0 +1,88 @@
+name: Research 03-03 - fixed-input contact release audit
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-release-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-upstream-footlock
+          run-id: 48810316025
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: fixed
+      - name: Trace the original foot-lock release decisions
+        run: |
+          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'
+          mkdir -p motionbricks/animation motionbricks/utils evidence web
+          gzip -dc fixed/generated.json.gz > web/generated.json
+          sha256sum -c fixed/generated.sha256
+          cmp fixed/skeleton.json web/skeleton.json
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          PYTHONPATH="engine:." python - <<'PY'
+          import json,sys,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock,measure_skate
+          from beatbricks.posemath import world_positions
+          wp.init();wp.set_device('cpu')
+          spec=json.load(open('fixed/skeleton.json'))
+          sk=Skeleton(spec['names'],spec['parents'],[wp.transform(*r[:3],*r[3:]) for r in spec['ref']])
+          ids=[sk.joint_index(n) for n in ('LeftFoot','LeftToeBase','RightFoot','RightToeBase')]
+          saved=json.load(open('fixed/summary.json'))['rows']
+          rows=[]
+          for r,prev in zip(json.load(open('web/generated.json')),saved,strict=True):
+              assert (r['bpm'],r['mode'],r['window'])==(prev['bpm'],prev['mode'],prev['window'])
+              c=np.asarray(r['contacts'],np.float32);on=c>.5
+              pair=on.reshape(-1,2,2).any(2)
+              for key,field in (('raw','rawFrames'),('endpoint','frames')):
+                  x=np.asarray(r[field],np.float32); trace={}
+                  def tracer(frame,event,arg):
+                      if frame.f_code is foot_lock.__code__:
+                          if event=='return':
+                              for k in ('weights','anchors','planted'):
+                                  trace[k]=frame.f_locals[k].copy()
+                          return tracer
+                  sys.settrace(tracer)
+                  try:y=foot_lock(x,c,sk)
+                  finally:sys.settrace(None)
+                  assert np.array_equal(trace['planted'],pair)
+                  assert abs(measure_skate(y,c,sk)-prev[key+'_locked']['original_measure_skate'])<1e-7
+                  p=world_positions(x,sk._np_parent_indices)[:,ids,:][:,:,[0,2]]
+                  q=world_positions(y,sk._np_parent_indices)[:,ids,:][:,:,[0,2]]
+                  w=trace['weights'];a=trace['anchors']
+                  d=np.linalg.norm(p[:,[0,2]]-a,axis=-1)
+                  falling=np.zeros_like(pair);falling[1:]=pair[1:]&pair[:-1]&(w[1:]<w[:-1]-1e-6)
+                  events=[dict(frame=int(f),side=int(s),weight=float(w[f,s]),previous_weight=float(w[f-1,s]),distance_m=float(d[f,s]),signals=c[f,s*2:s*2+2].tolist(),output_anchor_error_m=float(np.linalg.norm(q[f,s*2]-a[f,s]))) for f,s in np.argwhere(falling)]
+                  row=dict(bpm=r['bpm'],mode=r['mode'],window=r['window'],condition=key,events=events,contact_frames=int(pair.sum()),contact_frames_weight_below_one=int((pair&(w<1-1e-6)).sum()),max_ankle_anchor_distance_m=float(d[pair].max()) if pair.any() else 0,drift_m=prev[key+'_locked']['max_run_drift_m'])
+                  rows.append(row)
+                  if events:print('RELEASE_EVENTS',json.dumps(row),flush=True)
+          assert len(rows)==288
+          for key in ('raw','endpoint'):
+              g=[r for r in rows if r['condition']==key]
+              print('RELEASE_TOTAL',json.dumps(dict(condition=key,segments=len(g),segments_with_drop=sum(bool(r['events']) for r in g),events=sum(len(r['events']) for r in g),contact_frames=sum(r['contact_frames'] for r in g),partial_weight_frames=sum(r['contact_frames_weight_below_one'] for r in g))),flush=True)
+          json.dump(rows,open('evidence/release.json','w'),indent=2)
+          PY
+          git diff --exit-code -- engine/beatbricks/footlock.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixed-contact-release-audit
+          path: evidence/
+          if-no-files-found: error
