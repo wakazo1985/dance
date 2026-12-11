@@ -29,20 +29,20 @@ jobs:
           window.researchMeasure=()=>{
             const out={};let invalid=0;
             if(!rig)return null;
-            vrm.humanoid.resetNormalizedPose();vrm.update(0);vrm.scene.updateMatrixWorld(true);
+            vrm.humanoid.resetNormalizedPose();vrm.update(0);vrm.scene.updateMatrixWorld(true);renderer.render(scene,camera);vrm.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
             const feet=['left','right'].map(side=>vrm.humanoid.getRawBoneNode(side+'Foot').getWorldPosition(V()));
-            const candidates=[[],[]];
+            const candidates=[[],[]];let meshes=0,minVertex=Infinity;
             vrm.scene.traverse(o=>{
-              if(!o.isSkinnedMesh)return;
+              if(!o.isSkinnedMesh)return;meshes++;
               const a=o.geometry.attributes.position;const v=V();
               for(let i=0;i<a.count;i++){
                 o.getVertexPosition(i,v);o.localToWorld(v);
-                const ds=feet.map(p=>Math.hypot(v.x-p.x,v.z-p.z));const k=ds[0]<ds[1]?0:1;
+                minVertex=Math.min(minVertex,v.y);const ds=feet.map(p=>Math.hypot(v.x-p.x,v.z-p.z));const k=ds[0]<ds[1]?0:1;
                 if(v.y<feet[k].y+.025&&ds[k]<.25)candidates[k].push({o,i,y:v.y});
               }
             });
             const soles=candidates.map(a=>{const low=Math.min(...a.map(x=>x.y));return a.filter(x=>x.y<=low+.012);});
-            if(soles.some(x=>x.length<3))throw Error('sole region empty');
+            if(soles.some(x=>x.length<3))throw Error('sole region empty '+JSON.stringify({counts:candidates.map(a=>a.length),feet:feet.map(p=>p.toArray()),meshes,minVertex}));
             const floorY=-.006;
             const names=['hips','leftFoot','rightFoot','leftHand','rightHand','leftLowerLeg','rightLowerLeg','head','chest'];
             for(const mode of Object.keys(rig.lib.routines)){
@@ -50,6 +50,7 @@ jobs:
               for(let i=0;i<=120;i++){
                 apply(sample(rig.lib.routines[mode],i/120),0);
                 vrm.scene.updateMatrixWorld(true);
+                vrm.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
                 for(let k=0;k<2;k++){
                   const pts=soles[k].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())));
                   const min=Math.min(...pts.map(p=>p.y));
@@ -95,11 +96,11 @@ jobs:
             const page=await browser.newPage();page.on('pageerror',e=>console.error('PAGE_ERROR',e.message));
             await page.goto('http://127.0.0.1:8765/');
             await page.waitForFunction(()=>window.stepDriveAvatarDebug?.().ready,{},{timeout:90000});
-            const r=await page.evaluate(()=>window.researchMeasure());
-            fs.writeFileSync('evidence/current.json',JSON.stringify(r,null,2));console.log('SOLE_METRICS',JSON.stringify({soleVertices:r.soleVertices,invalid:r.invalid,out:Object.fromEntries(Object.entries(r.out).map(([k,v])=>[k,{left:v.leftSole,right:v.rightSole}]))}));
             for(const mode of ['groove','legwork','steptouch','zanku','kick'])for(let i=0;i<8;i++){
               const img=await page.evaluate(([m,t])=>window.researchRender(m,t,.4),[mode,i/8]);fs.writeFileSync('evidence/'+mode+'-'+i+'.png',Buffer.from(img.split(',')[1],'base64'));
             }
+            const r=await page.evaluate(()=>window.researchMeasure());
+            fs.writeFileSync('evidence/current.json',JSON.stringify(r,null,2));console.log('SOLE_METRICS',JSON.stringify({soleVertices:r.soleVertices,invalid:r.invalid,out:Object.fromEntries(Object.entries(r.out).map(([k,v])=>[k,{left:v.leftSole,right:v.rightSole}]))}));
             if(r.invalid||Object.keys(r.out).length!==12)throw Error('invalid samples');
           }finally{await browser.close()}
           JS
