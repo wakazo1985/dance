@@ -6,7 +6,7 @@ export class MotionEngine {
     Object.assign(this,{workerFactory,now,onStatus,worker:null,state:'idle',backend:null,epoch:0,requestId:0,pending:null,queued:null,segment:null,lastMs:650,lastError:null});
   }
   init(skeleton,modelUrl,prefer){
-    this.cancel();this.worker?.terminate();this.state='loading';this.onStatus(this.state);
+    this.cancel();this.worker?.terminate();this.pending=null;this.state='loading';this.onStatus(this.state);
     try{
       const w=this.worker=this.workerFactory();w.onmessage=e=>{if(w===this.worker)this.receive(e.data)};
       w.onerror=e=>{if(w===this.worker)this.fail(e.message||'worker error')};
@@ -25,7 +25,7 @@ export class MotionEngine {
     if(s.epoch!==this.epoch)return;
     const id=++this.requestId;
     this.pending={...s,id,sent:this.now()};
-    this.worker.postMessage({type:'generate',id,context:s.context,target:s.target,allowedTokens:[s.tokens]});
+    try{this.worker.postMessage({type:'generate',id,context:s.context,target:s.target,allowedTokens:[s.tokens]})}catch(e){this.fail(e.message)}
   }
   receive(m){
     if(m.type==='ready'){this.state='ready';this.backend=m.backend;this.lastMs=m.warmupMs||650;this.onStatus(this.state,this.backend);this.pump();return;}
@@ -42,7 +42,7 @@ export class MotionEngine {
       const expectedFrames=4*p.tokens-6,valid=m.tokens===p.tokens&&m.frames===expectedFrames&&m.poses?.length===expectedFrames*p.joints*7&&m.poses.every(Number.isFinite)&&m.contacts?.length===expectedFrames&&m.contacts.every(a=>a.length===4&&Array.from(a).every(Number.isFinite));
       if(!valid){this.fail('Invalid MotionBricks output');return;}
       const received=p.clock();
-      if(received<=p.start+.05&&p.start<p.until){
+      if(received<=p.start+.05&&p.start+p.duration<=p.until+.001){
         this.segment={epoch:p.epoch,start:p.start,until:p.until,frames:m.frames,poses:m.poses,contacts:m.contacts,joints:p.joints,duration:p.duration};
       }
     }
