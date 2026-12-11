@@ -51,39 +51,19 @@ jobs:
           "$FFMPEG" -hide_banner -i decoded.mp4 -map 0:v:0 -vf showinfo -an -fps_mode passthrough -f null - 2> decoded-pts.log
           python - <<'PY'
           import re,cv2,json,math,numpy as np
-          from pose_extractor import PoseExtractor
-          from config import Config
           def pts(path):
               return np.array([float(m.group(1)) for line in open(path) if (m:=re.search(r'\bn:\s*\d+\s+pts:\s*-?\d+\s+pts_time:([\d.eE+-]+)',line))])
           src=pts('source-pts.log');dst=pts('decoded-pts.log')
+          print('PTS_COUNTS',len(src),len(dst),flush=True)
           assert len(src)==len(dst)==732
-          assert np.all(np.diff(src)>0) and np.all(np.diff(dst)>0)
           rel=src-src[0]; converted=dst-dst[0]
-          delta=np.diff(src); ms=np.rint(rel*1000).astype(int)
-          assert np.all(np.diff(ms)>0)
+          delta=np.diff(src); dd=np.diff(dst)
           info=json.load(open('decoded-info.json'))
-          print('PTS_AUDIT',json.dumps(dict(source_first=float(src[0]),source_last=float(src[-1]),source_interval_median_ms=float(np.median(delta)*1000),source_interval_min_ms=float(delta.min()*1000),source_interval_max_ms=float(delta.max()*1000),decoded_last=float(converted[-1]),max_conversion_error_ms=float(np.abs(rel-converted).max()*1000),max_nominal_30hz_error_ms=float(np.abs(rel-np.arange(len(src))/30).max()*1000),max_decoded_avg_fps_error_ms=float(np.abs(rel-np.arange(len(src))/info['fps']).max()*1000))),flush=True)
-          Config.load();e=PoseExtractor();cap=cv2.VideoCapture('decoded.mp4');out=[];miss=[]
-          for i,t in enumerate(ms):
-              ok,frame=cap.read();assert ok
-              row=e.extract_from_frame(frame,int(t))
-              if row is None:miss.append(i);continue
-              assert all(math.isfinite(l[k]) for l in row['landmarks'] for k in ('x','y','z','visibility'))
-              assert all(0<=a<=180 for a in row['angles'].values() if a is not None)
-              out.append(dict(frame=i,timestamp=float(rel[i]),**row))
-          assert not cap.read()[0];cap.release()
-          assert out
-          print('PTS_POSE',json.dumps(dict(frames=len(src),detected=len(out),missing=len(miss),missing_angles=sum(a is None for v in out for a in v['angles'].values()),complete_angles=sum(all(a is not None for a in v['angles'].values()) for v in out),source='original extract_from_frame, source PTS',coverage=len(out)/len(src))),flush=True)
-          PY
-          python pose_extractor.py decoded.mp4
-          python - <<'PY'
-          import json,math
-          x=json.load(open('test_extraction.json'));m=x['metadata'];p=x['poses']
-          d=json.load(open('decoded-info.json')); assert m['fps']==d['fps'] and p and all(0<=v['frame']<d['frames'] for v in p)
-          assert all(b['timestamp']>a['timestamp'] and b['frame']>a['frame'] for a,b in zip(p,p[1:]))
-          assert all(abs(v['timestamp']-v['frame']/m['fps'])<=.00051 for v in p)
-          assert all(math.isfinite(l[k]) for v in p for l in v['landmarks'] for k in ('x','y','z','visibility'))
-          assert all(0<=a<=180 for v in p for a in v['angles'].values() if a is not None)
-          print('CLONE_VIDEO',json.dumps(dict(frames=m['total_frames'],detected=len(p),fps=m['fps'],model=m['model_complexity'],missing_angle_values=sum(a is None for v in p for a in v['angles'].values()),angle_dimension='2D')))
+          summary=dict(source_first=float(src[0]),source_last=float(src[-1]),source_interval_median_ms=float(np.median(delta)*1000),source_interval_min_ms=float(delta.min()*1000),source_interval_max_ms=float(delta.max()*1000),decoded_last=float(converted[-1]),max_conversion_error_ms=float(np.abs(rel-converted).max()*1000),max_nominal_30hz_error_ms=float(np.abs(rel-np.arange(len(src))/30).max()*1000),max_decoded_avg_fps_error_ms=float(np.abs(rel-np.arange(len(src))/info['fps']).max()*1000),source_duplicate_intervals=int((delta==0).sum()),source_reversed_intervals=int((delta<0).sum()),converted_duplicate_intervals=int((dd==0).sum()),converted_reversed_intervals=int((dd<0).sum()),source_nonpositive_examples=[dict(index=int(i),previous=float(src[i]),next=float(src[i+1])) for i in np.where(delta<=0)[0][:20]],converted_nonpositive_examples=[dict(index=int(i),previous=float(dst[i]),next=float(dst[i+1])) for i in np.where(dd<=0)[0][:20]])
+          summary['reference_timeline_eligible']=bool(np.all(delta>0) and np.all(np.diff(np.rint(rel*1000))>0))
+          print('PTS_AUDIT',json.dumps(summary),flush=True)
+          # Source extraction already ran successfully in 48821255258; the
+          # incomplete detections disqualify this clip as ground truth even
+          # if its timestamps are valid. Do not fabricate monotonic PTS.
           PY
           git diff --exit-code
