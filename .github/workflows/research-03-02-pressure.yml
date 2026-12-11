@@ -30,9 +30,25 @@ jobs:
             unrar x -o+ "downloads/S8-$kind.rar" dataset/
           done
           sha256sum downloads/* pretrained.tar | tee evidence/source-sha256.txt
-          find dataset/S8 -type f | head -n 30
+          # The published RARs wrap the subject in an additional directory.
+          # Merge only the expected modality folders into the original Subject paths.
+          test -d dataset/S8-insoles/S8/moticon.txt
+          test -d dataset/S8-insoles/S8/sync.csv
+          test -d dataset/S8-mocap-mvnx/S8/xsens.mvnx
+          cp -a dataset/S8-insoles/S8/moticon.txt dataset/S8/
+          cp -a dataset/S8-insoles/S8/sync.csv dataset/S8/
+          cp -a dataset/S8-mocap-mvnx/S8/xsens.mvnx dataset/S8/
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('dataset/S8')
+          groups=[{f.stem for f in (p/d).glob(ext)} for d,ext in [('moticon.txt','*.txt'),('sync.csv','*.csv'),('xsens.mvnx','*.mvnx')]]
+          common=set.intersection(*groups)
+          print('SOURCE_ALIGNMENT', [len(g) for g in groups], sorted(common),flush=True)
+          assert len(common)==22 and all(g==common for g in groups), 'incomplete S8 archive alignment'
+          PY
       - name: Execute upstream preprocessing and compare original pretrained network and heuristic
         run: |
+          pip install numpy==1.26.4
           pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           python - <<'PY'
           import torch, json, pathlib, time
@@ -46,7 +62,7 @@ jobs:
           assert common, 'No synchronized sequences extracted'
           # Keep original held-out subject, select all sequences with available sync file.
           seqs=[s for s in common if subject.sync_csv_file(s).is_file()]
-          assert seqs, 'No synchronization CSV'
+          assert len(seqs)==22 and set(seqs)==set(common), 'Incomplete synchronized sequences'
           print('PRESSURE_SEQUENCES',seqs,flush=True)
           model=models.DeepNetwork(state_dict=torch.load('pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
           heuristic=models.HeuristicThresholds.optimal()
