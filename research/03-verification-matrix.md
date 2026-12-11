@@ -149,3 +149,5 @@
 - 実音声検証をGitHub Actions Ubuntu 24.04/Chromium/Tone.js 15.1.22へ移行。元AudioPlayer.tsを無変更でバンドル、12秒440HzのWAVを事前読み込み。AudioWorkletで音声処理ブロックを記録し、400/1200msのメインスレッド停止中の無音・欠落・音声時計差と一時停止復帰を検査。音声連続性はブラウザ内のデジタル出力を対象とし実スピーカーは対象外。[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48769921162)。結果未確定、ゲーム本体未変更。
 
 - [初回実音声検査](https://github.com/wakazo1985/dance/actions/runs/48769921162) 失敗。Tone.rawContextをネイティブAudioWorkletNodeのコンストラクタへ渡す検査側の型不一致で、測定開始前に停止。Tone公式Context.addAudioWorkletModule/createAudioWorkletNodeおよびTone.connectを使用するよう検査コードのみ修正。元AudioPlayer.ts・音声サンプル・合格基準は維持。[再検査](https://github.com/wakazo1985/dance/actions/runs/48770271242)。未確定、ゲーム本体未変更。
+
+- [実音声再検査合格](https://github.com/wakazo1985/dance/actions/runs/48770271242/job/149932303630)。元StepFever AudioPlayer/Tone.js/Chromium、44100Hzの実WebAudio出力をAudioWorkletで計測。400ms停止：音声時計400.544ms進行、124ブロック無音0/欠落0、時計差1.11e-13ms。1200ms停止：1198.730ms進行、399ブロック無音0/欠落0、時計差2.22e-13ms。一時停止誤差0ms、300ms再開後298.957ms進行、pageErrors 0。合格条件全件達成。PULSEGRIDの逐次発音の遅延に対し、事前デコード済み音源と音声時計を比較候補とする。実スピーカー出力、長時間の実楽曲、実ゲーム入力と表示の同期は未測定。工程03の公開コード比較であり本体未変更。
