@@ -162,3 +162,6 @@
 - [異分野元テスト](https://github.com/wakazo1985/dance/actions/runs/48772770958) AnimStudio 6/6、video2mocap 17/17合格。元コード無変更。実VRMへの転送は別検査。
 - [先行つま先固定比較](https://github.com/wakazo1985/dance/actions/runs/48772344649) 元IKテスト成功、実VRM4条件は全不合格。最大足首変位44.37cm、同一メッシュ頂点72.62cm、床貫通19.94cm。旧方式の再試行を停止。
 - AnimStudioの元findContacts/plantFeet/solveTwoBoneをVRMAの正規化骨格に接続する独立比較[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48773025372)。VRMの骨名を明示する接続のみ追加。旧基準・4条件維持、結果未確定。ゲーム本体未変更。工程03未完了。
+
+- [AnimStudio連続実VRM比較](https://github.com/wakazo1985/dance/actions/runs/48773025372) 4条件全不合格。実測値と到達不能の原因を[原因分析](03-contact-root-cause.md)、独立したSciPy軌跡比較を[軌跡比較](03-trajectory-correction-comparison.md)に記録済み。最大20cmの骨盤補正が必要になる問題を残す。
+- 今回はNVIDIA Kimodo固定commit e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954の元MotionCorrection C++/Pythonバインディングをコンパイルし、実VRM正規化全骨格で元correct_motionを実行する比較を追加。元4接地チャンネルの契約を使用するが、同一の足接地推定タグを踵・つま先に複製するため物理接地の正解ではない。元の床基準・4クリップ条件・数値合格基準を維持。入力アダプタのみ追加。[実行ログ](https://github.com/wakazo1985/dance/actions/runs/48774661620)。結果未確定、連続クリップ一括処理のためリアルタイム性未証明。工程03未完了、本体未変更。
