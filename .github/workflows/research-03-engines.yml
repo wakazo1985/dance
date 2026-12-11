@@ -76,6 +76,29 @@ jobs:
           Console.WriteLine("SYNCED 4 direction triggers and normal beat loop pass; large beat jump and delegate unsubscribe defects reproduced");
           CS
           dotnet run
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('DancerController.cs')
+          s=p.read_text(encoding='utf-8-sig').replace('if (triggerIdx == _numberOfAnimations) triggerIdx = triggerIdx - 1;', 'if (triggerIdx == _numberOfAnimations - 1 && _numberOfAnimations > 1) triggerIdx = triggerIdx - 1;').replace('else if (triggerIdx == 0) triggerIdx = 1;', 'else if (_numberOfAnimations == 1) triggerIdx = 0;\n                else if (triggerIdx == 0) triggerIdx = 1;').replace('if(Random.Range(0f, 1f)', 'if (_numberOfAnimations <= 0) return;\n        if(Random.Range(0f, 1f)')
+          p.write_text(s)
+          p=Path('SyncedDancer.cs')
+          s=p.read_text(encoding='utf-8-sig').replace('delegate { ChangeState(); }','ChangeState').replace('delegate { PoseChanged(); }','PoseChanged').replace('if (Conductor.instance.songPositionInBeats >= (completedLoops + 1) * beatsPerLoop)\n                    completedLoops++;','completedLoops = (int)System.Math.Floor(Conductor.instance.songPositionInBeats / System.Math.Max(1, beatsPerLoop));')
+          p.write_text(s)
+          p=Path('Program.cs')
+          s=p.read_text().replace('d.testAnimator.triggers[3]=="Dance3"','d.testAnimator.triggers[3]=="Dance1"').replace('s.animator.phase>1','Math.Abs(s.animator.phase-.5f)<1e-6').replace('s.animator.triggers.Count==n+1','s.animator.triggers.Count==n').replace('YAKUZA repeat handling passes; out-of-range Dance3 for 3 animations reproduced','YAKUZA ADAPTER PASS range and repetition').replace('SYNCED 4 direction triggers and normal beat loop pass; large beat jump and delegate unsubscribe defects reproduced','SYNCED ADAPTER PASS four directions, beat jumps and unsubscribe')
+          s += '''
+          for(int count=0;count<=10;count++){
+            var x=new DancerController();Call(x,"Awake");Set(x,"_switchProbability",1f);Set(x,"_numberOfAnimations",count);
+            for(int j=0;j<count;j++){UnityEngine.Random.Next=j;x.ChangeAnimation();x.ChangeAnimation();}
+            if(count==0){x.ChangeAnimation();Check(x.testAnimator.triggers.Count==0,"zero animations");}
+            else foreach(var tr in x.testAnimator.triggers)Check(int.Parse(tr.Substring(5))<count,"invalid index");
+          }
+          for(int beat=0;beat<100;beat++){Conductor.instance.songPositionInBeats=beat*3.25f;Call(s,"Update");Check(s.animator.phase>=0&&s.animator.phase<1,"phase bounds");}
+          Console.WriteLine("ADAPTER PASS animation counts 0-10 and 100 beat jumps");
+          '''
+          p.write_text(s)
+          PY
+          dotnet run
   godot-source:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
