@@ -1,0 +1,84 @@
+name: Research 03 - additional source execution
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-remaining.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JoeyWangTW/groovy
+          ref: 7aebdba8cc4a94251598a973e6e6996350df1300
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npx vitest run tests/unit/scoring
+          git diff --exit-code -- src tests
+  contact-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: orangeduck/Motion-Matching
+          ref: 57b7250e0d34a4e456a34d47e24c2f05fdcc711e
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('controller.cpp').read_text()
+          start=s.index('void contact_reset(')
+          end=s.index('//--------------------------------------',s.index('void ik_two_bone(',start))
+          Path('source-functions.h').write_text(s[start:end])
+          PY
+          cat > check.cpp <<'CPP'
+          #include <cstdio>
+          #include <cassert>
+          #include "spring.h"
+          #include "source-functions.h"
+          struct Foot {
+            bool state=false,lock=false;
+            vec3 pos,vel,point,target,op,ov;
+            void reset(vec3 p){contact_reset(state,lock,pos,vel,point,target,op,ov,p,vec3(),false);}
+            void step(vec3 p,bool c){contact_update(state,lock,pos,vel,point,target,op,ov,p,c,.2f,0,.05f,1.f/60);}
+          };
+          int main(){
+            Foot l,r;l.reset(vec3(-.2f,0,0));r.reset(vec3(.2f,0,0));
+            l.step(vec3(-.2f,0,0),true);r.step(vec3(.2f,0,0),false);
+            assert(l.lock&&!r.lock);
+            for(int i=0;i<120;i++){l.step(vec3(-.15f,0,0),true);r.step(vec3(.2f,0,0),false);}
+            float err=length(l.pos-l.point);assert(err<.001f);
+            r.step(vec3(.2f,0,0),true);l.step(vec3(-.15f,0,0),false);
+            assert(!l.lock&&r.lock);
+            r.step(vec3(.6f,0,0),true);assert(!r.lock);
+            std::printf("CONTACT PASS independent left/right lock, settling error %.8f m, unlock on lift and excessive distance\n",err);
+          }
+          CPP
+          g++ -std=c++17 -O2 check.cpp -o /tmp/check-contact
+          /tmp/check-contact
+          git diff --exit-code -- controller.cpp spring.h
+  dance-duel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wmasday/dance-duel
+          ref: 2eeb972f07799a1841160819b04cc080a2d097ea
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- main.js
