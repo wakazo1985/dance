@@ -1,0 +1,33 @@
+name: Research 03-01 - independently verify IK-test source
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-ik-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: MULUALEM-TEKLE/IK-test
+          ref: 6309933541bfa704b0a96e36cbbe80708083727a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p /tmp/ik-reference/src
+          cp src/ik.ts src/ik.test.ts /tmp/ik-reference/src/
+          cd /tmp/ik-reference
+          echo '{"type":"module","private":true}' > package.json
+          npm install --no-audit --no-fund --ignore-scripts three@0.186.0
+          node src/ik.test.ts
+          cmp src/ik.ts "$GITHUB_WORKSPACE/src/ik.ts"
+          cmp src/ik.test.ts "$GITHUB_WORKSPACE/src/ik.test.ts"
+          echo IK_ORIGINAL_PASS
+          cd "$GITHUB_WORKSPACE"
+          git diff --exit-code
