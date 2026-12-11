@@ -1,0 +1,58 @@
+name: Research 03-01 - inertialization harness include repair
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-inertial-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inertialization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: orangeduck/Motion-Matching
+          ref: 57b7250e0d34a4e456a34d47e24c2f05fdcc711e
+          persist-credentials: false
+      - name: Compile original reset, transition and update functions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('controller.cpp').read_text()
+          start=s.index('void inertialize_pose_reset(')
+          end=s.index('//--------------------------------------',s.index('void inertialize_pose_update(',start))
+          Path('source-functions.h').write_text(s[start:end])
+          PY
+          cat > check.cpp <<'CPP'
+          #include <cstdio>
+          #include <cstdlib>
+          #include <algorithm>
+          #include <cassert>
+          #include "array.h"
+          #include "spring.h"
+          #include "source-functions.h"
+          int main(){
+            const int N=3;
+            array1d<vec3> op(N),ov(N),oa(N),p(N),v(N),a(N),sp(N),sv(N),sa(N),dp(N),dv(N),da(N);
+            array1d<quat> oq(N),q(N),sq(N),dq(N);
+            sp.zero();sv.zero();sa.zero();dp.zero();dv.zero();da.zero();sq.set(quat());dq.set(quat());
+            sp(0)=vec3(1,0,0);sp(1)=vec3(0,.4f,0);sp(2)=vec3(0,-.3f,0);
+            dp(0)=vec3(5,0,0);dp(1)=vec3(0,.5f,0);dp(2)=vec3(0,-.2f,0);
+            vec3 tsp,tdp;quat tsq,tdq;
+            inertialize_pose_reset(op,ov,oq,oa,tsp,tsq,tdp,tdq,sp(0),sq(0));
+            inertialize_pose_transition(op,ov,oq,oa,tsp,tsq,tdp,tdq,sp(0),sv(0),sq(0),sa(0),sp,sv,sq,sa,dp,dv,dq,da);
+            inertialize_pose_update(p,v,q,a,op,ov,oq,oa,dp,dv,dq,da,tsp,tsq,tdp,tdq,.1f,0.f);
+            float first=0;
+            for(int i=0;i<N;i++)first=std::max(first,length(p(i)-sp(i)));
+            assert(first<1e-5f);
+            for(int i=0;i<180;i++)inertialize_pose_update(p,v,q,a,op,ov,oq,oa,dp,dv,dq,da,tsp,tsq,tdp,tdq,.1f,1.f/60.f);
+            float last=std::max(length(p(1)-dp(1)),length(p(2)-dp(2)));
+            assert(last<1e-5f&&length(p(0)-sp(0))<1e-5f);
+            std::printf("INERTIAL_CONTRACT first_error %.9f final_error %.9f frames 180\n",first,last);
+          }
+          CPP
+          g++ -std=c++17 -O2 check.cpp -o /tmp/contract
+          /tmp/contract
+          git diff --exit-code -- controller.cpp spring.h array.h
