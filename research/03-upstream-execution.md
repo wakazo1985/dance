@@ -210,3 +210,32 @@ Beat Bricks Live固定commitのworker.js、公式fp16 ONNX、元のPython参照�
 main.jsの元関数updateNotes/handleInput/switchAnimationWithDuration/switchAnimationを抽出実行。DOM、通信、時計、AnimationActionをテストダブルに置換し状態のみを検査。成功時mode=dance、combo=1、score=100、期限10000ms。誤キーMISSおよび期限切れノーツMISSの両方でcombo=0だがmode=dance、期限10000msを維持。したがって元のMISS処理は要求を満たさない。元コードは参考とし、現行のMISSによるgroove復帰を維持・強化する。これは画面や対戦実行ではない。
 ### 判定
 今回のWASM推論計測は完了。足首の近似検査は11/12振付で測定、1振付判定不能。残りは接地/足裏・目視、全公開コードの実行比較（元エンジンが異なる資料は対象関数レベルの検証を含む）。工程03は全件完了していない。既存ゲームは変更しない。
+
+## 10. 第5回：追加上流テスト、靴メッシュの検査、画像目視（2026-12-11）
+### 公開コードの追加実行
+[run 48740186753](https://github.com/wakazo1985/dance/actions/runs/48740186753)、[workflow](../.github/workflows/research-03-remaining.yml)。3ジョブ成功。
+- Groovy固定commit 7aebdba8cc4a94251598a973e6e6996350df1300 の tests/unit/scoring を実行、6ファイル73/73合格。元src/testsの差分なし。
+- Motion Matching固定commit 57b7250e0d34a4e456a34d47e24c2f05fdcc711e の controller.cpp から contact_reset/contact_update/IK関数群を抽出し、元spring.h等でC++コンパイル。左右2状態を独立させ、左接地・右離地、120ステップの収束、左右切替、過大移動時解除を実行。接地収束誤差表示0.00000000m。テストで呼び出したのはcontact_reset/updateであり、ik_two_boneの動作や元GUI全体は未検証。
+- Dance Duel固定commit 2eeb972f07799a1841160819b04cc080a2d097ea のnpm run build成功（1.20秒）。前回の抽出関数MISS比較とは別。全ゲームの通信・描画テストではない。
+### 靴の最低部のメッシュ検査
+現行ゲームのコピーにだけ計測を追加。[workflow](../.github/workflows/research-03-sole.yml)。最初のrun 48740011510 は靴底候補不足、run 48740280928 はスキン行列更新後も最低部1.2cmの頂点が不足。描画画像40枚の取得は成功。最低部2.5cmに広げ、[run 48740470757](https://github.com/wakazo1985/dance/actions/runs/48740470757/job/149831192858) で左右各7頂点を選択し、12振付×121標本で検査成功。実メッシュの選択領域による近似であり靴底全体の厳密検査ではない。床Y=-0.006m、床±1.5cmを接地候補、1cmを超える床下を貫通として計数。候補内の最低Y付近の頂点中心の水平変位を測った。
+| 振付 | 左/右接地候補数（各121） | 左/右床下1cm超 | 最大貫通cm | 最大水平変位cm |
+|---|---:|---:|---:|---:|
+| groove |4/4|0/0|0|0.36|
+| shaku |0/0|0/0|0|測定不能|
+| azonto |0/0|0/0|0|測定不能|
+| legwork |0/0|0/0|0|測定不能|
+| steptouch |0/0|0/0|0|測定不能|
+| zanku |0/0|0/0|0|測定不能|
+| hips |54/53|15/12|1.33|26.05|
+| handsup |0/0|0/0|0|測定不能|
+| low |22/22|0/0|0|4.88|
+| pop |0/0|0/0|0|測定不能|
+| kick |5/5|0/0|0|5.44|
+| wave |0/0|0/0|0|測定不能|
+grooveの選択頂点最低部の高さ範囲1.49–4.32cm。8振付で接地候補なし。hipsは床下1cm超が左15/右12標本、最大1.33cm、水平変位最大26.05cm。kickも5cm目標を超える5.44cm。意図的な滑りの判別や最低部の選択範囲の影響は未解決。現行版の接地を合格とはしない。非有限値0。
+### 取得画像の目視
+- 公式VRMA転送の4枚（artifact 16497960235）をダウンロードして実際に目視。2モデルとも腕・膝の姿勢が変わるが、側面で左右脚が重なる。1時点/素材なので踊りの自然さを合格にはしない。
+- 現行版の5振付×8位相の40枚（[artifact 16498268065](https://github.com/wakazo1985/dance/actions/runs/48740280928/artifacts/16498268065)）を一覧にして目視。grooveでは足幅が狭く、両脚が重なって片足に見える位相が多い。legworkとkickでは左右が交互に上がる位相がある。steptouchでは横移動は見えるが足幅が狭い位相がある。zankuは一方の腕と右脚主体で、腕が検査用カメラの画角外に出る位相がある（検査カメラは専用設定なので本番の画角とは区別）。静止画の位相比較であり連続動画目視ではない。
+### 工程03の判定
+追加実行と現行メッシュ検査、静止画の目視を実施。接地・見た目の欠陥を再現できた。未実行の資料（StepMania、Godot/Unity、GenoView、threejs-osc-dance等の一部コード）は残っており、全資料の実動作確認完了とはしない。既存ゲームの修正は工程04以降に行う。
