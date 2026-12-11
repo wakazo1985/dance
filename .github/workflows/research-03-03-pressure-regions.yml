@@ -1,0 +1,88 @@
+name: Research 03-03 - measured pressure region movement
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-pressure-regions.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          path: beat
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: sensor
+      - name: Compare ankle and front-foot movement by measured contact region
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import ast,sys,json,pathlib,numpy as np,torch
+          sys.path.insert(0,'pressure')
+          from data import Contacts,FRAMERATE
+          assert FRAMERATE==100
+          source=ast.parse(pathlib.Path('beat/engine/beatbricks/footlock.py').read_text())
+          fun=next(n for n in source.body if isinstance(n,ast.FunctionDef) and n.name=='foot_lock')
+          defaults=dict(zip([k.arg for k in fun.args.kwonlyargs],fun.args.kw_defaults))
+          default=ast.literal_eval(defaults['max_drift']);assert default==.18
+          thresholds=[default,.25]
+          files=sorted(pathlib.Path('sensor').glob('*.pt'));assert len(files)==22
+          def runs(mask):
+              edges=np.diff(np.r_[False,mask,False].astype(np.int8))
+              return zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1),strict=True)
+          rows=[];frames=0
+          for file in files:
+              item=torch.load(file,map_location='cpu',weights_only=False)
+              pos=item['positions'].float().numpy()
+              gt=item['contacts'].bool().numpy()
+              assert gt.shape==(len(pos),2,2) and np.isfinite(pos).all()
+              joints=pos[:,Contacts.JIDXS.reshape(-1).numpy()].reshape(len(pos),2,2,3)
+              frames+=len(pos)
+              for side in range(2):
+                  front=gt[:,0,side];back=gt[:,1,side]
+                  for label,mask in [('front_only',front&~back),('back_only',back&~front),('both',front&back),('neither',~(front|back))]:
+                      for first,last in runs(mask):
+                          pts=joints[first:last,:,side,:]
+                          d=np.linalg.norm(pts[:,:,:2]-pts[0,:,:2],axis=-1)
+                          speed=np.linalg.norm(np.diff(pts[:,:,:2],axis=0),axis=-1)*FRAMERATE
+                          row=dict(sequence=file.stem,side=side,state=label,frames=int(last-first),start=int(first),stop=int(last),max_displacement_m=d.max(axis=0).tolist(),sum_speed_m_s=speed.sum(axis=0).tolist(),speed_samples=len(speed),max_speed_m_s=speed.max(axis=0).tolist() if len(speed) else [0.,0.])
+                          rows.append(row)
+          assert frames==188800 and sum(r['frames'] for r in rows)==frames*2
+          summary={}
+          for label in ('front_only','back_only','both','neither'):
+              g=[r for r in rows if r['state']==label]
+              d=np.array([r['max_displacement_m'] for r in g])
+              count=sum(r['speed_samples'] for r in g)
+              summary[label]=dict(runs=len(g),frames=sum(r['frames'] for r in g),joint_order=['front_joint','ankle'],max_m=d.max(axis=0).tolist(),median_m=np.median(d,axis=0).tolist(),p95_m=np.percentile(d,95,axis=0).tolist(),mean_speed_m_s=(np.sum([r['sum_speed_m_s'] for r in g],axis=0)/count).tolist(),over_18cm=(d>.18).sum(axis=0).tolist(),over_25cm=(d>.25).sum(axis=0).tolist())
+          print('PRESSURE_REGION_REFERENCE',json.dumps(summary),flush=True)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(dict(summary=summary,rows=rows),indent=2))
+          PY
+          git -C pressure diff --exit-code
+          git -C beat diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-pressure-region-movement
+          path: evidence/
+          if-no-files-found: error
