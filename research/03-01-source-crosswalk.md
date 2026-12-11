@@ -7,7 +7,7 @@
 |2|StepMania DancingCharacters|01-source-audit.md / DancingCharacters.cpp|rest/warmup/dance、60〜300 BPMから再生倍率0.75〜1.5|自動成功振付は不採用|
 |3|StepFever|03-source-evaluation-criteria.md / engine.ts|元判定境界、時計・実AudioWorklet比較|実描画/物理音響は未測定|
 |4|In-the-Browser|03-source-evaluation-criteria.md / game.js|判定距離20/30/40/50/60|pxをmsへ転用しない|
-|5|4koneko|01-source-audit.md / renderer.js|4レーン・ホールド描画|描画比較のみ、実PIXI未検査|
+|5|4koneko|01-source-audit.md / renderer.js|4レーン・ホールド描画|元PIXI6.3.2描画成功 run48819479282、全ゲームとは別|
 |6|PULSEGRID|03-source-evaluation-criteria.md / chart.js|45/90/140ms、外側190ms|譜面と時刻比較、MP3解析ではない|
 |7|Dance Game Godot|03-source-evaluation-criteria.md / game.gd|3MISS停止|1MISS要求に不適合|
 |8|Yakuza Dancing Game|01-source-audit.md / DancerController.cs|Random.Rangeと振付重複回避|範囲外問題、乱数依存不採用|
@@ -39,13 +39,13 @@
 |34|UnderPressure|03-cross-domain-contact-research.md / footskate.py,metrics.py|RMSE/MSLE/BCE/Fscore、踵/前足部独立|足圧データを持たないVRMは接地正解にできない|
 |35|ozz-animation|03-cross-domain-contact-research.md / ik_two_bone_job_tests.cc|到達検査1e-2、回転成分許容2e-3|元合成IKテスト|
 |36|SOMA Retargeter|03-cross-domain-contact-research.md / contact_phase.py,documentation/foot-contact.md|速度/jerk/足裏法線、信頼度0.5、床許容0.03m|ロボット用検出設定|
-|37|GMR|03-cross-domain-contact-research.md / tests/test_retarget_regression.py|元タスク追従許容0.05、ノルム1e-6|ロボットの基準姿勢、未実行|
-|38|footskate_reducer|03-cross-domain-contact-research.md / ground_detector/inference.py,test.py|7フレーム既定、確率0.5、F1評価|動画2D/CUDA元モデル、未実行|
-|39|IK-test|03-verification-matrix.md / src/ik.ts|二骨到達距離clamp EPS=1e-8|元テスト合格、実VRM不合格|
+|37|GMR|03-cross-domain-contact-research.md / tests/test_retarget_regression.py|元タスク追従許容0.05、ノルム1e-6|ロボット基準、元locked 7/7 run48817167668|
+|38|footskate_reducer|03-cross-domain-contact-research.md / ground_detector/inference.py,test.py|7フレーム既定、確率0.5、F1評価|元デモ69フレームCPU実行 run48817767021、教師ラベルなし|
+|39|IK-test|[src/ik.ts](https://github.com/MULUALEM-TEKLE/IK-test/blob/6309933541bfa704b0a96e36cbbe80708083727a/src/ik.ts)、[元テスト](https://github.com/MULUALEM-TEKLE/IK-test/blob/6309933541bfa704b0a96e36cbbe80708083727a/src/ik.test.ts) run48820726693|二骨到達1mm・骨長1e-6・解除時連続1cm未満等、EPS=1e-8|元テスト成功、4接地領域対応ではない。以前の実VRM不合格記述の出典は未確認|
 |40|Kimodo|03-input-contract-audit.md / BindingsPython.cpp,foot_skate.py|4接地、wxyz、制約入力、接地速度評価|実VRM比較不合格、床校正不足|
-|41|osu-framework|03-source-evaluation-criteria.md / TestSceneLatency.cs,FrameTimeDisplay.cs|入力で画面点滅、負荷別FPS/jitter|固定遅延閾値なし、未実行|
-|42|VirtuosoCircuit|03-source-evaluation-criteria.md / clock.test.ts,calibration.test.ts|20停止再開ドリフト0、中央値補正|偽時計元テスト、未実行|
-|43|mir_eval|03-source-evaluation-criteria.md / beat.f_measure API|70ms既定対応幅、F値|拍検出評価。固定合格下限なし|
+|41|osu-framework|03-source-evaluation-criteria.md / TestSceneLatency.cs,FrameTimeDisplay.cs|入力で画面点滅、負荷別FPS/jitter|元build成功 run48817167668、固定遅延閾値なし、実表示未測定|
+|42|VirtuosoCircuit|03-source-evaluation-criteria.md / clock.test.ts,calibration.test.ts|20停止再開ドリフト0、中央値補正|偽時計元テスト398/398 run48817167668|
+|43|mir_eval|03-source-evaluation-criteria.md / beat.f_measure API|70ms既定対応幅、F値|元0.8.2境界検査5/5 run48817167668。固定合格下限なし|
 
 ## 03-01の出力と残件
 - [評価基準の詳細台帳](03-source-evaluation-criteria.md)、[入力契約](03-input-contract-audit.md)、[元実行証拠](03-comparison-handoff.md)、[追加技術](03-cross-domain-contact-research.md) を相互参照。入力時刻、骨格・座標、4接地チャンネル、目標制約、処理方式を整理済み。
