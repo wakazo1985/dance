@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {MotionEngine,resolveRow} from './motion-engine.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
 
@@ -26,8 +27,29 @@ function sample(frames,phase){const f=((phase%1+1)%1)*frames.length,i=Math.floor
 function blend(a,b,t){return a.map((v,i)=>{const w=b[i],q=Q().fromArray(v,3).normalize().slerp(Q().fromArray(w,3).normalize(),t);return [THREE.MathUtils.lerp(v[0],w[0],t),THREE.MathUtils.lerp(v[1],w[1],t),THREE.MathUtils.lerp(v[2],w[2],t),...q.toArray()]})}
 async function library(){if(!libraryPromise)libraryPromise=(async()=>{const [sk,meta,bin,idle]=await Promise.all([asset('skeleton.json','json'),asset('moves.json','json'),asset('moves.bin','arrayBuffer'),asset('idle.json','json')]);const J=sk.names.length;if(J!==77||sk.parents.length!==J||meta.joints!==J||bin.byteLength!==meta.count*4*J*7*2||idle.length<2)throw Error('Invalid Beat Bricks data');const dv=new DataView(bin),windows=[];for(let w=0;w<meta.count;w++){const f=[];for(let n=0;n<4;n++){const arr=Array.from({length:J*7},(_,i)=>dv.getInt16(((w*4+n)*J*7+i)*2,true)*meta.scale);f.push(localPose(arr,J))}windows.push(f)}const routines={};for(const r of meta.routines){const frames=[];for(let i=0;i<r.windows.length;i++){const curr=windows[r.windows[i]],next=windows[r.windows[(i+1)%r.windows.length]];frames.push(...curr);for(let j=1;j<=4;j++)frames.push(blend(curr[3],next[0],j/5))}routines[r.dance]=frames}for(const key of ['groove','shaku','azonto','steptouch','low','handsup','wave','pop','kick','zanku','legwork','hips'])if(!routines[key])throw Error('Missing routine '+key);return {sk,restWorld:world(sk.ref,sk.parents),routines,idle}})().catch(e=>{libraryPromise=null;throw e});return libraryPromise}
 const laneMoves=[['steptouch','wave','azonto'],['low','pop','legwork'],['handsup','zanku','shaku'],['steptouch','kick','hips']];
-function createController(){return {mode:'groove',until:-Infinity,last:null,from:null,changeAt:0,combo:0,indices:[0,0,0,0],phaseOffset:0}}
-function event(c,e,bpm){if(e.grade===3){c.mode='groove';c.until=-Infinity;c.combo=0;return}c.combo++;const choices=laneMoves[e.lane];if(!choices)return;c.mode=choices[c.indices[e.lane]++%choices.length];c.until=e.t+60/bpm*(e.grade===0?1.9:1.4);c.phaseOffset=e.lane===3?.5:0}
+function createController(){return {row:null,chord:[],mode:'groove',until:-Infinity,last:null,from:null,changeAt:0,combo:0,indices:[0,0,0,0],phaseOffset:0}}
+
+const ai=new MotionEngine({workerFactory:()=>new Worker(new URL('./motionbricks/worker.js',location.href),{type:'module'}),onStatus:(state,detail)=>{const el=$('aiState');if(el)el.textContent=state==='ready'?'AI '+detail:state==='loading'?'AI準備中':state==='failed'?'AI使用不可・補間動作':'AI未起動'}});
+const modelURL='https://media.githubusercontent.com/media/NVlabs/motionbricks/main/motionbricks/assets/onnx/soma/mmm_v6_soma_fp16.onnx';
+function event(c,e,bpm){
+  c.row=resolveRow(c.row,e);c.chord=c.row.lanes.slice();ai.cancel();
+  if(e.grade===3||c.row.miss){c.mode='groove';c.until=-Infinity;c.combo=0;return}
+  c.combo++;const choices=laneMoves[e.lane];if(!choices)return;
+  c.mode=choices[c.indices[e.lane]++%choices.length];c.until=e.t+60/bpm*(e.grade===0?1.9:1.4);c.phaseOffset=e.lane===3?.5:0;
+  if(c.chord.length>1){c.mode='legwork';c.phaseOffset=0;}
+}
+function requestAI(c,game){
+  if(ai.state!=='ready'||c.row?.miss||!c.chord.length)return;
+  const beatSec=60/game.bpm,now=game.time;
+  const duration=18/30; // minimum six tokens
+  const earliest=now+(ai.lastMs*1.35+80)/1000;
+  const start=game.lead+Math.ceil((earliest-game.lead)/beatSec)*beatSec;
+  // Never extend the existing successful-input entitlement.
+  if(start+duration>c.until)return;
+  const phaseAt=t=>(t-game.lead)*game.bpm/120+c.phaseOffset;
+  const at=t=>motionPose(rig.lib,c.mode,phaseAt(t));
+  ai.request({context:[0,1,2,3].map(i=>at(start-(4-i)/30)),target:[0,1,2,3].map(i=>at(start+duration+i/30)),tokens:6,joints:rig.lib.sk.names.length,start,duration,until:c.until,clock:()=>window.stepDriveState().time});
+}
 function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const r=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*r)||canvas.height!==Math.floor(h*r))renderer.setSize(w,h,false);camera.aspect=w/h;const d=Math.max(height*1.3,height*1.5/camera.aspect)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));camera.position.set(0,height*.55,d);camera.lookAt(0,height*.52,0);camera.updateProjectionMatrix()}
 
  // Upstream three-ws-motion geometric two-bone solver (src/rig/ik.js,
@@ -156,20 +178,21 @@ const vAdd=(a,b)=>a.map((x,i)=>x+b[i]),vSub=(a,b)=>a.map((x,i)=>x-b[i]),vScale=(
      });
    }
  }
- function groundPose(mode,phase){
+ function groundPose(mode,phase,contacts=null){
    const g=rig.ground;if(!g)return;const {hip,legs}=g,floorY=-.006;
    vrm.scene.updateMatrixWorld(true);
    const pos=legs.map(l=>l.foot.getWorldPosition(V())),low=legs.map(soleMin);
    if(low.some(x=>!Number.isFinite(x)))return;
    const rotations=legs.map(l=>[l.foot.getWorldQuaternion(Q()),l.toe?.getWorldQuaternion(Q())]);
    const targets=pos.map((p,k)=>p.clone().add(V().set(0,floorY-Math.min(...low)+.001,0)));
-   const plan=g.plans[mode],u=((phase%1+1)%1)*64,i=Math.floor(u),f=u-i;
+   const plan=contacts?null:g.plans[mode],u=((phase%1+1)%1)*64,i=Math.floor(u),f=u-i;
    if(plan)for(let k=0;k<2;k++){
      const a=plan[k][i],b=plan[k][(i+1)%64],weight=THREE.MathUtils.lerp(a.weight,b.weight,f);
      const pin=a.p.clone().lerp(b.p,f);
      targets[k].x=THREE.MathUtils.lerp(targets[k].x,pin.x,weight);
      targets[k].z=THREE.MathUtils.lerp(targets[k].z,pin.z,weight);
    }
+   if(contacts)for(let k=0;k<2;k++){const l=legs[k],planted=Math.max(contacts[k*2],contacts[k*2+1])>.5;if(planted){l.aiPin??=pos[k].clone();if(Math.hypot(pos[k].x-l.aiPin.x,pos[k].z-l.aiPin.z)>.18)l.aiPin=pos[k].clone();targets[k].x=l.aiPin.x;targets[k].z=l.aiPin.z;}else l.aiPin=null;}else for(const l of legs)l.aiPin=null;
    // Keep source pelvis X/Z; lower it only as needed to reach both targets.
    moveHip(hip,V().set(0,floorY-Math.min(...low),0));
    let down=0;for(let k=0;k<2;k++){
@@ -191,14 +214,14 @@ const vAdd=(a,b)=>a.map((x,i)=>x+b[i]),vSub=(a,b)=>a.map((x,i)=>x-b[i]),vScale=(
  }
  
 function makeRig(v,lib){v.humanoid.resetNormalizedPose();v.scene.updateMatrixWorld(true);const nodes=[];for(const [name,src] of Object.entries(map)){const b=v.humanoid.getNormalizedBoneNode(name),i=lib.sk.names.indexOf(src);if(!b||i<0)continue;let depth=0;for(let p=b.parent;p;p=p.parent)depth++;nodes.push({b,i,name,depth,rest:b.getWorldQuaternion(Q())})}nodes.sort((a,b)=>a.depth-b.depth);const hips=v.humanoid.getNormalizedBoneNode('hips');if(!hips||nodes.length<18)throw Error('VRM humanoid is incomplete');return {nodes,hips,home:hips.position.clone(),ratio:Math.abs(hips.getWorldPosition(V()).y)/lib.sk.ref[0][1],lib,ground:initGround(v)}}
-function apply(pose,dt,mode='groove',phase=0,correct=true){const {lib,nodes,hips,home,ratio}=rig;const w=world(pose,lib.sk.parents);hips.position.copy(home);const delta=new THREE.Vector3(pose[0][0]-lib.sk.ref[0][0],pose[0][1]-lib.sk.ref[0][1],pose[0][2]-lib.sk.ref[0][2]).multiplyScalar(ratio);if(hips.parent){const parentQ=hips.parent.getWorldQuaternion(Q());delta.applyQuaternion(parentQ.invert())}hips.position.add(delta);vrm.scene.updateMatrixWorld(true);for(const n of nodes){const desired=w[n.i].clone().multiply(lib.restWorld[n.i].clone().invert()).multiply(n.rest);const parent=n.b.parent?n.b.parent.getWorldQuaternion(Q()):Q();n.b.quaternion.copy(parent.invert().multiply(desired).normalize());n.b.updateWorldMatrix(false,false)}vrm.update(dt);if(correct)groundPose(mode,phase)}
-function animate(t,beat,dt){const c=controller,lib=rig.lib;const mode=t>=c.until?'groove':c.mode;if(c.last!==mode){c.from=c.pose||null;c.changeAt=t;c.last=mode}const dest=motionPose(lib,mode,beat/2+(mode==='groove'?0:c.phaseOffset));const p=clamp((t-c.changeAt)/.13,0,1),k=p*p*(3-2*p);c.pose=c.from&&p<1?blend(c.from,dest,k):dest;apply(c.pose,dt,mode,beat/2+(mode==='groove'?0:c.phaseOffset));$('avatarMotion').textContent=mode==='groove'?'RHYTHM READY':mode.toUpperCase()}
+function apply(pose,dt,mode='groove',phase=0,correct=true,contacts=null){const {lib,nodes,hips,home,ratio}=rig;const w=world(pose,lib.sk.parents);hips.position.copy(home);const delta=new THREE.Vector3(pose[0][0]-lib.sk.ref[0][0],pose[0][1]-lib.sk.ref[0][1],pose[0][2]-lib.sk.ref[0][2]).multiplyScalar(ratio);if(hips.parent){const parentQ=hips.parent.getWorldQuaternion(Q());delta.applyQuaternion(parentQ.invert())}hips.position.add(delta);vrm.scene.updateMatrixWorld(true);for(const n of nodes){const desired=w[n.i].clone().multiply(lib.restWorld[n.i].clone().invert()).multiply(n.rest);const parent=n.b.parent?n.b.parent.getWorldQuaternion(Q()):Q();n.b.quaternion.copy(parent.invert().multiply(desired).normalize());n.b.updateWorldMatrix(false,false)}vrm.update(dt);if(correct)groundPose(mode,phase,contacts)}
+function animate(t,beat,dt){const c=controller,lib=rig.lib;const mode=t>=c.until?'groove':c.mode;if(c.last!==mode){c.from=c.pose||null;c.changeAt=t;c.last=mode}const generated=mode==='groove'?null:ai.sample(t);const dest=generated?.pose||motionPose(lib,mode,beat/2+(mode==='groove'?0:c.phaseOffset));const p=clamp((t-c.changeAt)/.13,0,1),k=p*p*(3-2*p);c.pose=c.from&&p<1?blend(c.from,dest,k):dest;apply(c.pose,dt,mode,beat/2+(mode==='groove'?0:c.phaseOffset),true,generated?.contacts);$('avatarMotion').textContent=mode==='groove'?'RHYTHM READY':mode.toUpperCase()}
 function clear(v){if(!v)return;pivot.remove(v.scene);VRMUtils.deepDispose(v.scene)}
-async function load(model){const token=++loadId;status.textContent='モデル・全身ダンス素材を読み込み中…';let next=null;try{const [gltf,lib]=await Promise.all([loader.parseAsync(await model.arrayBuffer(),''),library()]);next=gltf.userData.vrm;if(!next)throw Error('VRM形式ではありません');if(token!==loadId){clear(next);return}VRMUtils.rotateVRM0(next);VRMUtils.removeUnnecessaryVertices(next.scene);VRMUtils.combineSkeletons(next.scene);next.scene.traverse(o=>{o.frustumCulled=false});next.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(next.scene),size=box.getSize(V());if(!Number.isFinite(size.y)||size.y<.05)throw Error('モデル寸法エラー');next.scene.position.sub(new THREE.Vector3((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2));pivot.add(next.scene);next.scene.updateMatrixWorld(true);const nextRig=makeRig(next,lib);clear(vrm);vrm=next;next=null;rig=nextRig;height=size.y;preparePlans();controller=createController();controller.pose=motionPose(lib,'groove',0);apply(controller.pose,0);floor.scale.setScalar(height/1.65);ring.scale.setScalar(height/1.65);fit();renderer.render(scene,camera);$('avatarEmpty').hidden=true;status.textContent=model.name+' / 全身モーション12種・準備完了';}catch(e){if(next)clear(next);if(token===loadId)status.textContent='読み込み失敗: '+e.message}}
+async function load(model){const token=++loadId;status.textContent='モデル・全身ダンス素材を読み込み中…';let next=null;try{const [gltf,lib]=await Promise.all([loader.parseAsync(await model.arrayBuffer(),''),library()]);next=gltf.userData.vrm;if(!next)throw Error('VRM形式ではありません');if(token!==loadId){clear(next);return}VRMUtils.rotateVRM0(next);VRMUtils.removeUnnecessaryVertices(next.scene);VRMUtils.combineSkeletons(next.scene);next.scene.traverse(o=>{o.frustumCulled=false});next.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(next.scene),size=box.getSize(V());if(!Number.isFinite(size.y)||size.y<.05)throw Error('モデル寸法エラー');next.scene.position.sub(new THREE.Vector3((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2));pivot.add(next.scene);next.scene.updateMatrixWorld(true);const nextRig=makeRig(next,lib);clear(vrm);vrm=next;next=null;rig=nextRig;height=size.y;preparePlans();ai.cancel();if(ai.state==='idle'||ai.state==='failed')ai.init(lib.sk,modelURL);controller=createController();controller.pose=motionPose(lib,'groove',0);apply(controller.pose,0);floor.scale.setScalar(height/1.65);ring.scale.setScalar(height/1.65);fit();renderer.render(scene,camera);$('avatarEmpty').hidden=true;status.textContent=model.name+' / 全身モーション12種・準備完了';}catch(e){if(next)clear(next);if(token===loadId)status.textContent='読み込み失敗: '+e.message}}
 file.addEventListener('change',()=>{const model=file.files?.[0];if(model)load(model);file.value=''});
-function frame(now){requestAnimationFrame(frame);const dt=clamp((now-previous)/1000,0,.05);previous=now;const game=window.stepDriveState?.();if(!game||!vrm||!rig)return;fit();if(game.state==='paused'){renderer.render(scene,camera);return}if(game.round!==round){round=game.round;seen=0;controller=createController()}const running=game.state==='playing',active=running&&game.time>=game.lead;if(active){for(const e of game.events||[]){if(e.id<=seen)continue;seen=e.id;event(controller,e,game.bpm)}}else{controller.mode='groove';controller.until=-Infinity}clock+=dt;const beat=running?(game.time-game.lead)*game.bpm/60:clock*game.bpm/60;const t=running?game.time:clock;if(controller.last!==null&&t<controller.changeAt){controller.changeAt=t;controller.from=null}animate(t,beat,dt);if(vrm.expressionManager){vrm.expressionManager.setValue('blink',Math.max(0,1-Math.abs((now/1000%4)-2)*12));vrm.expressionManager.setValue('happy',controller.mode==='groove'?.1:.4)}renderer.render(scene,camera)}
+function frame(now){requestAnimationFrame(frame);const dt=clamp((now-previous)/1000,0,.05);previous=now;const game=window.stepDriveState?.();if(!game||!vrm||!rig)return;fit();if(game.state==='paused'){if(controller&&!controller.paused){ai.cancel();controller.paused=true;}renderer.render(scene,camera);return}controller.paused=false;if(game.round!==round){round=game.round;seen=0;ai.cancel();controller=createController()}const running=game.state==='playing',active=running&&game.time>=game.lead;if(active){let changed=false;for(const e of game.events||[]){if(e.id<=seen)continue;seen=e.id;event(controller,e,game.bpm);changed=true;}if(changed&&controller.mode!=='groove')requestAI(controller,game);}else{if(controller.mode!=='groove')ai.cancel();controller.mode='groove';controller.until=-Infinity}clock+=dt;const beat=running?(game.time-game.lead)*game.bpm/60:clock*game.bpm/60;const t=running?game.time:clock;if(controller.last!==null&&t<controller.changeAt){controller.changeAt=t;controller.from=null}animate(t,beat,dt);if(vrm.expressionManager){vrm.expressionManager.setValue('blink',Math.max(0,1-Math.abs((now/1000%4)-2)*12));vrm.expressionManager.setValue('happy',controller.mode==='groove'?.1:.4)}renderer.render(scene,camera)}
 requestAnimationFrame(frame);
-window.stepDriveAvatarDebug=()=>({ready:!!rig,mode:controller?.last,bones:rig?.nodes.length,rotations:rig?.nodes.filter(n=>['hips','chest','leftUpperArm','rightUpperArm','leftUpperLeg','rightUpperLeg'].includes(n.name)).map(n=>({name:n.name,q:n.b.quaternion.toArray()}))});
+window.stepDriveAvatarDebug=()=>({ready:!!rig&&!!controller,mode:controller?.last,ai:ai.state,aiBackend:ai.backend,aiGenerated:!!ai.segment,chord:controller?.chord,bones:rig?.nodes.length,rotations:rig?.nodes.filter(n=>['hips','chest','leftUpperArm','rightUpperArm','leftUpperLeg','rightUpperLeg'].includes(n.name)).map(n=>({name:n.name,q:n.b.quaternion.toArray()}))});
 const defaultModelURL='https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm';
 async function loadDefault(){
  const token=loadId;
