@@ -1,0 +1,47 @@
+name: Research 03-01 - Clone Dance input codec adapter
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-clone-dance-codec.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: algomlop/Clone-Dance
+          ref: baadbea229cfc8d5ddd93cff78d49e25b17595aa
+          sparse-checkout: |
+            pose_extractor.py
+            config.py
+            config.json
+            requirements.txt
+            short.mp4
+            pose_landmarker_heavy.task
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install mediapipe==0.10.32 opencv-python==4.11.0.86 numpy==1.26.4
+      - name: Execute original video extractor with original demo and configuration
+        run: |
+          sha256sum short.mp4 pose_landmarker_heavy.task
+          ffmpeg -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -c:v libx264 -pix_fmt yuv420p -an -vsync passthrough decoded.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,avg_frame_rate,nb_frames -of json decoded.mp4
+          python pose_extractor.py decoded.mp4
+          python - <<'PY'
+          import json,math
+          x=json.load(open('test_extraction.json'));m=x['metadata'];p=x['poses']
+          assert m['fps']>0 and p and m['total_frames']==732
+          assert all(b['timestamp']>a['timestamp'] and b['frame']>a['frame'] for a,b in zip(p,p[1:]))
+          assert all(abs(v['timestamp']-v['frame']/m['fps'])<=.00051 for v in p)
+          assert all(math.isfinite(l[k]) for v in p for l in v['landmarks'] for k in ('x','y','z','visibility'))
+          assert all(0<=a<=180 for v in p for a in v['angles'].values() if a is not None)
+          print('CLONE_VIDEO',json.dumps(dict(frames=m['total_frames'],detected=len(p),fps=m['fps'],model=m['model_complexity'],missing_angle_values=sum(a is None for v in p for a in v['angles'].values()),angle_dimension='2D')))
+          PY
+          git diff --exit-code
