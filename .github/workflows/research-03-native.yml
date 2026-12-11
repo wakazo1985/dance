@@ -94,7 +94,7 @@ jobs:
                   else:assert np.isfinite(value) and value>0
           print('EDGE original zero-acceleration defect reproduced; other fixtures pass')
           original=Path('source/eval_pfc.py').read_text()
-          adapted=original.replace('import pickle','import pickle\\nimport random').replace('root_a /= scaling','root_a = root_a / scaling if scaling > 1e-12 else np.zeros_like(root_a)')
+          adapted=original.replace('import pickle','import pickle\nimport random').replace('root_a /= scaling','root_a = root_a / scaling if scaling > 1e-12 else np.zeros_like(root_a)')
           namespace={'__name__':'research'}
           exec(compile(adapted,'edge-adapter','exec'),namespace)
           for case in ('static','planted','sliding'):
