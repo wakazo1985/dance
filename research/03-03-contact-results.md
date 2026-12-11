@@ -102,3 +102,13 @@ UnderPressure単独が22/22動作で最高F1。元融合は検出漏れを816減
 補正前後の不一致数が減った27セグメント、増えた21、同数96。legworkでは12セグメント中8増加、0減少。最大関節位置変化の上位3件はすべてsteptouch（120 BPM window18:15.338cm、174 BPM window16:14.900cm、150 BPM window16:14.674cm）。
 元[motionbricks.js decode/endpointCorrection](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/web/motionbricks.js#L121-L165)では接地信号の抽出後、端点の差分を全フレームのroot/各関節へ補間する。接地を拘束条件に使わず信号も更新しない。元[footlock.py](https://github.com/Hrhcoolshegs/beatbricks-live/blob/37e82202319dab6cfab775fae4d7a52eed41441a/engine/beatbricks/footlock.py)は別工程で踵または前足部のONを足首XZ固定へ集約し、18cm超の移動を解放に扱う。4領域を独立して固定する実装ではない。前回検査はこのfoot_lockを実行していない。
 さらに前回のinferは22〜30フレームの各区間を個別に100Hzへ補間して元UnderPressureを実行している。元Contacts.from_forcesの反復平滑化と前後文脈依存が既知であり、区間端点の判定が連続系列と同じとは限らない。補正の効果と区間分割の影響を切り分ける必要がある。次は同一生成データで元の前後姿勢を含む系列と区間単独の推定を比較し、元foot_lockは別比較として実行する。正式な物理精度は未確認。03-03未完了、本体未変更。
+
+
+## 同一生成姿勢の前後文脈比較
+[run 48809494727](https://github.com/wakazo1985/dance/actions/runs/48809494727)、job150068754529 success、[artifact 16536945342](https://github.com/wakazo1985/dance/actions/runs/48809494727/artifacts/16536945342)。144セグメント3744フレーム、同一実行内で前後0〜9フレームを付加し元UnderPressureを再実行。30→100Hzの位相を維持するため前後は3フレーム単位。元生成姿勢・ターゲットの連結は研究用で、実ゲームの配置・時間伸縮を再現していない。
+|対象|区間単独の不一致|前後ありの不一致|文脈による判定変更|
+|---|---:|---:|---:|
+|端点補正前|727|767|132|
+|端点補正後|728|732|96|
+変更は全件が区間端から8フレーム以内。前後ありではlegwork 118→136、steptouch 195→198、zanku 145→145、low 97→70。文脈条件で補正の差の符号も変わる。以前の別実行726/729との差は同一入力を保存・再利用していないため原因断定不可。同一実行の比較のみ解釈。物理正解でないので補正による精度改善とは判定しない。
+既存[run 48750374021 job149864336062](https://github.com/wakazo1985/dance/actions/runs/48750374021/job/149864336062)で端点補正済み生成姿勢の元foot_lockは検証済み（旧暫定5cm条件141/144、Hip Sway 3条件不合格）。同一方式の反復ではなく、次は同じ生成信号と同じ推論のraw/endpoint両方に元foot_lockを適用する4条件の比較を行い、踵/前足部のONを別々に集計し、元measure_skateと区別する。18cmの元設定を維持し、足首の水平移動と前足部関節の移動を別々に記録する。靴底実測や意図した滑りの正解ではない。03-03は未完了。
