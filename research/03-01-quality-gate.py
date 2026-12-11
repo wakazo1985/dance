@@ -41,6 +41,20 @@ def evaluate(r):
             fail.append(key)
     for key, limit in LIMITS.items():
         check(key, lambda x, lim=limit: x <= lim)
+    # Same-condition independent reference comparison. No new arbitrary
+    # universal tolerance, and the existing project ceilings always apply.
+    # Reference is supplied by an independently verified measurement pipeline,
+    # not by the detector or the corrected result being evaluated.
+    ref = r.get("matched_reference")
+    eligible = (isinstance(ref, dict) and ref.get("same_measurement_conditions") is True
+                and ref.get("independent_support_reference") is True
+                and isinstance(ref.get("evidence"), str) and bool(ref["evidence"].strip()))
+    for key in ("support_slide_max_m", "sole_penetration_max_m"):
+        tag = "matched_reference." + key
+        if not eligible or not number(ref.get(key)):
+            unknown.append(tag)
+        elif number(r.get(key)) and r[key] > ref[key]:
+            fail.append(tag)
     for key in ZERO:
         check(key, lambda x: x == 0 and type(x) is int)
     fps = r.get("active_fps_windows")
@@ -78,6 +92,11 @@ class ContractTests(unittest.TestCase):
         r.update({k:0 for k in ZERO})
         r.update({k:dict(result="pass",evidence="synthetic unit fixture only") for k in EVIDENCE})
         r["active_fps_windows"]=[60,30,60]
+        r["matched_reference"] = dict(
+            support_slide_max_m=LIMITS["support_slide_max_m"],
+            sole_penetration_max_m=LIMITS["sole_penetration_max_m"],
+            same_measurement_conditions=True, independent_support_reference=True,
+            evidence="synthetic unit fixture only")
         return r
     def test_exact_existing_limits(self):
         self.assertEqual(evaluate(self.fixture())["status"],"PASS")
@@ -117,6 +136,25 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(evaluate(r)["status"],"UNVERIFIED")
     def test_physical_measurement_not_assumed(self):
         r=self.fixture();r["physical_presentation_required"]=True
+        self.assertEqual(evaluate(r)["status"],"UNVERIFIED")
+    def test_reference_stricter_than_existing_ceiling(self):
+        for key in ("support_slide_max_m", "sole_penetration_max_m"):
+            with self.subTest(key=key):
+                r=self.fixture()
+                r["matched_reference"][key]=0.0
+                self.assertEqual(evaluate(r)["status"],"FAIL")
+                r[key]=0.0
+                self.assertEqual(evaluate(r)["status"],"PASS")
+    def test_reference_does_not_relax_existing_ceiling(self):
+        r=self.fixture();r["matched_reference"]["support_slide_max_m"]=0.2
+        r["support_slide_max_m"]=0.1
+        self.assertEqual(evaluate(r)["status"],"FAIL")
+    def test_missing_or_ineligible_reference(self):
+        for key in ("same_measurement_conditions","independent_support_reference","evidence","support_slide_max_m","sole_penetration_max_m"):
+            with self.subTest(key=key):
+                r=self.fixture();r["matched_reference"].pop(key)
+                self.assertEqual(evaluate(r)["status"],"UNVERIFIED")
+        r=self.fixture();r.pop("matched_reference")
         self.assertEqual(evaluate(r)["status"],"UNVERIFIED")
     def test_fail_not_hidden_by_missing(self):
         r={"support_slide_max_m":0.051}
