@@ -25,7 +25,7 @@ jobs:
       - name: Original ONNX CPU inference test
         working-directory: web
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           sh download_model.sh
           sha256sum mmm_v6_soma_fp16.onnx
           npm run test:model
