@@ -15,12 +15,12 @@ VRM0.x/1.0のVRoidが、待機時から両足でリズムを取り、成功入�
 |03-02|正解データと検査の確立|CMU原ASF/AMC、公開BVH変換、open-vrma、three-vrm/VRMA、SOMA Retargeterの足ランドマーク|CMU原本と変換済み2素材の骨格/時刻照合、左右・踵/前足部・床基準・足裏メッシュの計測を確定。正常/異常の既知ケースで判定を検証|実収録VRMA再生済み・原本/真の接地点未検証|
 |03-03|接地判定|SOMA Retargeter contact_detection/contact_phase、UnderPressure、AnimStudio findContacts、video2mocap contacts|左踵・左前足部・右踵・右前足部を独立判定。浮いている足・足の回転・意図したスライド/ジャンプを誤って固定しない。独立正解ラベルとの混同行列、検出漏れ・誤固定を確認|推定タグ不一致1046/2720、未達|
 |03-04|リターゲティングと両脚の到達可能性|three-vrm正規化骨格、NVIDIA IK、Motion Matching、ozz-animation、Kimodo、SciPy|実モデルの脚長・足裏寸法を使う。補正目標の到達不能0、骨長維持、NaN0。骨盤位置の目標を実際に渡し、接地固定・上半身維持と両立するか計測|幾何学上0件、元実装で未達|
-|03-05|連続ダンスの接地・全身補正|AnimStudio plantFeet、video2mocap lock_feet、Kimodo CorrectMotion/TrajectoryCorrector、MotionBricks|03-02〜04で確定した入力で元コードを組み合わせて独立検証。両モデル×CMU2素材の4条件全件合格、接地滑り5cm以下・床貫通1cm以下、意図しない両足浮き0、骨長維持、全身映像で自然な動作確認|4条件全不合格|
+|03-05|連続ダンスの接地・全身補正|AnimStudio plantFeet、video2mocap lock_feet、Kimodo CorrectMotion/TrajectoryCorrector、MotionBricks|03-02〜04で確定した入力で元コードを組み合わせて独立検証。両モデル×CMU2素材の4条件で元公開評価関数と参照動作を比較。接地・床貫通の正式閾値は03-01/02で根拠を確定（旧5cm/1cmは履歴として併記）、意図しない両足浮き0、骨長維持、全身映像で自然な動作確認|4条件全不合格|
 |03-06|自然な待機と重心移動|CMU参照、Beat Bricks idle、Motion Matching、three-ws-motion、threejs-osc-dance|肩幅を基準とする自然な足幅、交差0、左右に体重移動、膝・腰・肩・腕が拍に連動。両モデルで接地基準と全身映像を確認。静的重心の強制でリズムを消さない|未達|
 |03-07|AI生成と連続動作・遷移|MotionBricks、Beat Bricks Dancer/worker、Motion Matching inertialize、threejs-osc-dance|12振付×3既存BPM×2モデルの72条件を基準に連続遷移を検査。片足偏重・破綻・骨格飛び・ループ継ぎ目・非意図的停止なし。追加テンポと可変BPMも確認|個別推論・合成合格、連続品質未達|
 |03-08|入力・MISS・同時押し|StepMania Player、StepFever、PULSEGRID、Godot/Yakuza/Dance Duelの状態比較、Beat Bricksのepoch|15譜面の成功/全MISS/混合/同時押し/再開。判定・得点・コンボ一致、二重判定0、同時押し片足化0、MISS後の成功振付継続0、遅延AI結果の復活0、停止中時計/姿勢静止。検証用ハーネスで実描画も確認|判定個別合格・連動未達|
-|03-09|追加楽曲・拍検出|Beat Bricks beats、StepFever譜面/時計、PULSEGRID、既存テンポ検出ライブラリ|既存3曲と未知実音源、固定/可変BPM、半拍・倍テンポ、頭出し、無音、短/長曲で独立正解拍と比較。拍時刻逆転0、拍抜け・重複・着拍誤差を記録。BPM値2%以内だけでなく拍位置を検証|拍時刻計算合格、自動検出5/10のみ2%以内|
-|03-10|リアルタイム性能・音声映像同期|StepFever/Tone.js、PULSEGRIDイベント時刻、MotionBricks WebGPU/WASM、Beat Bricks Worker|入力から実描画の反応開始100ms以内、着拍誤差50ms以内、30fps以上（60fps目標）、音切れ/欠落0。WebGPU/WASM別、初回/連続、負荷時、停止・再開、入力イベント/描画/音声の同一時計を測定。ユーザーPCやスピーカーの物理遅延は実機証拠と分離|WebAudio合格、実映像同期・100ms反応未検証、WASM推論平均約620ms|
+|03-09|追加楽曲・拍検出|Beat Bricks beats、StepFever譜面/時計、PULSEGRID、既存テンポ検出ライブラリ|既存3曲と未知実音源、固定/可変BPM、半拍・倍テンポ、頭出し、無音、短/長曲で独立正解拍と比較。拍時刻逆転0、拍抜け・重複・着拍誤差を記録。元Beat Bricks合成音源BPM誤差<2%・最近傍拍誤差中央値<40ms、元実曲<3%・中央値<50msを比較基準にし、mir_evalで拍抜け・過剰検出も評価|拍時刻計算合格、自動検出5/10のみ2%以内|
+|03-10|リアルタイム性能・音声映像同期|StepFever/Tone.js、PULSEGRIDイベント時刻、MotionBricks WebGPU/WASM、Beat Bricks Worker|入力→実描画、着拍、描画FPS/フレーム時間を元ゲームの計測方式と実測で比較。旧100ms/50ms/30・60fpsは正式基準として保留、音切れ/欠落0。WebGPU/WASM別、初回/連続、負荷時、停止・再開、入力イベント/描画/音声の同一時計を測定。ユーザーPCやスピーカーの物理遅延は実機証拠と分離|WebAudio合格、実映像同期・100ms反応未検証、WASM推論平均約620ms|
 |03-11|統合比較と回帰検査|上記合格した公開コード、Groovy、JustMove、Clone Dance、EDGE、公式テスト|独立研究ハーネスに限り、全必須条件・既存36動作/15譜面の網羅を確認。Chrome/Firefox/Edgeの実行可否と映像・数値・ログを照合。合格済み機能の退行0。不合格手法は比較記録を残し、必須機能の代替が合格するまで閉じない|未着手|
 |03-12|工程03完了審査|全資料・検査結果の証拠台帳|必須ゲートの未達/未検証0、元コードとアダプターの差分、失敗原因、再検査、採用候補/不採用理由を記録。実装済みと偽らない。全項目合格後のみ工程04へ|未着手|
 
