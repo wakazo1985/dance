@@ -102,7 +102,9 @@ jobs:
               const desired=pelvis.clone().addScaledVector(axis,shift);desired.y-=.04;desired.y+=(offset.left+offset.right)/2;
               node('hips').position.copy(node('hips').parent.worldToLocal(desired.clone()));update();
               const beforeUpper=upper.map(n=>rot(n));
-              let maxError=0,minKnee=Infinity;
+              let maxError=0,minKnee=Infinity,foreShift=0;
+              const solveBoth=()=>{
+              maxError=0;minKnee=Infinity;
               for(const side of sides){
                 const chain={upper:side+'UpperLeg',lower:side+'LowerLeg',end:side+'Foot'};
                 const target=mid.clone().addScaledVector(axis,(side==='left'?1:-1)*shoulder*.5);target.y=restFeet[side].y+offset[side];
@@ -135,6 +137,28 @@ jobs:
                 const line=foot.clone().sub(hip),t=knee.clone().sub(hip).dot(line)/line.lengthSq();
                 minKnee=Math.min(minKnee,knee.sub(hip.addScaledVector(line,t)).dot(forward));
               }
+              };
+              // Keep the existing lateral rhythm and fixed ankle X/Z targets.
+              // Only adjust fore/aft pelvis translation when the estimated COM
+              // falls outside the measured support hull.
+              for(let iter=0;iter<6;iter++){
+                solveBoth();refresh();
+                const points=sides.flatMap(side=>sole[side].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V()))).filter(v=>v.y-floorY<=.015).map(v=>[v.x,v.z]));
+                const outline=hull(points);
+                if(outline.length<3)throw Error('support hull degenerate');
+                const mass=com({worldPos:n=>pos(aliases[n]).toArray()});
+                if(signedMargin([mass[0],mass[2]],outline)>=0)break;
+                if(iter===5)break;
+                const projections=outline.map(p=>p[0]*forward.x+p[1]*forward.z);
+                const current=mass[0]*forward.x+mass[2]*forward.z;
+                const lo=Math.min(...projections),hi=Math.max(...projections);
+                const wanted=THREE.MathUtils.clamp(current,lo+.015,hi-.015);
+                const change=THREE.MathUtils.clamp((wanted-current)*1.35,-.06,.06);
+                if(Math.abs(change)<.0001)break;
+                foreShift+=change;
+                desired.addScaledVector(forward,change);
+                node('hips').position.copy(node('hips').parent.worldToLocal(desired.clone()));update();
+              }
               const after=pos('leftFoot').sub(pos('rightFoot')).dot(axis);
               const upperError=Math.max(...upper.map((n,j)=>rot(n).angleTo(beforeUpper[j])));
               const boneError=Math.max(...sides.flatMap(side=>[['UpperLeg','LowerLeg'],['LowerLeg','Foot']].map(([x,y])=>Math.abs(pos(side+x).distanceTo(pos(side+y))-lengths[side+x]))));
@@ -155,10 +179,10 @@ jobs:
               const supportHull=hull(supportPoints);
               if(supportHull.length<3)throw Error('support hull degenerate');
               const margin=signedMargin([mass[0],mass[2]],supportHull);
-              rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe,mass,margin,supportHull});
+              rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe,mass,margin,supportHull,foreShift});
               if(maxError>1e-4||Math.abs(after-shoulder)>1e-4||minKnee<=0||upperError>1e-5||boneError>1e-5)throw Error(JSON.stringify(rows.at(-1)));
             }
-            return {shoulder,rows,captures,summary:{version:vrm.meta.metaVersion,shoulder,samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,minCOMMargin:Math.min(...rows.map(r=>r.margin)),outsideSupport:rows.filter(r=>r.margin<0).length,comLateralRange:Math.max(...rows.map(r=>r.mass[0]))-Math.min(...rows.map(r=>r.mass[0])),soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(0,...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
+            return {shoulder,rows,captures,summary:{version:vrm.meta.metaVersion,shoulder,samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,maxForeShift:Math.max(...rows.map(r=>Math.abs(r.foreShift))),minCOMMargin:Math.min(...rows.map(r=>r.margin)),outsideSupport:rows.filter(r=>r.margin<0).length,comLateralRange:Math.max(...rows.map(r=>r.mass[0]))-Math.min(...rows.map(r=>r.mass[0])),soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(0,...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
           };
           JS
           npx esbuild instrumented.js --bundle --format=esm --outfile=/tmp/current/avatar.js
