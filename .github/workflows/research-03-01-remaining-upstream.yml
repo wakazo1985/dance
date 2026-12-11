@@ -1,0 +1,145 @@
+name: Research 03-01 - remaining upstream source execution
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-01-remaining-upstream.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  virtuoso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: naltinbas/VirtuosoCircuit
+          ref: 9770fa94058175cc8b986f25e294cbf0279ea185
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: git diff --exit-code
+  gmr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: YanjieZe/GMR
+          ref: 25f56db79ac411258b377b6d4ccba0c8ff3372ac
+          sparse-checkout: |
+            general_motion_retargeting
+            tests
+            assets/unitree_g1
+            assets/booster_t1
+            pyproject.toml
+            uv.lock
+            README.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.10'
+          enable-cache: false
+      - run: uv sync --frozen
+      - run: uv run --no-sync pytest tests -v
+      - run: git diff --exit-code
+  footskate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vt-vl-lab/footskate_reducer
+          ref: 1bf72e52838a2629e59128d6a49025077303b799
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Execute original pretrained detector with original supplied demo keypoints
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1 pandas==2.2.3 ipdb matplotlib opencv-python-headless
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          PYTHONPATH=ground_detector python - <<'PY'
+          import json,pathlib,numpy as np,torch
+          from op2npy import read_json,OneEuroFilter
+          from dataset import DatasetInference,REST_INDS
+          from net import BasicTemporalModel
+          import pandas as pd
+          files=sorted(pathlib.Path('demo/dance').rglob('*.json'))
+          assert files, 'original demo OpenPose JSON missing'
+          x=np.stack([read_json(str(f)) for f in files]).astype(np.float32)
+          assert x.shape[1:]==(25,3)
+          for k in range(25):
+              invalid=x[:,k,2]==0
+              for i in range(2):
+                  curr=x[:,k,i].copy();curr[invalid]=np.nan
+                  curr=pd.Series(curr).interpolate().values
+                  curr=pd.Series(curr[::-1]).interpolate().values[::-1]
+                  flt=OneEuroFilter(freq=120,mincutoff=1.,beta=.3,dcutoff=1.)
+                  for n,v in enumerate(curr):x[n,k,i]=flt(v)
+          assert np.isfinite(x).all()
+          np.save('evidence/dance.npy',x)
+          ckpt=torch.load('ground_detector/pretrained/ckpt/model_best.pth',map_location='cpu',weights_only=False)
+          model=BasicTemporalModel(in_channels=len(REST_INDS)*2,num_features=512,num_blocks=2,time_window=3)
+          model.load_state_dict(ckpt['model']);model.eval()
+          torch.set_num_threads(2)
+          dataset=DatasetInference(root='evidence/dance.npy',time_window=3,pose_norm=True,output_mode='kp')
+          with torch.no_grad():
+              out=torch.cat([model(a.float()) for a in torch.utils.data.DataLoader(dataset,batch_size=512)]).numpy()
+          assert out.shape==(len(x),4) and np.isfinite(out).all() and ((out>=0)&(out<=1)).all()
+          np.save('evidence/probability.npy',out)
+          pred=out>=.5
+          np.save('evidence/dance_ground.npy',pred)
+          print('FOOTSKATE_UPSTREAM',json.dumps(dict(frames=len(x),positive_counts=pred.sum(0).tolist(),model='original pretrained',device='cpu',reference_labels_available=False)),flush=True)
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-footskate-demo
+          path: evidence/
+          if-no-files-found: warn
+  mir-eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install mir_eval==0.8.2 numpy==1.26.4 scipy==1.13.1
+      - name: Execute original beat metric with known matches, misses, excess and boundary
+        run: |
+          python - <<'PY'
+          import inspect,json,numpy as np,mir_eval
+          from mir_eval.beat import f_measure
+          ref=np.arange(1,9,dtype=float)
+          tests={'perfect':(ref,1.),'missing':(ref[::2],2/3),'extra':(np.sort(np.r_[ref,ref+.3]),2/3),'inside':(ref+.069,1.),'outside':(ref+.071,0.)}
+          assert inspect.signature(f_measure).parameters['f_measure_threshold'].default==.07
+          for name,(est,expected) in tests.items():
+              val=f_measure(ref,est)
+              assert np.isclose(val,expected), (name,val,expected)
+              print('MIR_EVAL',json.dumps(dict(case=name,f1=val,expected=expected)))
+          PY
+  osu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ppy/osu-framework
+          ref: fe47c276c0e980b9e5eee2ac27bcf2a33ee281b3
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build original latency and frame-time visual test code
+        run: |
+          dotnet build -c Debug osu-framework.Desktop.slnf
+          git diff --exit-code
+          echo 'Compiled only; no physical input/display latency measured.'
