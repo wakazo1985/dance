@@ -1,0 +1,89 @@
+name: Research 03-02 - independent recorded dance pressure reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-dance-pressure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorded:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JLPM22/Step2Motion
+          ref: a7bdc4033eac42791071b6d09b6c0e4508aac772
+          sparse-checkout: |
+            data/dancing
+            src
+            skeletons
+            requirements.txt
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1 upc-pymotion==0.2.3
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Inspect native pressure, motion, timestamps and published splits using unchanged readers
+        run: |
+          mkdir -p evidence
+          sha256sum data/dancing/* | tee evidence/source-sha256.txt
+          PYTHONPATH=src python - <<'PY'
+          import json, pathlib, re, numpy as np, torch
+          from datetime import datetime
+          from process_step2motion import process_insole_file, process_sync_file, process_pose_file
+          from dataset import MotionDataset
+          from pymotion.io.bvh import BVH
+          torch.set_num_threads(2)
+          base=pathlib.Path('data/dancing')
+          headers=[];times=[];missing=0;rawrows=0
+          with open(base/'0.txt') as f:
+              for line in f:
+                  line=line.rstrip('\r\n')
+                  if line.startswith('#'):
+                      headers.append(line);continue
+                  if not line.strip():continue
+                  parts=line.split('\t');times.append(float(parts[0]));rawrows+=1
+                  missing+=sum(x=='' for x in parts[1:])+max(0,51-len(parts))
+          print('DANCE_RAW_HEADERS',json.dumps(headers[:100]),flush=True)
+          pressure,begin=process_insole_file(str(base/'0.txt'))
+          sync=process_sync_file(str(base/'0.json'))
+          bvh=BVH();bvh.load(str(base/'0.bvh'))
+          rot,pos,parents,offsets,names,dt=bvh.get_data()
+          print('DANCE_RAW_BVH',json.dumps(dict(frames=len(rot),names=list(names),offset_range=[float(np.min(offsets)),float(np.max(offsets))],dt=float(dt),root_position_range=[np.min(pos[:,0],0).tolist(),np.max(pos[:,0],0).tolist()])),flush=True)
+          times=np.array(times);assert len(times)==len(pressure)
+          assert pressure.shape[-1]==50
+          assert torch.isfinite(pressure).all()
+          dtime=np.diff(times)
+          print('DANCE_RAW_TIMING',json.dumps(dict(rows=rawrows,missing_fields=missing,start=begin,sync=sync,first=float(times[0]),last=float(times[-1]),dt_median=float(np.median(dtime)),dt_min=float(dtime.min()),dt_max=float(dtime.max()),nonincreasing=int((dtime<=0).sum()))),flush=True)
+          assert np.all(dtime>0)
+          report=[]
+          for split in ('train','val','test'):
+              obj=MotionDataset.load(str(base/f'dance_{split}.pt'),torch.device('cpu'))
+              ps=obj.poses;ins=obj.insole
+              assert len(ps)==len(ins)>0
+              clips=[]
+              for i,(p,s) in enumerate(zip(ps,ins)):
+                  assert p.shape[0]==s.shape[0] and s.shape[1]==50 and p.shape[1]%3==0
+                  assert torch.isfinite(p).all() and torch.isfinite(s).all()
+                  x=s.numpy();l=x[:,:16];r=x[:,25:41]
+                  clips.append(dict(index=i,frames=len(s),pose_shape=list(p.shape),pressure_min=[float(l.min()),float(r.min())],pressure_max=[float(l.max()),float(r.max())],positive_by_sensor_left=(l>0).sum(0).tolist(),positive_by_sensor_right=(r>0).sum(0).tolist(),force_range_left=[float(x[:,22].min()),float(x[:,22].max())],force_range_right=[float(x[:,47].min()),float(x[:,47].max())],sha=__import__('hashlib').sha256(x.tobytes()).hexdigest()))
+              report.append(dict(split=split,sample_rate=obj.sample_rate,clips=clips,frames=sum(c['frames'] for c in clips),foot_indices=[obj.lfoot_index,obj.ltoes_index,obj.rfoot_index,obj.rtoes_index]))
+          print('DANCE_SPLITS',json.dumps(report),flush=True)
+          json.dump(dict(headers=headers,raw_rows=rawrows,missing_fields=missing,sync=sync,insole_start=begin,raw_bvh_frames=len(rot),raw_bvh_dt=float(dt),splits=report),open('evidence/summary.json','w'),indent=2)
+          np.savez_compressed('evidence/raw-sensor.npz',time=times,values=pressure.numpy())
+          # Store the original preprocessed test arrays, not predictions.
+          test=MotionDataset.load(str(base/'dance_test.pt'),torch.device('cpu'))
+          for i,(p,s) in enumerate(zip(test.poses,test.insole)):
+              np.savez_compressed(f'evidence/test-{i}.npz',poses=p.numpy(),insole=s.numpy(),quats=test.quats[i].numpy(),parents=test.parents.numpy(),offsets=test.offsets[i].numpy(),sample_rate=test.sample_rate)
+          PY
+          git diff --exit-code -- src
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dance-pressure-source-audit
+          path: evidence/
