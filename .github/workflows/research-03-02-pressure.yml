@@ -1,0 +1,92 @@
+name: Research 03-02 - UnderPressure sensor ground truth
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-pressure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sensor-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Obtain original held-out subject S8 from official dataset
+        run: |
+          mkdir -p evidence downloads
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unrar
+          for kind in insoles mocap-mvnx; do
+            curl -fL --retry 2 --connect-timeout 20 --max-time 480 "https://files.inria.fr/UnderPressure/S8-$kind.rar" -o "downloads/S8-$kind.rar"
+            unrar l "downloads/S8-$kind.rar" | tee "evidence/S8-$kind-list.txt"
+            unrar x -o+ "downloads/S8-$kind.rar" dataset/
+          done
+          sha256sum downloads/* pretrained.tar | tee evidence/source-sha256.txt
+          find dataset/S8 -type f | head -n 30
+      - name: Execute upstream preprocessing and compare original pretrained network and heuristic
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python - <<'PY'
+          import torch, json, pathlib, time
+          import anim, models, metrics
+          from data import Subject, TOPOLOGY, FRAMERATE
+          from preprocess import parse_sequence
+          torch.set_num_threads(2)
+          subject=Subject.from_id('S8')
+          assert subject in Subject.test()
+          common=sorted({f.stem for f in subject.mocap_mvnx_files()} & {f.stem for f in subject.insoles_txt_files()})
+          assert common, 'No synchronized sequences extracted'
+          # Keep original held-out subject, select all sequences with available sync file.
+          seqs=[s for s in common if subject.sync_csv_file(s).is_file()]
+          assert seqs, 'No synchronization CSV'
+          print('PRESSURE_SEQUENCES',seqs,flush=True)
+          model=models.DeepNetwork(state_dict=torch.load('pretrained.tar',map_location='cpu',weights_only=False)['model']).eval()
+          heuristic=models.HeuristicThresholds.optimal()
+          reports=[]; pairs={'network':[],'heuristic':[]}; targets=[]
+          def counts(pred,gt):
+              return dict(tp=int((pred&gt).sum()),fp=int((pred&~gt).sum()),fn=int((~pred&gt).sum()),tn=int((~pred&~gt).sum()))
+          def stats(pred,gt):
+              c=counts(pred,gt); f=metrics.Fscore(pred,gt).item()
+              return dict(**c,f1=f if torch.isfinite(torch.tensor(f)) else None)
+          for seq in seqs:
+              dst=subject.preprocessed_file(seq)
+              parse_sequence(subject,seq,dst)
+              item=torch.load(dst,map_location='cpu',weights_only=False)
+              gt=item['contacts'].bool()
+              with torch.no_grad():
+                  pos=anim.FK(item['angles'],item['skeleton'],item['trajectory'],TOPOLOGY)
+                  start=time.perf_counter()
+                  pred=model.contacts(pos.unsqueeze(0)).squeeze(0)
+                  elapsed=time.perf_counter()-start
+                  base=heuristic.contacts(pos)
+              assert pred.shape==base.shape==gt.shape and gt.shape[-2:]==(2,2)
+              assert torch.isfinite(pos).all() and torch.isfinite(item['forces']).all()
+              row=dict(sequence=seq,frames=gt.shape[0],fps=FRAMERATE,network=stats(pred,gt),heuristic=stats(base,gt),networkMs=elapsed*1000,regions={})
+              # Native contact layout: front/back x left/right.
+              for i,region in enumerate(('front','back')):
+                  for j,side in enumerate(('left','right')):
+                      row['regions'][side+'_'+region]=dict(network=stats(pred[:,i,j],gt[:,i,j]),heuristic=stats(base[:,i,j],gt[:,i,j]))
+              reports.append(row);targets.append(gt);pairs['network'].append(pred);pairs['heuristic'].append(base)
+              torch.save(dict(positions=pos,contacts=gt,network=pred,heuristic=base,forces=item['forces']),pathlib.Path('evidence')/(seq+'.pt'))
+              print('PRESSURE_RESULT',json.dumps(row),flush=True)
+          gt=torch.cat(targets);agg={k:stats(torch.cat(v),gt) for k,v in pairs.items()}
+          summary=dict(subject='S8',fps=FRAMERATE,sequences=len(reports),frames=len(gt),aggregate=agg,results=reports)
+          pathlib.Path('evidence/pressure-summary.json').write_text(json.dumps(summary,indent=2))
+          print('PRESSURE_SUMMARY',json.dumps({k:v for k,v in summary.items() if k!='results'}),flush=True)
+          assert len(gt)>0 and gt.any() and (~gt).any()
+          PY
+          git diff --exit-code -- anim.py models.py data.py metrics.py preprocess.py parsing.py util.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: underpressure-sensor-reference
+          path: evidence/
+          if-no-files-found: warn
