@@ -1,0 +1,87 @@
+name: Research 03 - stance width and front side reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-stance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  current:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Isolated current avatar measurement
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/current/assets/beatbricks evidence
+          cp index.html avatar.js /tmp/current/
+          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
+          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 "$base/web/$f" -o "/tmp/current/assets/beatbricks/$f"; done
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm
+          cp avatar.js instrumented.js
+          cat >> instrumented.js <<'JS'
+          window.researchMeasure=()=>{
+            const out={};if(!rig)throw Error('not ready');
+            const names=['hips','leftFoot','rightFoot','leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm','leftLowerLeg','rightLowerLeg'];
+            const sourceNames=['Hips','LeftFoot','RightFoot','LeftLeg','RightLeg','LeftArm','RightArm','LeftShin','RightShin'];
+            const metrics=(p)=>{
+              const x=V().fromArray(p.leftUpperArm).sub(V().fromArray(p.rightUpperArm));x.y=0;const shoulder=x.length();x.normalize();
+              const feet=V().fromArray(p.leftFoot).sub(V().fromArray(p.rightFoot));const center=V().fromArray(p.leftFoot).add(V().fromArray(p.rightFoot)).multiplyScalar(.5);
+              return {width:Math.abs(feet.dot(x)),shoulder,ratio:Math.abs(feet.dot(x))/shoulder,hipLateral:V().fromArray(p.hips).sub(center).dot(x),worldX:Math.abs(feet.x),worldZ:Math.abs(feet.z)};
+            };
+            for(const mode of Object.keys(rig.lib.routines)){
+              const rows=[];
+              for(let i=0;i<=120;i++){
+                const pose=sample(rig.lib.routines[mode],i/120),wq=world(pose,rig.lib.sk.parents),wp=[];
+                for(let j=0;j<pose.length;j++){const k=rig.lib.sk.parents[j],v=V().fromArray(pose[j]);wp.push(k<0?v:v.applyQuaternion(wq[k]).add(wp[k]));}
+                const src=Object.fromEntries(names.map((n,j)=>[n,wp[rig.lib.sk.names.indexOf(sourceNames[j])].toArray()]));
+                apply(pose,0);vrm.scene.updateMatrixWorld(true);
+                const dst=Object.fromEntries(names.map(n=>[n,vrm.humanoid.getRawBoneNode(n).getWorldPosition(V()).toArray()]));
+                rows.push({phase:i/120,source:metrics(src),target:metrics(dst)});
+              }
+              const summary=k=>Object.fromEntries(['width','shoulder','ratio','hipLateral','worldX','worldZ'].map(n=>{const v=rows.map(r=>r[k][n]);return [n,{min:Math.min(...v),max:Math.max(...v),range:Math.max(...v)-Math.min(...v)}]}));
+              out[mode]={source:summary('source'),target:summary('target'),rows};
+            }
+            return {version:vrm.meta.metaVersion,out};
+          };
+          window.researchRender=(mode,phase,view)=>{
+            apply(sample(rig.lib.routines[mode],phase),0);vrm.scene.updateMatrixWorld(true);
+            const l=vrm.humanoid.getRawBoneNode('leftUpperArm').getWorldPosition(V()),r=vrm.humanoid.getRawBoneNode('rightUpperArm').getWorldPosition(V());
+            const axis=l.sub(r);axis.y=0;axis.normalize();const front=V().set(-axis.z,0,axis.x);
+            const dir=view==='side'?axis:front;
+            const d=height*3.0;camera.position.copy(dir.multiplyScalar(d));camera.position.y=height*.56;camera.lookAt(0,height*.55,0);renderer.render(scene,camera);
+            return renderer.domElement.toDataURL('image/png');
+          };
+          JS
+          npx esbuild instrumented.js --bundle --format=esm --outfile=/tmp/current/avatar.js
+          cat > measure.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const page=await browser.newPage();page.on('pageerror',e=>console.error('PAGE_ERROR',e.message));
+            await page.goto('http://127.0.0.1:8765/');
+            await page.waitForFunction(()=>window.stepDriveAvatarDebug?.().ready,{},{timeout:90000});
+            for(const mode of ['groove','steptouch'])for(const view of ['front','side'])for(let i=0;i<8;i++){
+              const img=await page.evaluate(([m,t,v])=>window.researchRender(m,t,v),[mode,i/8,view]);fs.writeFileSync('evidence/'+mode+'-'+view+'-'+i+'.png',Buffer.from(img.split(',')[1],'base64'));
+            }
+            const r=await page.evaluate(()=>window.researchMeasure());
+            fs.writeFileSync('evidence/current.json',JSON.stringify(r,null,2));console.log('STANCE_METRICS',JSON.stringify(Object.fromEntries(Object.entries(r.out).map(([k,v])=>[k,{source:v.source,target:v.target}]))));
+            if(Object.keys(r.out).length!==12||JSON.stringify(r).includes('null'))throw Error('invalid samples');
+          }finally{await browser.close()}
+          JS
+          python -m http.server 8765 --directory /tmp/current >/tmp/current-http.log 2>&1 &
+          sleep 1
+          node measure.mjs
+          git diff --exit-code -- index.html avatar.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stance-reference-evidence
+          path: evidence/
+          if-no-files-found: ignore
