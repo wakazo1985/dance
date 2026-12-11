@@ -1,0 +1,100 @@
+name: Research 03-03 - fixed-input release candidate comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-fixed-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-upstream-footlock
+          run-id: 48810316025
+          github-token: ${{ github.token }}
+          repository: wakazo1985/dance
+          path: fixed
+      - name: Compare upstream default and prior candidate on saved inputs
+        run: |
+          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'
+          mkdir -p motionbricks/animation motionbricks/utils evidence web
+          gzip -dc fixed/generated.json.gz > web/generated.json
+          sha256sum -c fixed/generated.sha256
+          cmp fixed/skeleton.json web/skeleton.json
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          PYTHONPATH="engine:." python - <<'PY'
+          import json,sys,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock,measure_skate
+          from beatbricks.posemath import world_positions
+          wp.init();wp.set_device('cpu')
+          spec=json.load(open('fixed/skeleton.json'))
+          sk=Skeleton(spec['names'],spec['parents'],[wp.transform(*r[:3],*r[3:]) for r in spec['ref']])
+          ids=[sk.joint_index(n) for n in ('LeftFoot','LeftToeBase','RightFoot','RightToeBase')]
+          saved=json.load(open('fixed/summary.json'))['rows']
+          # 25cm is a previously recorded experimental value, not an accepted setting.
+          # Evaluate endpoint error and changes outside contact, not just reduced drift.
+          legids={sk.joint_index(n) for n in ('LeftLeg','LeftShin','LeftFoot','RightLeg','RightShin','RightFoot')}
+          other=[j for j in range(len(spec['names'])) if j not in legids]
+          rows=[]
+          for r,prev in zip(json.load(open('web/generated.json')),saved,strict=True):
+              assert (r['bpm'],r['mode'],r['window'])==(prev['bpm'],prev['mode'],prev['window'])
+              x=np.asarray(r['frames'],np.float32);c=np.asarray(r['contacts'],np.float32)
+              on=c>.5;pair=on.reshape(-1,2,2).any(2)
+              p=world_positions(x,sk._np_parent_indices)[:,ids,:]
+              outputs={}
+              for v in (.18,.25):
+                  y=foot_lock(x,c,sk,max_drift=v)
+                  assert np.isfinite(y).all() and np.array_equal(x[:,other],y[:,other])
+                  q=world_positions(y,sk._np_parent_indices)[:,ids,:]
+                  shift=np.linalg.norm(q-p,axis=-1)
+                  delta=np.linalg.norm(q[:,:,[0,2]]-p[:,:,[0,2]],axis=-1)
+                  drift=np.zeros(4)
+                  for j in range(4):
+                      anchor=None
+                      for f,active in enumerate(on[:,j]):
+                          if not active:anchor=None;continue
+                          point=q[f,j,[0,2]]
+                          if anchor is None:anchor=point.copy()
+                          drift[j]=max(drift[j],np.linalg.norm(point-anchor))
+                  if v==.18:
+                      assert np.allclose(drift,prev['endpoint_locked']['max_run_drift_m'],atol=1e-6,rtol=0)
+                  # Off-contact samples may still be in the upstream blend-out interval.
+                  # Compare the two variants directly below, not against an invented zero-shift limit.
+                  outputs[str(v)]=dict(skate=float(measure_skate(y,c,sk)),drift_m=drift.tolist(),end_joint_error_m=shift[-1].tolist(),start_joint_error_m=shift[0].tolist(),off_contact_max_m=float(shift[~on].max()) if (~on).any() else 0.,off_foot_max_m=float(shift[~np.repeat(pair,2,axis=1)].max()) if (~pair).any() else 0.)
+                  if v==.18:baseline=q
+                  else:
+                      diff=np.linalg.norm(q-baseline,axis=-1)
+                      outputs[str(v)]['difference_from_default_m']=float(diff.max())
+                      outputs[str(v)]['off_contact_difference_m']=float(diff[~on].max()) if (~on).any() else 0.
+                      outputs[str(v)]['off_foot_difference_m']=float(diff[~np.repeat(pair,2,axis=1)].max()) if (~pair).any() else 0.
+              row=dict(bpm=r['bpm'],mode=r['mode'],window=r['window'],frames=len(c),results=outputs)
+              rows.append(row)
+              if outputs['0.25']['difference_from_default_m']>1e-6:print('CANDIDATE_CHANGED',json.dumps(row),flush=True)
+          assert len(rows)==144 and sum(r['frames'] for r in rows)==3744
+          for k in ('0.18','0.25'):
+              g=[r['results'][k] for r in rows]
+              print('CANDIDATE_TOTAL',json.dumps(dict(setting=k,segments=len(g),max_drift_m=np.max([r['drift_m'] for r in g],axis=0).tolist(),max_end_error_m=np.max([r['end_joint_error_m'] for r in g],axis=0).tolist(),mean_skate=float(np.mean([r['skate'] for r in g])),max_off_contact_m=max(r['off_contact_max_m'] for r in g),max_off_foot_m=max(r['off_foot_max_m'] for r in g))),flush=True)
+          json.dump(rows,open('evidence/candidate.json','w'),indent=2)
+          PY
+          git diff --exit-code -- engine/beatbricks/footlock.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixed-release-candidate-comparison
+          path: evidence/
+          if-no-files-found: error
