@@ -1,0 +1,93 @@
+name: Research 03-03 - measured pressure release reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-pressure-release-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: InterDigitalInc/UnderPressure
+          ref: e7ab73e7466444f262ec1c55f2f26afe51168796
+          path: pressure
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          path: beat
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: sensor
+      - name: Measure anchor-distance crossings during actual pressure-labelled contact
+        run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence
+          python - <<'PY'
+          import ast,sys,json,pathlib,numpy as np,torch
+          sys.path.insert(0,'pressure')
+          from data import Contacts,FRAMERATE
+          assert FRAMERATE==100
+          source=ast.parse(pathlib.Path('beat/engine/beatbricks/footlock.py').read_text())
+          fun=next(n for n in source.body if isinstance(n,ast.FunctionDef) and n.name=='foot_lock')
+          defaults=dict(zip([k.arg for k in fun.args.kwonlyargs],fun.args.kw_defaults))
+          default=ast.literal_eval(defaults['max_drift']);assert default==.18
+          thresholds=[default,.25]
+          files=sorted(pathlib.Path('sensor').glob('*.pt'));assert len(files)==22
+          def runs(mask):
+              edges=np.diff(np.r_[False,mask,False].astype(np.int8))
+              return zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1),strict=True)
+          rows=[];frames=0
+          for file in files:
+              item=torch.load(file,map_location='cpu',weights_only=False)
+              pos=item['positions'].float().numpy()
+              gt=item['contacts'].bool().numpy()
+              pred=item['network'].bool().numpy()
+              assert gt.shape==pred.shape==(len(pos),2,2)
+              assert np.isfinite(pos).all()
+              joints=pos[:,Contacts.JIDXS.reshape(-1).numpy()].reshape(len(pos),2,2,3)
+              frames+=len(pos)
+              for side in range(2):
+                  # Same any-region contact and ankle anchor definition as upstream.
+                  # This measures first distance crossings only, not actual IK or the
+                  # subsequent blend/reanchor state machine; pressure is not sliding intent.
+                  for first,last in runs(gt[:,:,side].any(1)):
+                      pts=joints[first:last,1,side,:2]
+                      dist=np.linalg.norm(pts-pts[0],axis=-1)
+                      row=dict(sequence=file.stem,side=side,start=int(first),stop=int(last),frames=int(last-first),max_distance_m=float(dist.max()),crossings={})
+                      for th in thresholds:
+                          hit=np.flatnonzero(dist>th)
+                          if len(hit):
+                              f=int(first+hit[0])
+                              row['crossings'][str(th)]=dict(frame=f,elapsed_frames=int(hit[0]),distance_m=float(dist[hit[0]]),measured_regions=gt[f,:,side].tolist(),inferred_regions=pred[f,:,side].tolist(),remaining_contact_frames=int(last-f))
+                      rows.append(row)
+          assert frames==188800
+          summary=dict(sequences=len(files),frames=frames,contact_runs=len(rows),thresholds={})
+          for th in thresholds:
+              k=str(th);matched=[r for r in rows if k in r['crossings']]
+              summary['thresholds'][k]=dict(crossing_runs=len(matched),sequences=sorted(set(r['sequence'] for r in matched)),both_regions_at_crossing=sum(all(r['crossings'][k]['measured_regions']) for r in matched),network_any_at_crossing=sum(any(r['crossings'][k]['inferred_regions']) for r in matched))
+          print('PRESSURE_RELEASE_REFERENCE',json.dumps(summary),flush=True)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(dict(summary=summary,rows=rows),indent=2))
+          PY
+          git -C pressure diff --exit-code
+          git -C beat diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-pressure-release-reference
+          path: evidence/
+          if-no-files-found: error
