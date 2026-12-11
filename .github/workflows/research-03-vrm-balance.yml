@@ -155,7 +155,7 @@ jobs:
               const supportHull=hull(supportPoints);
               if(supportHull.length<3)throw Error('support hull degenerate');
               const margin=signedMargin([mass[0],mass[2]],supportHull);
-              rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe,mass,margin});
+              rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe,mass,margin,supportHull});
               if(maxError>1e-4||Math.abs(after-shoulder)>1e-4||minKnee<=0||upperError>1e-5||boneError>1e-5)throw Error(JSON.stringify(rows.at(-1)));
             }
             return {shoulder,rows,captures,summary:{version:vrm.meta.metaVersion,shoulder,samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,minCOMMargin:Math.min(...rows.map(r=>r.margin)),outsideSupport:rows.filter(r=>r.margin<0).length,comLateralRange:Math.max(...rows.map(r=>r.mass[0]))-Math.min(...rows.map(r=>r.mass[0])),soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(0,...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
@@ -172,6 +172,7 @@ jobs:
             const r=await page.evaluate(()=>window.researchMeasure());
             for(const c of r.captures)fs.writeFileSync('evidence/'+c.name+'.png',Buffer.from(c.png.split(',')[1],'base64'));
             delete r.captures;fs.writeFileSync('evidence/sole-balance.json',JSON.stringify(r,null,2));console.log('COM_SUPPORT',JSON.stringify(r.summary));
+            if(r.summary.outsideSupport>0)console.log('BALANCE_DIAGNOSTIC',JSON.stringify(r.rows.filter((_,i)=>i%30===0).map(r=>({phase:r.phase,mass:r.mass,hull:r.supportHull,margin:r.margin}))));
             if(r.summary.outsideSupport>0)throw Error('estimated COM outside measured support hull');
             if(r.summary.soleMaxHeight>.015||r.summary.soleMaxPenetration>.01||r.summary.soleMaxDrift>.05)throw Error('shoe contact criteria failed');
           }finally{await browser.close()}
