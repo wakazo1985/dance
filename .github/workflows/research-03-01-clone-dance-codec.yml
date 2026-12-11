@@ -27,12 +27,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install mediapipe==0.10.32 opencv-python==4.11.0.86 numpy==1.26.4
+      - run: pip install mediapipe==0.10.32 opencv-python==4.11.0.86 numpy==1.26.4 imageio-ffmpeg==0.6.0
       - name: Execute original video extractor with original demo and configuration
         run: |
           sha256sum short.mp4 pose_landmarker_heavy.task
-          ffmpeg -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -c:v libx264 -pix_fmt yuv420p -an -vsync passthrough decoded.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,avg_frame_rate,nb_frames -of json decoded.mp4
+          FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          "$FFMPEG" -v error -c:v libdav1d -i short.mp4 -map 0:v:0 -c:v libx264 -pix_fmt yuv420p -an -vsync passthrough decoded.mp4
+          python - <<'PY'
+          import cv2
+          c=cv2.VideoCapture('decoded.mp4'); assert c.isOpened(); assert int(c.get(cv2.CAP_PROP_FRAME_COUNT))==732; assert c.get(cv2.CAP_PROP_FPS)==30; assert c.read()[0]; c.release()
+          PY
           python pose_extractor.py decoded.mp4
           python - <<'PY'
           import json,math
