@@ -1,0 +1,55 @@
+name: Research 03 - ecctrl original IK variant
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-ecctrl.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ecctrl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p src/character test
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/norio/ecctrl-vrm/277a6f510213205bd84e1b7de5b53c51b3d2f49f/example/vrm/FootIK.ts -o src/character/FootIK.ts
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/norio/vrm-game-starter/b14c236fd8150855348ad085b7820c298eac4b30/test/FootIK.test.ts -o test/FootIK.test.ts
+          git hash-object src/character/FootIK.ts test/FootIK.test.ts
+          npm install --no-audit --no-fund --no-save three@0.180.0 vitest@3.2.4
+          npx vitest run test/FootIK.test.ts
+          cat > test/independent.test.ts <<'TS'
+          import {test} from 'vitest';
+          import assert from 'node:assert/strict';
+          import * as THREE from 'three';
+          import {CharacterFootIK,footIKSettings} from '../src/character/FootIK';
+          test('two independently sampled floor heights; neutral animated pose reapplied each frame',()=>{
+            const root=new THREE.Object3D(),hips=new THREE.Object3D();
+            root.add(hips);hips.position.y=.9;
+            const bones:Record<string,THREE.Object3D>={hips};
+            for(const [side,x] of [['left',.15],['right',-.15]] as const){
+              const upper=new THREE.Object3D(),lower=new THREE.Object3D(),foot=new THREE.Object3D();
+              hips.add(upper);upper.position.x=x;
+              upper.add(lower);lower.position.y=-.4;lower.add(foot);foot.position.y=-.4;
+              Object.assign(bones,{[side+'UpperLeg']:upper,[side+'LowerLeg']:lower,[side+'Foot']:foot});
+            }
+            root.updateMatrixWorld(true);
+            let updates=0;
+            const vrm={humanoid:{getRawBoneNode:(name:string)=>bones[name]},nodeConstraintManager:{update:()=>updates++}};
+            const ik=new CharacterFootIK(vrm as never,root,{isOnGround:()=>true,castGroundRay:(origin,_,out)=>{out.pointY=origin.x>0?-.05:.03;out.normal.set(0,1,0);return true}});
+            for(let i=0;i<120;i++){
+              hips.position.y=.9;
+              for(const bone of Object.values(bones))bone.quaternion.identity();
+              root.updateMatrixWorld(true);ik.update(1/60);
+            }
+            const a=bones.leftFoot.getWorldPosition(new THREE.Vector3()),b=bones.rightFoot.getWorldPosition(new THREE.Vector3());
+            console.log('ECCTRL height',a.y,b.y,'pelvis',hips.position.y,'updates',updates);
+            assert.ok(Math.abs(a.y-.05)<.002);assert.ok(Math.abs(b.y-.13)<.002);
+            assert.ok(Math.abs(a.x-.15)<.002);assert.ok(Math.abs(b.x+.15)<.002);
+            assert.ok(Math.abs(hips.position.y-.85)<.002);assert.equal(updates,120);
+          });
+          TS
+          npx vitest run test/independent.test.ts
