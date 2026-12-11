@@ -53,14 +53,18 @@ jobs:
           pressure,begin=process_insole_file(str(base/'0.txt'))
           sync=process_sync_file(str(base/'0.json'))
           bvh=BVH();bvh.load(str(base/'0.bvh'))
-          rot,pos,parents,offsets,names,dt=bvh.get_data()
-          print('DANCE_RAW_BVH',json.dumps(dict(frames=len(rot),names=list(names),offset_range=[float(np.min(offsets)),float(np.max(offsets))],dt=float(dt),root_position_range=[np.min(pos[:,0],0).tolist(),np.max(pos[:,0],0).tolist()])),flush=True)
+          rot,pos,parents,offsets,_,_=bvh.get_data()
+          header=(base/'0.bvh').read_text().split('MOTION',1)[0]
+          names=re.findall(r'(?:ROOT|JOINT)\s+(\S+)',header)
+          dt=float(re.search(r'Frame Time:\s*([0-9.]+)',(base/'0.bvh').read_text()).group(1))
+          assert len(names)==rot.shape[1]
+          print('DANCE_RAW_BVH',json.dumps(dict(frames=len(rot),names=names,offset_range=[float(np.min(offsets)),float(np.max(offsets))],dt=float(dt),root_position_range=[np.min(pos[:,0],0).tolist(),np.max(pos[:,0],0).tolist()])),flush=True)
           times=np.array(times);assert len(times)==len(pressure)
           assert pressure.shape[-1]==50
           assert torch.isfinite(pressure).all()
           dtime=np.diff(times)
           print('DANCE_RAW_TIMING',json.dumps(dict(rows=rawrows,missing_fields=missing,start=begin,sync=sync,first=float(times[0]),last=float(times[-1]),dt_median=float(np.median(dtime)),dt_min=float(dtime.min()),dt_max=float(dtime.max()),nonincreasing=int((dtime<=0).sum()))),flush=True)
-          assert np.all(dtime>0)
+          assert np.all(dtime>0), 'source clock is not strictly increasing'
           report=[]
           for split in ('train','val','test'):
               obj=MotionDataset.load(str(base/f'dance_{split}.pt'),torch.device('cpu'))
