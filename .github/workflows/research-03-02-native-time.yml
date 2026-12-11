@@ -1,0 +1,89 @@
+name: Research 03-02 - CMU native recording time reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-native-time.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bvh-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: sanamiy/open-vrma
+          ref: c5cab0b909233d593d7f9517d7ecf9da67430a31
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Correct only the BVH sampling header from independent C3D recording rate
+        run: |
+          npm ci --no-audit --no-fund
+          mkdir -p evidence input
+          for id in 60_01 60_02; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Shriinivas/cmubvh/3bc9c75c481ac6e622f3c378369b293d8de9be45/Sequence-060-075/60/Data/$id.zip" -o "input/$id.zip"
+            unzip -q "input/$id.zip" -d "input/$id"
+            bvh=$(find "input/$id" -iname '*.bvh' -print -quit)
+            python - "$bvh" "input/$id-native.bvh" "$id" <<'PY'
+          import pathlib,re,sys,hashlib
+          src=pathlib.Path(sys.argv[1]).read_bytes()
+          match=re.search(rb'(?m)^Frame Time:\s*([0-9.]+)',src)
+          assert match and abs(float(match.group(1))-1/120)<1e-6
+          out=src[:match.start(1)]+b'0.016666666666666666'+src[match.end(1):]
+          assert out.replace(b'0.016666666666666666',match.group(1),1)==src
+          pathlib.Path(sys.argv[2]).write_bytes(out)
+          n=int(re.search(rb'(?m)^Frames:\s*(\d+)',src).group(1))
+          assert n=={'60_01':2243,'60_02':2102}[sys.argv[3]]
+          print('NATIVE_HEADER',sys.argv[3],n,'old',match.group(1).decode(),'new 60Hz','sha',hashlib.sha256(out).hexdigest())
+          PY
+            DUMP_TRACK="evidence/$id-native-track.json" node tools/cmu2vrma.mjs "input/$id-native.bvh" "evidence/$id-native-float.vrma" "evidence/$id-native-analysis.json" 30
+            node tools/quantize.mjs "evidence/$id-native-float.vrma" "evidence/$id-native.vrma"
+            curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.vrma" -o "evidence/$id-published.vrma"
+          done
+          git diff --exit-code -- tools
+      - name: Verify source-clock and published-clock correspondence
+        run: |
+          cat > compare.mjs <<'JS'
+          import fs from 'node:fs';import crypto from 'node:crypto';import {Quaternion} from 'three';
+          const read=p=>{
+            const b=fs.readFileSync(p),len=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+len)),bin=b.subarray(28+len);
+            const val=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],n={SCALAR:1,VEC3:3,VEC4:4}[a.type],s=a.componentType===5122?2:4;
+              if(!n||![5122,5126].includes(a.componentType))throw Error('unsupported accessor');
+              return Array.from({length:a.count*n},(_,k)=>{let off=(a.byteOffset||0)+(v.byteOffset||0)+k*s;return s===2?Math.max(-1,bin.readInt16LE(off)/32767):bin.readFloatLE(off)})};
+            const channels=Object.fromEntries(j.animations[0].channels.map(c=>{const s=j.animations[0].samplers[c.sampler];return [j.nodes[c.target.node].name+':'+c.target.path,{times:val(s.input),values:val(s.output)}]}));
+            return {j,channels,sha:crypto.createHash('sha256').update(b).digest('hex')};
+          };
+          const reports=[];
+          for(const id of ['60_01','60_02']){
+            const p=read('evidence/'+id+'-published.vrma'),n=read('evidence/'+id+'-native.vrma');
+            let maxTime=0,maxRot=0,maxPos=0,maxPosRelative=0,total=0;
+            const keys=Object.keys(p.channels);if(keys.length!==Object.keys(n.channels).length||keys.some(k=>!n.channels[k]))throw Error('channel mismatch');
+            const count=p.channels[keys[0]].times.length,nativeCount=n.channels[keys[0]].times.length;
+            if(nativeCount!==({ '60_01':1121,'60_02':1051 }[id]))throw Error('native frames '+nativeCount);
+            for(const k of keys){
+              const a=p.channels[k],b=n.channels[k],d=k.endsWith(':rotation')?4:3;
+              for(let i=0;i<a.times.length&&2*i<b.times.length;i++){
+                maxTime=Math.max(maxTime,Math.abs(a.times[i]*2-b.times[2*i]));
+                if(d===4){maxRot=Math.max(maxRot,new Quaternion().fromArray(a.values,i*4).normalize().angleTo(new Quaternion().fromArray(b.values,2*i*4).normalize()));total++;}
+                else for(let j=0;j<3;j++){
+                  maxPos=Math.max(maxPos,Math.abs(a.values[i*3+j]-b.values[2*i*3+j]));
+                  maxPosRelative=Math.max(maxPosRelative,Math.abs((a.values[i*3+j]-a.values[j])-(b.values[2*i*3+j]-b.values[j])));
+                }
+              }
+            }
+            if(maxTime>1e-5||!Number.isFinite(maxRot+maxPos))throw Error('clock mismatch');
+            const row={id,publishedFrames:count,nativeFrames:nativeCount,pairedRotationSamples:total,publishedDuration:p.channels[keys[0]].times.at(-1),nativeDuration:n.channels[keys[0]].times.at(-1),maxTimeS:maxTime,maxRotationRad:maxRot,maxTranslationM:maxPos,maxRelativeTranslationM:maxPosRelative,nativeSHA256:n.sha,publishedSHA256:p.sha};
+            reports.push(row);console.log('NATIVE_CLOCK',JSON.stringify(row));
+          }
+          fs.writeFileSync('evidence/native-clock-summary.json',JSON.stringify(reports,null,2));
+          JS
+          node compare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cmu-native-clock-reference
+          path: evidence/
+          if-no-files-found: error
