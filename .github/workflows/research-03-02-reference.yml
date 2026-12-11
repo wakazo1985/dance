@@ -1,0 +1,242 @@
+name: Research 03-02 - reference and foot mesh acquisition
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NVlabs/motionbricks
+          ref: 54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture unmodified VRMA and raw VRM foot mesh
+        run: |
+          mkdir -p contact-test/assets contact-test/evidence
+          pip install numpy scipy warp-lang
+          cd contact-test
+          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o assets/sample0.vrm
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm -o assets/sample1.vrm
+          for id in 60_01 60_02; do
+            for ext in vrma motion.json; do curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.$ext" -o "assets/$id.$ext"; done
+          done
+          sha256sum assets/*
+          cat > entry.js <<'JS'
+          import * as THREE from 'three';
+          import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+          import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+          import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();
+          loader.register(p=>new VRMLoaderPlugin(p));loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const sides=['left','right'],V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
+          window.measure=async(model,id,corrected=null)=>{
+            const [m,a,meta]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+id+'.vrma'),fetch('/assets/'+id+'.motion.json').then(r=>r.json())]);
+            const v=m.userData.vrm;VRMUtils.rotateVRM0(v);v.update(0);v.scene.updateMatrixWorld(true);
+            const h=v.humanoid,hips=h.getNormalizedBoneNode('hips');
+            const b=[];hips.traverse(n=>b.push(n));
+            const parents=b.map(n=>b.indexOf(n.parent));
+            const idx=name=>b.indexOf(h.getNormalizedBoneNode(name));
+            const tags=Object.fromEntries(['leftHand','rightHand','leftFoot','rightFoot','leftToes','rightToes'].map(n=>[n,idx(n)]));
+            if(Object.values(tags).some(i=>i<0)||parents[0]!==-1||parents.slice(1).some(p=>p<0))throw Error('incomplete normalized humanoid');
+            if(parents[tags.leftToes]!==tags.leftFoot||parents[tags.rightToes]!==tags.rightFoot)throw Error('toe hierarchy mismatch');
+            const pose=()=>b.map((n,i)=>{
+              if(i===0)return [...n.getWorldPosition(V()).toArray(),...n.getWorldQuaternion(Q()).toArray()];
+              const p=b[parents[i]],q=p.getWorldQuaternion(Q()).invert();
+              return [...n.getWorldPosition(V()).sub(p.getWorldPosition(V())).applyQuaternion(q).toArray(),...q.multiply(n.getWorldQuaternion(Q())).toArray()];
+            });
+            const rest=pose();
+            const refresh=()=>{v.scene.updateMatrixWorld(true);v.update(0);v.scene.updateMatrixWorld(true);v.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});};
+            refresh();
+            const raw=[];v.scene.traverse(o=>raw.push(o));
+            const rawParents=raw.map(o=>raw.indexOf(o.parent));
+            const rawTags=Object.fromEntries(sides.flatMap(s=>['Foot','Toes'].map(k=>[s+k,raw.indexOf(h.getRawBoneNode(s+k))])));
+            if(Object.values(rawTags).some(i=>i<0))throw Error('raw foot absent');
+            const rawRest=raw.map(o=>[...o.getWorldPosition(V()).toArray(),...o.getWorldQuaternion(Q()).toArray()]);
+            const meshes=[],sole={left:[],right:[]};
+            const sets=Object.fromEntries(sides.map(s=>{const set=new Set();h.getRawBoneNode(s+'Foot').traverse(o=>set.add(o));return [s,set]}));
+            v.scene.traverse(o=>{
+              if(!o.isSkinnedMesh)return;
+              const ix=o.geometry.attributes.skinIndex,wt=o.geometry.attributes.skinWeight;if(!ix||!wt)return;
+              const points=[],indices=[],weights=[];
+              for(let i=0;i<ix.count;i++){
+                const p=o.localToWorld(o.getVertexPosition(i,V()));
+                const bi=Array.from({length:4},(_,k)=>raw.indexOf(o.skeleton.bones[ix.getComponent(i,k)]));
+                const bw=Array.from({length:4},(_,k)=>wt.getComponent(i,k));
+                if(bi.some((j,k)=>j<0&&bw[k]>0))throw Error('unmapped skin joint');
+                points.push(p.toArray());indices.push(bi);weights.push(bw);
+                for(const side of sides){
+                  const w=bw.reduce((n,x,k)=>n+(sets[side].has(raw[bi[k]])?x:0),0);
+                  if(w>.5){const split=rawRest[rawTags[side+'Toes']][2];sole[side].push({o,i,region:p.z<=split?'heel':'toe'});}
+                }
+              }
+              meshes.push({name:o.name,points,indices,weights,skinBones:o.skeleton.bones.map(b=>raw.indexOf(b)),inverseBind:o.skeleton.boneInverses.map(m=>m.toArray()),bindMatrix:o.bindMatrix.toArray(),bindMatrixInverse:o.bindMatrixInverse.toArray(),matrixWorld:o.matrixWorld.toArray()});
+            });
+            if(sides.some(s=>!sole[s].length))throw Error('empty foot mesh');
+            const vertices=s=>sole[s].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())));
+            const floor=Math.min(...sides.flatMap(s=>vertices(s).map(p=>p.y)));
+            const calibration={rawNames:raw.map((o,i)=>i+':'+o.name),rawParents,rawTags,rawRest,meshes,regionCounts:Object.fromEntries(sides.map(s=>[s,['heel','toe'].map(k=>sole[s].filter(p=>p.region===k).length)]))};
+            if(Object.values(calibration.regionCounts).flat().some(n=>n===0))throw Error('empty heel/toe partition');
+            const clip=createVRMAnimationClip(a.userData.vrmAnimations[0],v),mix=new THREE.AnimationMixer(v.scene);mix.clipAction(clip).play();
+            const count=Math.floor(clip.duration*30)+1;
+            const events=Object.fromEntries(sides.map(s=>[s,meta.events.filter(e=>e.side===s&&(e.type==='contact'||e.type==='lift')).sort((a,b)=>a.t-b.t)]));
+            if(sides.some(s=>!events[s].length))throw Error('contact event format');
+            const frames=[],contacts=[],rows=[],anchors={},rawFootTransforms=[];
+            for(let i=0;i<count;i++){
+              const t=i/30;mix.setTime(Math.min(t,clip.duration-1e-6));refresh();
+              rawFootTransforms.push(Object.values(rawTags).map(j=>[...raw[j].getWorldPosition(V()).toArray(),...raw[j].getWorldQuaternion(Q()).toArray()]));
+              frames.push(pose());
+              const row={t,foot:{}},c=[];
+              for(const s of sides){
+                const e=events[s].filter(e=>e.t<=t).at(-1),on=e?.type==='contact';c.push(on?1:0,on?1:0);
+                const pts=vertices(s);
+                let low=0;for(let k=1;k<pts.length;k++)if(pts[k].y<pts[low].y)low=k;
+                if(!on)delete anchors[s];
+                else if(!anchors[s])anchors[s]={index:low,point:pts[low].clone()};
+                const anchor=anchors[s],p=anchor?pts[anchor.index]:pts[low];
+                const ankle=v.humanoid.getRawBoneNode(s+'Foot').getWorldPosition(V());
+                row.foot[s]={on:!!on,ankle:ankle.toArray(),minHeight:pts[low].y-floor,vertexHeight:p.y-floor,vertexDrift:anchor?Math.hypot(p.x-anchor.point.x,p.z-anchor.point.z):0,regions:Object.fromEntries(['heel','toe'].map(region=>{const ks=sole[s].map((e,k)=>e.region===region?k:-1).filter(k=>k>=0);const low=ks.reduce((a,k)=>pts[k].y<pts[a].y?k:a,ks[0]);return [region,{vertex:low,position:pts[low].toArray(),height:pts[low].y-floor}]}))};
+              }
+              contacts.push(c);rows.push(row);
+            }
+            VRMUtils.deepDispose(v.scene);
+            return {model,id,names:b.map(n=>n.name),parents,tags,rest,frames,contacts,rows,counts:sides.map(s=>sole[s].length),floor,calibration,rawFootTransforms};
+          };
+          JS
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          echo '<!doctype html><script type="module" src="/bundle.js"></script>' > index.html
+          cat > test.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const phase=process.argv[2];
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.measure==='function');
+            for(const model of ['sample0','sample1'])for(const id of ['60_01','60_02']){
+              const key=model+'-'+id;
+              const fixed=null;
+              const r=await p.evaluate(([m,i,c])=>window.measure(m,i,c),[model,id,fixed]);
+              if(r.frames.length<500||!r.frames.flat(2).every(Number.isFinite))throw Error('invalid pose export');
+              const {calibration,...motion}=r; if(id==='60_01')fs.writeFileSync('evidence/'+model+'-calibration.json',JSON.stringify(calibration)); fs.writeFileSync('evidence/'+key+'-'+phase+'.json',JSON.stringify(motion));
+              console.log('CAPTURE',key,phase,r.frames.length,r.counts);
+            }
+            if(errors.length)throw Error(errors.join(';'));
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/continuous-contact-http.log 2>&1 &
+          sleep 1
+          node test.mjs before
+      - name: Execute original MotionBricks sole outline functions on real VRM geometry
+        run: |
+          cat > contact-test/sole.py <<'PY'
+          import ast, json, pathlib, types, numpy as np, warp as wp
+          from typing import NamedTuple
+          from collections.abc import Sequence
+          from scipy.spatial import ConvexHull
+          wp.init()
+          src=pathlib.Path('motionbricks/renderers/foot_contact_renderer.py').read_text()
+          tree=ast.parse(src)
+          names={'ContactOutline','skeletal_mesh_sole_outlines','_rings','_clip','_vertices_moved_by'}
+          nodes=[n for n in tree.body if getattr(n,'name',None) in names or isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='_OUTLINE_LIFT' for t in n.targets)]
+          assert len(nodes)==6
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),'upstream-foot_contact_renderer.py','exec'))
+          class Array:
+              def __init__(self,x): self.x=np.asarray(x)
+              def numpy(self): return self.x
+          reports=[]
+          for f in sorted(pathlib.Path('contact-test/evidence').glob('*-calibration.json')):
+              r=json.loads(f.read_text());rest=np.array(r['rawRest'])
+              inv=[wp.transform_inverse(wp.transform(wp.vec3(*p[:3]),wp.quat(*p[3:]))) for p in rest]
+              rig=types.SimpleNamespace(joint_names=r['rawNames'],parent_indices=Array(r['rawParents']))
+              mesh=[types.SimpleNamespace(num_points=len(m['points']),points=Array(m['points']),joint_indices=Array(m['indices']),joint_weights=Array(m['weights'])) for m in r['meshes']]
+              obj=types.SimpleNamespace(skeleton=rig,inverse_bind_transforms=Array(np.array([list(x) for x in inv],dtype=np.float32)),skinned_meshes=mesh)
+              tags=[r['rawTags'][s+k] for s in ('left','right') for k in ('Foot','Toes')]
+              # The renderer's default margins and lift are visualization only, not physical support points.
+              out=skeletal_mesh_sole_outlines(obj,[r['rawNames'][i] for i in tags])
+              assert len(out)==12 and sorted(set(x.contact for x in out))==[0,1,2,3]
+              result=[]
+              for o in out:
+                  assert o.transform==tags[o.contact] and np.isfinite(o.points).all()
+                  p=rest[o.transform]; w=wp.transform(wp.vec3(*p[:3]),wp.quat(*p[3:]))
+                  world=np.array([wp.transform_point(w,wp.vec3(*x)) for x in o.points])
+                  assert np.isfinite(world).all()
+                  result.append(dict(contact=o.contact,transform=o.transform,local=o.points.tolist(),world=world.tolist()))
+              for i in range(0,len(result),2):
+                  a,b=result[i:i+2]
+                  split=rest[b['transform'],2]
+                  np.testing.assert_allclose(np.max(np.array(a['world'])[:,2]),split,atol=1e-6)
+                  np.testing.assert_allclose(np.min(np.array(b['world'])[:,2]),split,atol=1e-6)
+              report=dict(model=f.stem,regions=r['regionCounts'],outlines=len(out),contacts=sorted(set(x.contact for x in out)),result=result)
+              reports.append(report); print('SOLE_OUTLINES',f.stem,r['regionCounts'],len(out),flush=True)
+          assert len(reports)==2
+          pathlib.Path('contact-test/evidence/sole-outlines.json').write_text(json.dumps(reports))
+          PY
+          python contact-test/sole.py
+          git diff --exit-code -- motionbricks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vrm-foot-reference
+          path: contact-test/evidence/
+          if-no-files-found: ignore
+  cmu-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CalciferZh/AMCParser
+          ref: 08e5a3662e197e7e40eed2c18fc254282eb381f9
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire original CMU subject 60 and parse with upstream AMCParser
+        run: |
+          mkdir -p evidence source
+          pip install numpy matplotlib transforms3d
+          for file in 60.asf 60_01.amc 60_02.amc; do
+            curl -fsSL --retry 2 --connect-timeout 20 "http://mocap.cs.cmu.edu/subjects/60/$file" -o "source/$file"
+          done
+          curl -fsSL --retry 2 'http://mocap.cs.cmu.edu/search.php?subjectnumber=60' -o source/subject.html
+          sha256sum source/* | tee evidence/source-sha256.txt
+          python - <<'PY'
+          from amc_parser import parse_asf,parse_amc
+          import numpy as np,json,pathlib
+          joints=parse_asf('source/60.asf')
+          names=list(joints)
+          out=[]
+          for id in ['60_01','60_02']:
+              frames=parse_amc('source/'+id+'.amc')
+              positions=[]
+              for f in frames:
+                  joints['root'].set_motion(f)
+                  positions.append([joints[n].coordinate.ravel().tolist() for n in names])
+              arr=np.asarray(positions)
+              assert len(frames)>0 and np.isfinite(arr).all()
+              report=dict(id=id,joints=names,frames=len(frames),durationAt60Hz=(len(frames)-1)/60,positions=positions,units='native ASF/AMC units',fps=60)
+              pathlib.Path('evidence/'+id+'.json').write_text(json.dumps(report))
+              out.append({k:v for k,v in report.items() if k!='positions'})
+              print('CMU_ORIGINAL',id,len(frames),len(names),report['durationAt60Hz'])
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(out,indent=2))
+          PY
+          git diff --exit-code -- amc_parser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cmu-original-reference
+          path: evidence/
+          if-no-files-found: ignore
