@@ -1,0 +1,150 @@
+name: Research 03 - VRM stance sole mesh evidence
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-vrm-stance-sole.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  current:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Isolated current avatar measurement
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/current/assets/beatbricks evidence
+          cp index.html avatar.js /tmp/current/
+          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a
+          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 "$base/web/$f" -o "/tmp/current/assets/beatbricks/$f"; done
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/ik.js -o upstream-ik.js
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/math.js -o upstream-math.js
+          python - <<'PY'
+          from pathlib import Path
+          src=Path('upstream-ik.js').read_text()
+          fn=src[src.index('export function solveTwoBone('):src.index('/** Longest the clavicle')]
+          Path('isolated-solver.js').write_text("import {clamp,vSub,vLen,vNorm,vReject,vAdd,vScale} from './upstream-math.js';\nexport function makeSolver(boneLength){\n"+fn.replace('export function','function',1)+"\nreturn solveTwoBone;\n}\n")
+          PY
+          cp avatar.js instrumented.js
+          cat >> instrumented.js <<'JS'
+          import {makeSolver} from './isolated-solver.js';
+          window.researchMeasure=()=>{
+            const sides=['left','right'],h=vrm.humanoid;
+            const node=n=>h.getNormalizedBoneNode(n);
+            const pos=n=>node(n).getWorldPosition(V());
+            const rot=n=>node(n).getWorldQuaternion(Q());
+            const worldQ=(n,q)=>{const b=node(n);b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(q));b.updateWorldMatrix(false,true)};
+            const update=()=>{vrm.scene.updateMatrixWorld(true);vrm.update(0);vrm.scene.updateMatrixWorld(true)};
+            h.resetNormalizedPose();update();
+            const shoulder=pos('leftUpperArm').distanceTo(pos('rightUpperArm'));
+            const lengths={},restFeet={},restRot={};
+            for(const side of sides){for(const [x,y] of [['UpperLeg','LowerLeg'],['LowerLeg','Foot']])lengths[side+x]=pos(side+x).distanceTo(pos(side+y));restFeet[side]=pos(side+'Foot');restRot[side]=rot(side+'Foot');}
+            // Use the mesh's skin weights to identify each foot independently.
+            const sole={left:[],right:[]},floorY=-.006,offset={};
+            const refresh=()=>vrm.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
+            refresh();
+            vrm.scene.traverse(o=>{
+              if(!o.isSkinnedMesh)return;
+              const ix=o.geometry.attributes.skinIndex,wt=o.geometry.attributes.skinWeight;
+              if(!ix||!wt)return;
+              for(const side of sides){
+                const bones=new Set([h.getRawBoneNode(side+'Foot'),h.getRawBoneNode(side+'Toes')]);
+                for(let i=0;i<ix.count;i++){
+                  let w=0;
+                  for(let k=0;k<4;k++)if(bones.has(o.skeleton.bones[ix.getComponent(i,k)]))w+=wt.getComponent(i,k);
+                  if(w>.5)sole[side].push({o,i,y:o.localToWorld(o.getVertexPosition(i,V())).y});
+                }
+              }
+            });
+            for(const side of sides){
+              if(!sole[side].length)throw Error('no weighted shoe vertices '+side);
+              const lo=Math.min(...sole[side].map(v=>v.y));offset[side]=floorY-lo;
+              sole[side]=sole[side].filter(v=>v.y<=lo+.025);
+              if(sole[side].length<3)throw Error('too few sole vertices '+side);
+            }
+            const anchors={},captures=[];
+            const solve=makeSolver(n=>lengths[n]);const pelvis=pos('hips'),mid=restFeet.left.clone().add(restFeet.right).multiplyScalar(.5);
+            const axis=pos('leftUpperArm').sub(pos('rightUpperArm'));axis.y=0;axis.normalize();
+            const forward=pos('leftToes').sub(restFeet.left);forward.y=0;forward.normalize();
+            if(forward.length()<.99)throw Error('foot forward undefined');
+            const upper=['head','chest','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm'];
+            const rows=[];
+            for(let i=0;i<=120;i++){
+              const phase=i/120;
+              apply(sample(rig.lib.routines.groove,phase),0);update();
+              const before=pos('leftFoot').sub(pos('rightFoot')).dot(axis);
+              // Independent measurement fixture: prescribed ankle positions and
+              // small pelvis displacement; not a production choreography.
+              const shift=shoulder*.25*Math.sin(phase*Math.PI*2);
+              const desired=pelvis.clone().addScaledVector(axis,shift);desired.y-=.04;desired.y+=(offset.left+offset.right)/2;
+              node('hips').position.copy(node('hips').parent.worldToLocal(desired.clone()));update();
+              const beforeUpper=upper.map(n=>rot(n));
+              let maxError=0,minKnee=Infinity;
+              for(const side of sides){
+                const chain={upper:side+'UpperLeg',lower:side+'LowerLeg',end:side+'Foot'};
+                const target=mid.clone().addScaledVector(axis,(side==='left'?1:-1)*shoulder*.5);target.y=restFeet[side].y+offset[side];
+                const solved=solve({worldPos:n=>pos(n).toArray()},chain,target.toArray(),forward.toArray(),.9995);
+                if(!solved.reached)throw Error('fixture target out of reach');
+                for(const [n,child,d] of [[chain.upper,chain.lower,solved.upperDir],[chain.lower,chain.end,solved.lowerDir]]){
+                  const current=pos(child).sub(pos(n)).normalize();
+                  const delta=Q().setFromUnitVectors(current,V().fromArray(d));
+                  worldQ(n,delta.multiply(rot(n)));
+                }
+                worldQ(chain.end,restRot[side]);update();
+                maxError=Math.max(maxError,pos(chain.end).distanceTo(target));
+                const hip=pos(chain.upper),foot=pos(chain.end),knee=pos(chain.lower);
+                const line=foot.clone().sub(hip),t=knee.clone().sub(hip).dot(line)/line.lengthSq();
+                minKnee=Math.min(minKnee,knee.sub(hip.addScaledVector(line,t)).dot(forward));
+              }
+              const after=pos('leftFoot').sub(pos('rightFoot')).dot(axis);
+              const upperError=Math.max(...upper.map((n,j)=>rot(n).angleTo(beforeUpper[j])));
+              const boneError=Math.max(...sides.flatMap(side=>[['UpperLeg','LowerLeg'],['LowerLeg','Foot']].map(([x,y])=>Math.abs(pos(side+x).distanceTo(pos(side+y))-lengths[side+x]))));
+              refresh();
+              const shoe={};
+              for(const side of sides){
+                const p=sole[side].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())));
+                const lo=Math.min(...p.map(v=>v.y)),c=p.reduce((a,v)=>a.add(v),V()).divideScalar(p.length);
+                anchors[side]??=c.clone();
+                shoe[side]={height:lo-floorY,drift:Math.hypot(c.x-anchors[side].x,c.z-anchors[side].z)};
+              }
+              if(i%15===0)for(const view of ['front','side']){
+                const dir=view==='front'?forward:axis;camera.position.copy(dir.clone().multiplyScalar(height*3));camera.position.y=height*.55;camera.lookAt(0,height*.52,0);renderer.render(scene,camera);
+                captures.push({name:view+'-'+i,png:renderer.domElement.toDataURL('image/png')});
+              }
+              rows.push({phase,before,after,maxError,minKnee,upperError,boneError,shift,shoe});
+              if(maxError>1e-4||Math.abs(after-shoulder)>1e-4||minKnee<=0||upperError>1e-5||boneError>1e-5)throw Error(JSON.stringify(rows.at(-1)));
+            }
+            return {shoulder,rows,captures,summary:{samples:rows.length,soleVertices:sides.map(s=>sole[s].length),offset,soleMaxHeight:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].height))),soleMaxPenetration:Math.max(...rows.flatMap(r=>sides.map(s=>-r.shoe[s].height))),soleMaxDrift:Math.max(...rows.flatMap(r=>sides.map(s=>r.shoe[s].drift))),minBefore:Math.min(...rows.map(r=>r.before)),minAfter:Math.min(...rows.map(r=>r.after)),maxAfter:Math.max(...rows.map(r=>r.after)),maxError:Math.max(...rows.map(r=>r.maxError)),minKnee:Math.min(...rows.map(r=>r.minKnee)),maxUpperError:Math.max(...rows.map(r=>r.upperError)),maxBoneError:Math.max(...rows.map(r=>r.boneError)),pelvisRange:Math.max(...rows.map(r=>r.shift))-Math.min(...rows.map(r=>r.shift))}};
+          };
+          JS
+          npx esbuild instrumented.js --bundle --format=esm --outfile=/tmp/current/avatar.js
+          cat > measure.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const page=await browser.newPage();page.on('pageerror',e=>console.error('PAGE_ERROR',e.message));
+            await page.goto('http://127.0.0.1:8765/');
+            await page.waitForFunction(()=>window.stepDriveAvatarDebug?.().ready,{},{timeout:90000});
+            const r=await page.evaluate(()=>window.researchMeasure());
+            for(const c of r.captures)fs.writeFileSync('evidence/'+c.name+'.png',Buffer.from(c.png.split(',')[1],'base64'));
+            delete r.captures;fs.writeFileSync('evidence/sole-balance.json',JSON.stringify(r,null,2));console.log('SOLE_IK',JSON.stringify(r.summary));
+            if(r.summary.soleMaxHeight>.015||r.summary.soleMaxPenetration>.01||r.summary.soleMaxDrift>.05)throw Error('shoe contact criteria failed');
+          }finally{await browser.close()}
+          JS
+          python -m http.server 8765 --directory /tmp/current >/tmp/current-http.log 2>&1 &
+          sleep 1
+          node measure.mjs
+          git diff --exit-code -- index.html avatar.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vrm-stance-sole-evidence
+          path: evidence/
+          if-no-files-found: ignore
