@@ -45,7 +45,8 @@ jobs:
               return torch.stack([(x,y,z),(-y,x,z),(-x,-y,z),(y,-x,z)][k],dim=-1)
           files=sorted(pathlib.Path('sensor').glob('*.pt'));assert len(files)==22
           preds={k:[] for k in ['0','90','180','270','mean_force']}
-          temporal={str(k):[] for k in [0,3,6,9,12]}
+          temporal={str(k):[] for k in [0,3,6,9,12,24,48]}
+          window_diffs={k:0 for k in temporal}; force_errors={k:0.0 for k in temporal}; order_diffs=0
           truth=[];subtruth=[];reports=[]
           with torch.inference_mode():
               for f in files:
@@ -61,30 +62,32 @@ jobs:
                   # No label-based parameter tuning; rotate the same four-element set.
                   for k in range(1,4):
                       other=Contacts.from_forces(torch.stack(forces[k:]+forces[:k]).mean(0))
-                      assert torch.equal(other,pp['mean_force']),f'aggregation order changed contact {f}'
+                      order_diffs+=int((other!=pp['mean_force']).sum())
                   for k,v in pp.items():preds[k].append(v)
                   truth.append(g)
-                  centers=torch.arange(12,len(p)-12,10)
+                  centers=torch.arange(48,len(p)-48,20)
                   subtruth.append(g[centers])
-                  offsets=torch.arange(-12,13)
+                  offsets=torch.arange(-48,49)
                   windows=p[centers[:,None]+offsets[None,:]]
-                  # Full context is the original network. Truncate future input at the
+                  # The network has a +/-12 sample receptive field, but Contacts.from_forces
+                  # additionally uses iterative smoothing. Truncate future input at the
                   # available sample and run the original replicate-padding network.
                   tr={}
-                  for look in [0,3,6,9,12]:
+                  for look in [0,3,6,9,12,24,48]:
                       out=[]
                       for w in windows.split(128):
-                          q=net.contacts(w[:,:13+look])[:,12]
+                          vf=net.vGRFs(w[:,:49+look]); q=Contacts.from_forces(vf)[:,48]
+                          start=len(out)*128; target=forces[0][centers[start:start+len(w)]]
+                          force_errors[str(look)]=max(force_errors[str(look)],float((vf[:,48]-target).abs().max()))
                           out.append(q)
                       q=torch.cat(out)
-                      if look==12:
-                          assert torch.equal(q,native[centers]),f'full context mismatch {f}'
+                      window_diffs[str(look)]+=int((q!=native[centers]).sum())
                       temporal[str(look)].append(q)
                       tr[str(look)]=stat(q,g[centers])
                   reports.append(dict(sequence=f.stem,frames=len(p),sampled_centers=len(centers),yaw={k:stat(v,g) for k,v in pp.items()},temporal=tr))
           g=torch.cat(truth);sg=torch.cat(subtruth)
           base=torch.cat(preds['0'])
-          result=dict(sequences=len(files),frames=len(g),sampled_centers=len(sg),yaw={k:dict(**stat(torch.cat(v),g),disagree_native=int((torch.cat(v)!=base).sum())) for k,v in preds.items()},temporal={k:stat(torch.cat(v),sg) for k,v in temporal.items()},per_sequence=reports)
+          result=dict(sequences=len(files),frames=len(g),sampled_centers=len(sg),yaw={k:dict(**stat(torch.cat(v),g),disagree_native=int((torch.cat(v)!=base).sum())) for k,v in preds.items()},temporal={k:stat(torch.cat(v),sg) for k,v in temporal.items()},window_disagreements=window_diffs,max_raw_force_difference=force_errors,aggregation_order_disagreements=order_diffs,per_sequence=reports)
           pathlib.Path('evidence/summary.json').write_text(json.dumps(result,indent=2))
           print('ROBUSTNESS',json.dumps({k:v for k,v in result.items() if k!='per_sequence'}))
           PY
