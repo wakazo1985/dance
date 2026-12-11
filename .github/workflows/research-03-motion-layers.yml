@@ -1,0 +1,98 @@
+name: Research 03 - original motion layers
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-motion-layers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Execute original layer functions on actual Michelle GLB
+        run: |
+          npm install --no-save --no-audit --no-fund three@0.180.0 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          mkdir -p evidence
+          base=https://raw.githubusercontent.com/bntre/threejs-osc-dance/b1593adaca51aac0899955e43a048b938db052c7
+          for f in index.html setup_michelle.js constants.js; do curl -fsSL --retry 2 "$base/$f" -o "original-$f"; done
+          cp original-constants.js constants.js
+          cp original-setup_michelle.js setup_michelle.js
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Michelle.glb -o Michelle.glb
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('original-index.html').read_text()
+          def between(a,b): return s[s.index(a):s.index(b,s.index(a))]
+          code=between('const _trackFilters =','function initSetup(')+between('function calculateTimescale(','function updateBaseMoveButtons(')+between('function subclipLoop(','// Strudel setup')
+          Path('original-functions.js').write_text("import * as THREE from 'three';\nimport {HEAD,ARMS,LEGS} from './constants.js';\nlet _currentBpc=4,_currentCps=1,_setup,_currentBaseMove='',_currentBaseLayer=0;\nconst updateBaseMoveButtons=()=>{},updateAdditiveMoveSlider=()=>{};\n"+code+"\nexport {initMove,subclipLoop,calculateTimescale,startBaseMove,changeAdditiveMove,updateAdditiveActionTimescale,updateAdditiveActionPhase,pauseBaseMoves};\nexport function setContext(setup,bpm){_setup=setup;_currentCps=bpm/240;_currentBaseMove='';_currentBaseLayer=0;}\n")
+          PY
+          cat > entry.js <<'JS'
+          import * as THREE from 'three';
+          import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+          import {createSetup} from './setup_michelle.js';
+          import {initMove,setContext,startBaseMove,changeAdditiveMove,updateAdditiveActionTimescale,updateAdditiveActionPhase} from './original-functions.js';
+          window.runLayers=async()=>{
+            const gltf=await new GLTFLoader().loadAsync('/Michelle.glb');
+            const clip=gltf.animations.find(c=>c.name==='SambaDance');if(!clip)throw Error('SambaDance absent');
+            const setup=createSetup();delete setup.retarget; // same source rig, no retarget
+            const model=gltf.scene,scene=new THREE.Scene();scene.add(model);
+            scene.background=new THREE.Color(0x334155);scene.add(new THREE.HemisphereLight(0xffffff,0x777777,3));
+            const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(1,3,4);scene.add(light);
+            const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(640,640);document.body.append(renderer.domElement);
+            const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1,3.5);camera.lookAt(0,1,0);
+            const mixer=new THREE.AnimationMixer(model);
+            const base=setup.baseMoves.stand;initMove(setup,'stand',base,clip.clone());base._actions=[0,1].map(()=>{const a=mixer.clipAction(base._clip.clone());a.enabled=false;a.play();return a});
+            const moves=['handsTop','handsLegs','swayArms','swayLegs','swayHead'];
+            for(const n of moves){const m=setup.additiveMoves[n];initMove(setup,n,m,clip.clone(),true);m._action=mixer.clipAction(m._clip);m._action.weight=0;m._action.play();}
+            setup.baseMoves={stand:base};setup.additiveMoves=Object.fromEntries(moves.map(n=>[n,setup.additiveMoves[n]]));
+            const masks=Object.fromEntries(moves.map(n=>[n,setup.additiveMoves[n]._clip.tracks.map(t=>t.name)]));
+            if(moves.some(n=>!masks[n].length))throw Error('empty source mask '+JSON.stringify(masks));
+            const intersection=masks.handsTop.filter(n=>masks.handsLegs.includes(n));
+            if(intersection.length)throw Error('upper/lower masks overlap');
+            const rows=[],screens=[];
+            const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o)});
+            const pose=()=>Object.fromEntries(bones.map(b=>[b.name,b.quaternion.clone()]));
+            const compare=(a,b,re)=>Math.max(0,...Object.keys(a).filter(n=>re.test(n)).map(n=>a[n].angleTo(b[n])));
+            for(const bpm of [120,150,174]){
+              setContext(setup,bpm);updateAdditiveActionTimescale();
+              startBaseMove('stand');mixer.update(.6);
+              for(const mode of ['handsTop','handsLegs']){
+                for(const n of moves){const a=setup.additiveMoves[n]._action;a.stopFading();a.weight=0;a.enabled=true;a.time=0;}
+                mixer.update(0);const before=pose();
+                const a=setup.additiveMoves[mode]._action;
+                changeAdditiveMove(mode,1);updateAdditiveActionPhase(.25);mixer.update(.6);const after=pose();
+                const top=compare(before,after,/Head|Neck|Spine|Arm|Hand|Shoulder/i),legs=compare(before,after,/Leg|Foot|Toe|Hips/i);
+                const expected=a.getClip().duration*bpm/(60*setup.additiveMoves[mode].beats);
+                const speedError=Math.abs(a.timeScale-expected);
+                rows.push({bpm,mode,top,legs,speedError,weight:a.getEffectiveWeight(),tracks:masks[mode].length});
+                renderer.render(scene,camera);screens.push({name:bpm+'-'+mode,png:renderer.domElement.toDataURL('image/png')});
+              }
+            }
+            return {rows,masks,screens,bones:bones.length,clip:clip.name};
+          };
+          JS
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          echo '<!doctype html><body><script type="module" src="/bundle.js"></script>' > index.html
+          cat > test.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{const p=await b.newPage();p.on('pageerror',e=>console.error(e));await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof runLayers==='function');
+          const r=await p.evaluate(()=>runLayers());for(const x of r.screens)fs.writeFileSync('evidence/'+x.name+'.png',Buffer.from(x.png.split(',')[1],'base64'));delete r.screens;
+          fs.writeFileSync('evidence/results.json',JSON.stringify(r,null,2));console.log('LAYER_RESULT',JSON.stringify(r));
+          if(r.rows.some(x=>x.speedError>1e-8||Math.abs(x.weight-1)>1e-6||(x.mode==='handsTop'?x.top<.01||x.legs>.001:x.legs<.01||x.top>.001)))throw Error('layer isolation failed');
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/layers-http.log 2>&1 &
+          sleep 1
+          node test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-motion-layers
+          path: evidence/
+          if-no-files-found: ignore
