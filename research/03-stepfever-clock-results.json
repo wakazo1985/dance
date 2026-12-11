@@ -1,0 +1,162 @@
+{
+  "source": "bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268",
+  "blob": "d1f06b9e20fb8db26844d55657976c993d8fcf95",
+  "scope": "Original AudioPlayer.ts with TS syntax removed, controlled Tone.Player test double. Audio clock advances while JS is not polled; not actual Tone playback.",
+  "summary": {
+    "cases": 15,
+    "passed": 15,
+    "maxErrorMs": 1.1324274851176597e-11
+  },
+  "rows": [
+    {
+      "duration": 0.4,
+      "stall": 0.025,
+      "clockError": 3.5388358909926865e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 0.4,
+      "stall": 0.4,
+      "clockError": 3.3306690738754696e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 0.4,
+      "stall": 1.2,
+      "clockError": 6.661338147750939e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 1,
+      "stall": 0.025,
+      "clockError": 3.5388358909926865e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 1,
+      "stall": 0.4,
+      "clockError": 3.3306690738754696e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 1,
+      "stall": 1.2,
+      "clockError": 6.661338147750939e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 5,
+      "stall": 0.025,
+      "clockError": 3.5388358909926865e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 5,
+      "stall": 0.4,
+      "clockError": 3.3306690738754696e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 5,
+      "stall": 1.2,
+      "clockError": 6.661338147750939e-16,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 30,
+      "stall": 0.025,
+      "clockError": 1.4224732503009818e-15,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 30,
+      "stall": 0.4,
+      "clockError": 1.4432899320127035e-15,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 30,
+      "stall": 1.2,
+      "clockError": 2.886579864025407e-15,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 120,
+      "stall": 0.025,
+      "clockError": 5.68295410730002e-15,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 120,
+      "stall": 0.4,
+      "clockError": 5.662137425588298e-15,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    },
+    {
+      "duration": 120,
+      "stall": 1.2,
+      "clockError": 1.1324274851176597e-14,
+      "pauseError": 0,
+      "resumeError": 0,
+      "advanceError": 0,
+      "stop": 0,
+      "latency": 30
+    }
+  ]
+}
