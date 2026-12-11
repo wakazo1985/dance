@@ -1,0 +1,84 @@
+name: Research 03-02 - original BVH conversion replay
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-bvh.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bvh-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: sanamiy/open-vrma
+          ref: c5cab0b909233d593d7f9517d7ecf9da67430a31
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Replay the published BVH to VRMA converter and quantizer
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          mkdir -p evidence input
+          for id in 60_01 60_02; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Shriinivas/cmubvh/3bc9c75c481ac6e622f3c378369b293d8de9be45/Sequence-060-075/60/Data/$id.zip" -o "input/$id.zip"
+            unzip -q "input/$id.zip" -d "input/$id"
+            bvh=$(find "input/$id" -iname '*.bvh' -print -quit)
+            test -n "$bvh"
+            grep -E '^Frames:|^Frame Time:' "$bvh" | tee "evidence/$id-bvh-header.txt"
+            curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.vrma" -o "evidence/$id-published.vrma"
+            curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.motion.json" -o "evidence/$id-published.motion.json"
+            DUMP_TRACK="evidence/$id-source-track.json" node tools/cmu2vrma.mjs "$bvh" "evidence/$id-rebuilt-float.vrma" "evidence/$id-analysis.json"
+            node tools/quantize.mjs "evidence/$id-rebuilt-float.vrma" "evidence/$id-rebuilt.vrma"
+            sha256sum "$bvh" "input/$id.zip" evidence/"$id"*.vrma
+          done | tee evidence/replay.log
+          git diff --exit-code -- tools
+      - name: Compare actual published and rebuilt glTF channel data
+        run: |
+          cat > compare.mjs <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {Quaternion} from 'three';
+          const read=p=>{
+            const b=fs.readFileSync(p),len=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+len)),bin=b.subarray(28+len);
+            const val=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],n={SCALAR:1,VEC3:3,VEC4:4}[a.type],s=a.componentType===5122?2:4;
+              if(!n||![5122,5126].includes(a.componentType))throw Error('unsupported accessor');
+              return Array.from({length:a.count*n},(_,k)=>{let off=(a.byteOffset||0)+(v.byteOffset||0)+k*s;return s===2?Math.max(-1,bin.readInt16LE(off)/32767):bin.readFloatLE(off)})};
+            const channels=Object.fromEntries(j.animations[0].channels.map(c=>{const s=j.animations[0].samplers[c.sampler];return [j.nodes[c.target.node].name+':'+c.target.path,{times:val(s.input),values:val(s.output)}]}));
+            return {j,channels,sha:crypto.createHash('sha256').update(b).digest('hex')};
+          };
+          const reports=[];
+          for(const id of ['60_01','60_02']){
+            const a=read('evidence/'+id+'-published.vrma'),b=read('evidence/'+id+'-rebuilt.vrma');
+            const keys=Object.keys(a.channels);
+            if(keys.length!==Object.keys(b.channels).length||keys.some(k=>!b.channels[k]))throw Error('channel mismatch');
+            let maxTime=0,maxRot=0,maxPos=0,maxRest=0,total=0;
+            for(const k of keys){
+              const x=a.channels[k],y=b.channels[k];
+              if(x.times.length!==y.times.length||x.values.length!==y.values.length)throw Error('sample count mismatch '+k);
+              for(let i=0;i<x.times.length;i++)maxTime=Math.max(maxTime,Math.abs(x.times[i]-y.times[i]));
+              if(k.endsWith(':rotation')){
+                for(let i=0;i<x.values.length;i+=4){
+                  const u=new Quaternion().fromArray(x.values,i).normalize(),v=new Quaternion().fromArray(y.values,i).normalize();
+                  maxRot=Math.max(maxRot,u.angleTo(v));total++;
+                }
+              }else for(let i=0;i<x.values.length;i++)maxPos=Math.max(maxPos,Math.abs(x.values[i]-y.values[i]));
+            }
+            for(const node of a.j.nodes){const other=b.j.nodes.find(x=>x.name===node.name);if(!other)throw Error('missing node');for(let i=0;i<3;i++)maxRest=Math.max(maxRest,Math.abs(node.translation[i]-other.translation[i]));}
+            const row={id,channels:keys.length,frames:a.channels[keys[0]].times.length,rotationSamples:total,maxTimeS:maxTime,maxRotationRad:maxRot,maxTranslationM:maxPos,maxRestM:maxRest,byteIdentical:a.sha===b.sha,publishedSha:a.sha,rebuiltSha:b.sha};
+            if(![maxTime,maxRot,maxPos,maxRest].every(Number.isFinite))throw Error('nonfinite comparison');
+            reports.push(row);console.log('BVH_REPLAY',JSON.stringify(row));
+          }
+          fs.writeFileSync('evidence/replay-summary.json',JSON.stringify(reports,null,2));
+          JS
+          node compare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-bvh-replay
+          path: evidence/
+          if-no-files-found: error
