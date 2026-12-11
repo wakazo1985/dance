@@ -1,0 +1,193 @@
+name: Research 03 - continuous VRM contact
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-continuous-contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare official VRMA and original native footlock
+        run: |
+          mkdir -p contact-test/assets contact-test/evidence motionbricks/animation motionbricks/utils
+          pip install numpy==2.4.3 scipy==1.17.1 warp-lang==1.20.0
+          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43
+          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 3 "$n/motionbricks/$f" -o "motionbricks/$f"; done
+          cd contact-test
+          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o assets/sample0.vrm
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm -o assets/sample1.vrm
+          for id in 60_01 60_02; do
+            for ext in vrma motion.json; do curl -fsSL --retry 3 "https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.$ext" -o "assets/$id.$ext"; done
+          done
+          sha256sum assets/*
+          cat > entry.js <<'JS'
+          import * as THREE from 'three';
+          import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+          import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+          import {VRMAnimationLoaderPlugin,createVRMAnimationClip} from '@pixiv/three-vrm-animation';
+          const loader=new GLTFLoader();
+          loader.register(p=>new VRMLoaderPlugin(p));loader.register(p=>new VRMAnimationLoaderPlugin(p));
+          const sides=['left','right'],V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
+          const names=['hips','leftUpperLeg','leftLowerLeg','leftFoot','leftToes','rightUpperLeg','rightLowerLeg','rightFoot','rightToes'];
+          const aliases=['Hips','LeftLeg','LeftShin','LeftFoot','LeftToeBase','RightLeg','RightShin','RightFoot','RightToeBase'];
+          const parents=[-1,0,1,2,3,0,5,6,7];
+          window.measure=async(model,id,corrected=null)=>{
+            const [m,a,meta]=await Promise.all([loader.loadAsync('/assets/'+model+'.vrm'),loader.loadAsync('/assets/'+id+'.vrma'),fetch('/assets/'+id+'.motion.json').then(r=>r.json())]);
+            const v=m.userData.vrm;VRMUtils.rotateVRM0(v);v.update(0);v.scene.updateMatrixWorld(true);
+            const b=names.map(n=>v.humanoid.getNormalizedBoneNode(n));
+            if(b.some(x=>!x))throw Error('required normalized bone absent: '+names.filter((_,i)=>!b[i]).join(','));
+            // Export actual normalized VRM geometry, not SOMA dimensions.
+            const pose=()=>b.map((n,i)=>{
+              if(i===0)return [...n.getWorldPosition(V()).toArray(),...n.getWorldQuaternion(Q()).toArray()];
+              const p=b[parents[i]],q=p.getWorldQuaternion(Q()).invert();
+              return [...n.getWorldPosition(V()).sub(p.getWorldPosition(V())).applyQuaternion(q).toArray(),...q.multiply(n.getWorldQuaternion(Q())).toArray()];
+            });
+            const rest=pose();
+            const refresh=()=>{v.scene.updateMatrixWorld(true);v.update(0);v.scene.updateMatrixWorld(true);v.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});};
+            refresh();
+            const sole={left:[],right:[]};
+            v.scene.traverse(o=>{
+              if(!o.isSkinnedMesh)return;
+              const ix=o.geometry.attributes.skinIndex,wt=o.geometry.attributes.skinWeight;if(!ix||!wt)return;
+              for(const side of sides){
+                const footBones=new Set([v.humanoid.getRawBoneNode(side+'Foot'),v.humanoid.getRawBoneNode(side+'Toes')]);
+                for(let i=0;i<ix.count;i++){let w=0;for(let k=0;k<4;k++)if(footBones.has(o.skeleton.bones[ix.getComponent(i,k)]))w+=wt.getComponent(i,k);if(w>.5)sole[side].push({o,i});}
+              }
+            });
+            if(sides.some(s=>!sole[s].length))throw Error('empty foot mesh');
+            const vertices=s=>sole[s].map(({o,i})=>o.localToWorld(o.getVertexPosition(i,V())));
+            const floor=Math.min(...sides.flatMap(s=>vertices(s).map(p=>p.y)));
+            const clip=createVRMAnimationClip(a.userData.vrmAnimations[0],v),mix=new THREE.AnimationMixer(v.scene);mix.clipAction(clip).play();
+            const count=Math.floor(clip.duration*30)+1;
+            const events=Object.fromEntries(sides.map(s=>[s,meta.events.filter(e=>e.side===s&&(e.type==='contact'||e.type==='lift')).sort((a,b)=>a.t-b.t)]));
+            if(sides.some(s=>!events[s].length))throw Error('contact event format');
+            const frames=[],contacts=[],rows=[],anchors={};
+            for(let i=0;i<count;i++){
+              const t=i/30;mix.setTime(Math.min(t,clip.duration-1e-6));refresh();
+              if(corrected){
+                // Only leg rotations changed by upstream IK. Root and all other
+                // tracks remain the exact official VRMA playback.
+                for(const j of [1,2,3,5,6,7]){
+                  if(b[j].parent!==b[parents[j]])throw Error('unexpected normalized hierarchy '+names[j]);
+                  b[j].quaternion.fromArray(corrected[i][j],3).normalize();
+                }
+                refresh();
+              }
+              frames.push(pose());
+              const row={t,foot:{}},c=[];
+              for(const s of sides){
+                const e=events[s].filter(e=>e.t<=t).at(-1),on=e?.type==='contact';c.push(on?1:0,on?1:0);
+                const pts=vertices(s);
+                let low=0;for(let k=1;k<pts.length;k++)if(pts[k].y<pts[low].y)low=k;
+                if(!on)delete anchors[s];
+                else if(!anchors[s])anchors[s]={index:low,point:pts[low].clone()};
+                const anchor=anchors[s],p=anchor?pts[anchor.index]:pts[low];
+                const ankle=v.humanoid.getRawBoneNode(s+'Foot').getWorldPosition(V());
+                row.foot[s]={on:!!on,ankle:ankle.toArray(),minHeight:pts[low].y-floor,vertexHeight:p.y-floor,vertexDrift:anchor?Math.hypot(p.x-anchor.point.x,p.z-anchor.point.z):0};
+              }
+              contacts.push(c);rows.push(row);
+            }
+            VRMUtils.deepDispose(v.scene);
+            return {model,id,names:aliases,parents,rest,frames,contacts,rows,counts:sides.map(s=>sole[s].length),floor};
+          };
+          JS
+          npx esbuild entry.js --bundle --format=esm --outfile=bundle.js
+          echo '<!doctype html><script type="module" src="/bundle.js"></script>' > index.html
+          cat > test.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';
+          const phase=process.argv[2];
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            await p.goto('http://127.0.0.1:8766');await p.waitForFunction(()=>typeof window.measure==='function');
+            for(const model of ['sample0','sample1'])for(const id of ['60_01','60_02']){
+              const key=model+'-'+id;
+              const fixed=phase==='before'?null:JSON.parse(fs.readFileSync('evidence/'+key+'-fixed.json'));
+              const r=await p.evaluate(([m,i,c])=>window.measure(m,i,c),[model,id,fixed]);
+              if(r.frames.length<500||!r.frames.flat(2).every(Number.isFinite))throw Error('invalid pose export');
+              fs.writeFileSync('evidence/'+key+'-'+phase+'.json',JSON.stringify(r));
+              console.log('CAPTURE',key,phase,r.frames.length,r.counts);
+            }
+            if(errors.length)throw Error(errors.join(';'));
+          }finally{await b.close()}
+          JS
+          python -m http.server 8766 >/tmp/continuous-contact-http.log 2>&1 &
+          sleep 1
+          node test.mjs before
+      - name: Run original footlock on each full VRM trajectory
+        run: |
+          cat > contact-test/fix.py <<'PY'
+          import json,pathlib,numpy as np,warp as wp
+          from motionbricks.animation.skeleton import Skeleton
+          from beatbricks.footlock import foot_lock
+          from beatbricks.posemath import world_positions
+          wp.init();wp.set_device('cpu')
+          for f in pathlib.Path('contact-test/evidence').glob('*-before.json'):
+              r=json.loads(f.read_text())
+              s=Skeleton(r['names'],r['parents'],[wp.transform(*v[:3],*v[3:]) for v in r['rest']])
+              x=np.asarray(r['frames'],np.float32);c=np.asarray(r['contacts'],np.float32)
+              y=foot_lock(x,c,s,max_drift=.25)
+              assert np.isfinite(y).all() and np.array_equal(x[:,[0,4,8]],y[:,[0,4,8]])
+              # Local offsets must stay unchanged to within original numerical precision.
+              assert np.max(np.abs(x[:,:,0:3]-y[:,:,0:3]))<1e-4
+              f.with_name(f.name.replace('-before','-fixed')).write_text(json.dumps(y.tolist()))
+          PY
+          PYTHONPATH="engine:." python contact-test/fix.py
+          git diff --exit-code -- engine/beatbricks/footlock.py
+      - name: Apply original corrected rotations to real models and compare
+        working-directory: contact-test
+        run: |
+          python -m http.server 8766 >/tmp/continuous-contact-http.log 2>&1 &
+          sleep 1
+          node test.mjs after
+          python - <<'PY'
+          import pathlib,json,numpy as np
+          def stats(r):
+              out={}
+              for s in ('left','right'):
+                  rows=[x['foot'][s] for x in r['rows']]
+                  segments=[];anchor=None;maxd=0;count=0
+                  for row in rows:
+                      if row['on']:
+                          if anchor is None:anchor=np.array(row['ankle'])[[0,2]]
+                          maxd=max(maxd,float(np.linalg.norm(np.array(row['ankle'])[[0,2]]-anchor)));count+=1
+                      elif anchor is not None:
+                          segments.append(maxd);anchor=None;maxd=0
+                  if anchor is not None:segments.append(maxd)
+                  out[s]=dict(segments=len(segments),contactFrames=count,anklePass5cm=sum(d<=.05 for d in segments),ankleMax=max(segments,default=0),vertexMax=max(x['vertexDrift'] for x in rows),penetration=max(0,-min(x['minHeight'] for x in rows)),bothMetricsPass=bool(segments) and max(segments)<=.05 and max(x['vertexDrift'] for x in rows)<=.05 and min(x['minHeight'] for x in rows)>=-.01)
+              out['bothAirFrames']=sum(all(x['foot'][s]['minHeight']>.025 for s in ('left','right')) for x in r['rows'])
+              return out
+          reports=[]
+          for f in sorted(pathlib.Path('evidence').glob('*-before.json')):
+              before=json.loads(f.read_text());after=json.loads(f.with_name(f.name.replace('-before','-after')).read_text())
+              assert before['contacts']==after['contacts']
+              r=dict(model=before['model'],id=before['id'],frames=len(before['frames']),before=stats(before),after=stats(after))
+              reports.append(r);print('CONTINUOUS_CONTACT',json.dumps(r))
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(reports,indent=2))
+          assert len(reports)==4
+          # Do not pass the quality gate on mere execution success.
+          assert all(r['after'][s]['bothMetricsPass'] for r in reports for s in ('left','right')), 'continuous contact quality below target'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuous-vrm-contact
+          path: contact-test/evidence/
+          if-no-files-found: ignore
