@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -38,6 +39,19 @@ jobs:
           for f in LICENSE NOTICE; do curl -fsSL --retry 3 "$base/$f" -o "_site/assets/beatbricks/$f"; done
           python -c "import json,pathlib; p=pathlib.Path('_site/assets/beatbricks'); s=json.loads((p/'skeleton.json').read_text()); m=json.loads((p/'moves.json').read_text()); assert len(s['names'])==77 and len(m['routines'])==12; assert (p/'moves.bin').stat().st_size==m['count']*4*77*7*2; assert len(json.loads((p/'idle.json').read_text()))==64"
           touch _site/.nojekyll
+      - name: Browser smoke test
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --directory _site >/tmp/stepdrive-http.log 2>&1 &
+          node tests/browser.mjs
+      - name: Save browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check
+          path: /tmp/stepdrive-*.png
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
