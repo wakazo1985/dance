@@ -58,3 +58,55 @@
 
 ## 工程01の判定
 調査対象の点検23/23、主要ソース全文取得18/18、追加実コード1件。CMU原本本文・FAQの直接取得は失敗、個別モーションのバイナリと全ライセンス原文・デモ動作の検証は未完了。工程01は一部未達として記録し、代替経路・許諾を工程02で追加調査する。本実装には進まない。調査資料を読んだだけで活用・実装完了とはしない。
+
+## 工程01再調査（2026-12-11、追加検証）
+
+### 原資料取得・モーションバイナリ検査
+[調査専用Actions実行ログ](https://github.com/wakazo1985/dance/actions/runs/48732726755) / [証拠JSONのZIP](https://github.com/wakazo1985/dance/actions/runs/48732726755/artifacts/16495072121)。調査専用ワークフロー `.github/workflows/research-01.yml` を追加し実行成功、出力JSONをダウンロードして内容を確認した。通常のWeb取得失敗後、公式HTTP経路とHugging Faceのダウンロード経路に切り替えた。CMU HTTPSは証明書検証失敗のため利用せず、公式HTTPで取得（通信の真正性にHTTPS相当の保証はない）。
+
+| 取得対象 | HTTP | バイト数 | SHA256 |
+|---|---|---:|---|
+| [CMU公式トップ](http://mocap.cs.cmu.edu/) | 200 | 8445 | 4ac0024566573a10c87b668c826c2c44014b032ae57cbc5fbef2794b80c21cbc |
+| [CMU公式FAQ](http://mocap.cs.cmu.edu/faqs.php) | 200 | 8654 | 518f04f07d7b0e0e8b605089f1033320d3ad5aa092f9d164f2c76c484a3f4f4e |
+| [CMU情報](http://mocap.cs.cmu.edu/info.php) | 200 | 13105 | 61a09feeb4424de2273189806f19c8fc54f22fcf8cb94071740633da42d9bada |
+| [CMU subject 60](http://mocap.cs.cmu.edu/search.php?subjectnumber=60) | 200 | 9263 | 3bd1d3620fb8527402dcd59ae3c1c5d5c4f6b2be5694b3423530631e1fec5aa0 |
+| [open-vrma LICENSE.md](https://huggingface.co/datasets/Sanami/open-vrma/blob/9c72828e908cc314200a9abff7e2dffcc7a47208/LICENSE.md) | 200 | 3438 | 2ca9c1d444cb42763b8bca2a670d4dda005901a9290258b983a733148af0dd20 |
+| 60_01.motion.json | 200 | 13819 | 22a3ec986be412e701005ba508e029fc392446259dcf5c57567f56fa669810cc |
+| 60_01.vrma | 200 | 115644 | 8cfaf1617d34ca2f49fcfb7c91582701e793fc5a7404c5a52d846b4c12859fb0 |
+| 60_02.motion.json | 200 | 11888 | 0b97ed6b504188b04532b41bd4907a2328b83983cd8d18ec65cb3c6b941af2b0 |
+| 60_02.vrma | 200 | 108732 | 8fe39efd8905a29bd3e7bd89a44ff9b6198d4a74b4db7e9e32f1c16dcb83d534 |
+
+CMU公式FAQ・トップの取得本文により、複製・改変・再配布・製品組込みが可能、素材単体の販売（変換後を含む）は不可と確認。元データと変換者のクレジットを保持する。open-vrmaの変換・メタデータはCC0だが、元素材の条件は変わらない。両クリップのlicense.spdxはLicenseRef-CMU-Mocap、元IDは各60_01/60_02。サンプルを一括クロールしない。
+
+| クリップ | 長さ | 骨格 | チャンネル | 必須10骨の回転チャンネル | BPM推定/信頼度 |
+|---|---:|---:|---:|---:|---|
+| 60_01 | 18.6667秒 | 22 | 23 | 10/10（左右脚・膝・足・腕・肘・腰） | 82 / 0.38（候補164,41） |
+| 60_02 | 17.4667秒 | 22 | 23 | 10/10（左右脚・膝・足・腕・肘・腰） | 86 / 0.33（候補172,43） |
+
+両VRMAのGLBヘッダ、バージョン2、実サイズ、VRMC_vrm_animation拡張、必須10骨の個別node IDと回転チャンネルを検査合格。これは骨が存在しトラックがあることの確認であり、実際の可動量・接地・自然さの合格ではない。BPMの信頼度が低いため推定値をそのまま採用しない。元ASF/AMC/BVHとのフレーム単位比較は次の検証で行う。取得した原素材はリポジトリへ再配布していない。
+
+### 利用許諾の再調査
+| ソース | 証拠 | 判断 |
+|---|---|---|
+| StepMania Player.cpp | 3544行以降の許諾全文 | 改変・配布可、通知保持 |
+| StepMania DancingCharacters.cpp | 末尾の許諾文 | 許諾条件を守り活用 |
+| GenoView-InverseKinematics | LICENSE d69201e3e33c6132a2049e7022a137ca88ec597f | MIT |
+| StepFever | LICENSE ad2e4e0dd70d0134fa2692be492f7edc16a476d8 | MIT |
+| PULSEGRID | LICENSE 47b67fff5caaef0baa32a2a43c0f20ccf668ca36 | MIT |
+| Dance Game Godot | LICENSE da56514f686d135fb0e0064b72abffe50ce767a2 | MIT |
+| threejs-osc-dance | LICENSE e870dc6cf1c946da6f0517af0d608323379287db | MIT |
+| Beat Bricks Live | LICENSE 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 | Apache-2.0 |
+| Motion Matching | LICENSE 8a054213763955ad7afd9bce8e6fe82b674da52c | MIT |
+| three-vrm / VRMA | LICENSE ed87d5f2705cf27f2bba838cfb7aebaba004ba49 | MIT |
+| Groovy | LICENSE da4a16f0bf3e93cb41a650d8c2bac62423e3de7e | MIT |
+| JustMove | LICENSE 233a00ce7622dae5c608d2161895fb1f743bebdd | MIT |
+| Dance Duel | README 112行にMIT表記、LICENSEなし | 比較のみ、直接移植保留 |
+| 4koneko | README 43行にライセンスなしと明記 | 比較のみ、直接コピー禁止 |
+| In-the-Browser | 全ツリーおよびREADME、許諾記載なし | 比較のみ |
+| Yakuza Dancing Game | 全ツリーおよびREADME、許諾記載なし | 比較のみ |
+| Clone Dance | 全ツリーおよびREADME、削除申立て記載のみ | 比較のみ |
+
+調査済み23資料の本文・実コード取得は23/23（CMU公式HTTPを含む）。明確な許諾がないものは制約が判明したと記録し、直接移植しない。未確認のVRoid第三者ミラーの同一性、外部ゲームの個別素材許諾、実デモ動作、VRMへの適用試作・数値/目視比較は後続の工程で確認し、本実装への移行条件は解除しない。
+
+### 再判定
+工程01の資料本文・主要コードの取得と再調査は23/23。取得失敗のCMU本文と個別モーション2本は解消。利用許諾不明のコードは比較用途に限定する方針を決定。個別素材・実デモの全件検証までは終了していない。工程02の追加調査、03の実動作比較、04の失敗再現、05の最終活用決定、06の試作合格を経るまで本実装に進まない。ゲーム本体は変更していない。
