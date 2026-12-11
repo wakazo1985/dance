@@ -52,12 +52,13 @@
     "repository_full_name": "htlin222/walk-cycle-animation",
     "ref": "905d9f5acc7dc7c29f9e77995a2dba1039feb92e",
     "path": "analysis/check_dance.py",
-    "symbol": "assert",
+    "symbol": "LIMITS = dict",
     "evidence": "48734559348",
     "expected_blob": "267ef8435469321b414801b7002cedb04cfe994e",
     "actual_blob": "267ef8435469321b414801b7002cedb04cfe994e",
-    "symbol_found": false,
-    "expected_matches": true
+    "symbol_found": true,
+    "expected_matches": true,
+    "correction": "Original check uses ok dict and sys.exit(1 if fail else 0), not assert. Original file hash unchanged."
   },
   {
     "id": 29,
