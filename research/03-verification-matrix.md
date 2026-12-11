@@ -104,3 +104,17 @@
 - [重心比較結果](https://github.com/wakazo1985/dance/actions/runs/48760435412) VRM1 121/121、重心横幅0.104872m、支持凸包内の最小余裕0.093128m。VRM0 0/121、重心横幅0.080750m、最小符号付き余裕-0.089842m。VRM0は左右各8頂点の接触範囲による判定であり、靴全体の支持範囲と推定質量の精度を確認せずに実際の転倒と断定しない。判定を緩めず、重心座標・支持凸包の全座標を記録する[診断再実行](https://github.com/wakazo1985/dance/actions/runs/48760716865)を追加。原因未確定。本体未変更。
 
 - [重心座標診断](https://github.com/wakazo1985/dance/actions/runs/48760716865) VRM0は再現性あり121/121不合格。位相0で推定重心Z=0.101118m、支持凸包Z最大0.026814m。位相0.25では重心Z=0.113276m、支持凸包最大Z=0.026878m。前後方向の不整合を確認。ただし抽出頂点による近似支持範囲であり実際の物理的転倒とは区別。左右足首のXZ目標・左右の骨盤移動・膝方向・上半身回転・骨長を維持し、支持凸包と推定重心の前後投影を比較して骨盤前後位置だけを最大5回補正する[再検査](https://github.com/wakazo1985/dance/actions/runs/48761558605)を開始。既存基準は変更しない。結果未確定。本体未変更。
+
+## 公開元の処理全体の再照合（2026-12-11）
+工程01の23資料・工程02の8プロジェクトの台帳とROADMAPを再読。今回の重心問題に直接関連する実ソースを再取得し、個別関数だけでなく呼出し順を確認。
+| 元資料 | 確認した処理 | 比較上の役割・制約 |
+|---|---|---|
+| three-ws-motion src/solve.js (3b2a8905a30e7b2255a56b31bca2bddb4844c7ac) | solveBeat→applyRoot/solveTurn/solveSpine→footTargets/placeFeet→balanceOverFeet→腕/手/視線。plantRiseで踵つま先の回転による高さ補正。balanceOverFeetは3回、gain=.75、tolerance=.006m、lift足を除外 | 元の一連の処理を比較に使用。以前はik.jsのCOM計算のみを抽出しており既存の補正アルゴリズム未使用。balanceOverFeetは支持足の中心を目標とするため、意図した横揺れの減少にも注意 |
+| three-ws-motion pose.js/skeleton.js/anchors.js/clip.js/compose.js | 実測bind骨格、rootOffset、worldPos、腕の体幹基準、クリップ生成、idle時のweight shift | 基準骨格が固定。VRMへの変換、拍同期、連続接地は個別に確認 |
+| Motion Matching controller.cpp | contact_update→床高さ制限→ik_two_bone→つま先補正、inertialize_pose_transition | 足固定・遷移。重心制御と混同しない |
+| GenoView genoview.c | UpdateFootLockingState、TwoBoneInverseKinematics、1096行以降の時系列骨盤位置補正 | 左右接地・到達性制約、オフライン時系列処理はリアルタイムと別 |
+| norio VRM starter / ecctrl-vrm FootIK | 骨盤の上下補正→左右IK→足裏傾斜、地形レイ | VRMでの処理順、上下補正。前後重心制御とは別 |
+| Beat Bricks footlock.py / NVIDIA ik.py | 4接地信号、左右別anchor、blend in/out、解除、2骨IK | ルートを変更しないため単独では重心補正不可 |
+| walk-cycle-animation dance_cmu.py | contacts/debounce/lock_feet、踵・ボール支点、Hermite補間、ik2 | 実モーション比較、2D制約 |
+| threejs-osc-dance setup_michelle.js | HEAD/ARMS/LEGS別レイヤ | 上半身と足運びの合成。実レンダリング比較は未実施 |
+[元重心補正の比較検査](https://github.com/wakazo1985/dance/actions/runs/48762375742) 元three-ws-motionを固定コミットで取得し、npm test全件およびbalanceOverFeet/supportCentre/balanceOffsetの元関数・定数をVRM0/1各121姿勢で実行。既存VRM足位置/靴底IKへの接続だけアダプターで行い、元の重心補正数学は変更しない。実重心の横移動幅と要求移動幅を別々に記録する。全31資料の全リポジトリの全ファイルを読んだという意味ではない。未検証箇所は表に残す。結果未確定。本体未変更。
