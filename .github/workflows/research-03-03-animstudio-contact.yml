@@ -1,0 +1,119 @@
+name: Research 03-03 - AnimStudio independent contact comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-animstudio-contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Sheggyb/AnimStudio
+          ref: f61e3e08019a6223f10aceb5bc5df7fd9416c459
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-dance-contact
+          run-id: 49198001517
+          github-token: ${{ github.token }}
+          path: baseline
+      - run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          pip install numpy==1.26.4 scipy==1.13.1
+          mkdir -p evidence
+          python - <<'PY'
+          import numpy as np,json
+          from scipy.spatial.transform import Rotation
+          d=np.load('input/dance-native-reference.npz');b=np.load('baseline/dance-contact.npz')
+          t=d['time_s'];n=len(t);p=d['parents'];off=d['offsets'];root=d['root']
+          q=Rotation.from_quat(d['quats'][...,[1,2,3,0]].reshape(-1,4)).as_matrix().reshape(n,22,3,3)
+          xyz=np.concatenate([np.zeros((n,1,3)),d['poses'].reshape(n,21,3)],1)+root[:,None,:]
+          err=max(np.max(np.linalg.norm(xyz[:,k]+np.einsum('nij,j->ni',q[:,k],off[j])-xyz[:,j],axis=-1)) for j,k in enumerate(p) if k>=0);assert err<1e-6
+          local=q.copy()
+          for j,k in enumerate(p):
+              if k>=0:local[:,j]=q[:,k].transpose(0,2,1)@q[:,j]
+          local=Rotation.from_matrix(local.reshape(-1,3,3)).as_quat().reshape(n,22,4)
+          rest=np.zeros((22,3))
+          for j,k in enumerate(p):
+              if k>=0:rest[j]=rest[k]+off[j]
+          floor=float(xyz[:,[3,4,7,8],1].min())
+          # Root-rest translation chosen only to align the source bone floor;
+          # no pressure label is used in the detector input.
+          rest[:,1]-=rest[[3,4,7,8],1].min()-floor
+          json.dump(dict(time=t.tolist(),parent=p.tolist(),offsets=off.tolist(),root=root.tolist(),rotation=local.tolist(),rest=rest.tolist(),floor=floor),open('input/clip.json','w'),separators=(',',':'))
+          np.savez_compressed('evidence/source-check.npz',time=t,world=xyz[:,[3,4,7,8]],pressure=d['pressure_present'])
+          assert np.array_equal(d['pressure_present'],b['observed_pressure'])
+          PY
+          cat > contact-compare.mjs <<'JS'
+          import * as THREE from 'three';
+          import fs from 'node:fs';
+          import { makeClip } from './src/core/clip.js';
+          import { makeChannel } from './src/core/channel.js';
+          import { findContacts } from './src/core/contacts.js';
+          import { evalWorld } from './src/core/evaluate.js';
+          const d=JSON.parse(fs.readFileSync('input/clip.json'));
+          const n=d.time.length,J=d.parent.length,names=Array.from({length:J},(_,i)=>'joint'+i);
+          const V=a=>new THREE.Vector3(...a),Q=()=>new THREE.Quaternion();
+          const rig={names,bones:names.map(()=>({})),parent:d.parent,order:names.map((_,i)=>i),baseP:V([0,0,0]),baseQ:Q(),ground:d.floor,height:Math.max(...d.rest.map(p=>p[1]))-d.floor,byKind:new Map([['thigh.L',1],['thigh.R',5]]),special:{hips:0},ik:{'foot.L':{upper:1,lower:2,end:3,toe:4},'foot.R':{upper:5,lower:6,end:7,toe:8}},restWorld:{p:d.rest.map(V)},rest:d.offsets.map((p,i)=>({p:V(i===0?d.rest[0]:p),q:Q(),s:V([1,1,1])}))};
+          const clip=makeClip('Original synchronized dance',d.time.at(-1));
+          for(let j=0;j<J;j++){
+            const tr={rot:makeChannel('rot',d.time,d.rotation.flatMap(f=>f[j]))};
+            if(j===0)tr.pos=makeChannel('pos',d.time,d.root.flat());
+            clip.layers[0].tracks[names[j]]=tr;
+          }
+          const info=findContacts(clip,rig,{fps:25});
+          if(info.n!==n)throw Error('clock mismatch '+info.n+' '+n);
+          let timeError=0;
+          for(let i=0;i<n;i++)timeError=Math.max(timeError,Math.abs(info.times[i]-d.time[i]));
+          if(timeError>1e-5)throw Error('time error '+timeError);
+          const pred=Array.from({length:n},()=>[0,0,0,0]),positions=Array.from({length:n},()=>[]);
+          for(let side=0;side<2;side++){
+            const foot=info.feet[side];
+            for(const plant of foot.plants)for(const part of plant.parts)for(const k of part.frames)pred[k][2*side+part.joint]=1;
+            for(let k=0;k<n;k++)positions[k].push(...foot.pos[k].map(v=>v.toArray()));
+          }
+          fs.writeFileSync('evidence/animstudio.json',JSON.stringify({pred,positions,timeError,treadmill:info.treadmill.toArray(),legLength:info.legLength,plants:info.feet.map(f=>f.plants.length)}));
+          JS
+          node contact-compare.mjs
+          python - <<'PY'
+          import json,numpy as np
+          r=json.load(open('evidence/animstudio.json'));d=np.load('evidence/source-check.npz');b=np.load('baseline/dance-contact.npz')
+          p=np.asarray(r['pred'],bool);g=d['pressure'];t=d['time'];assert p.shape==g.shape
+          fk=float(np.abs(np.asarray(r['positions'])-d['world']).max());assert fk<1e-4,fk
+          def score(p,g):
+              v=g>=0;y=g==1
+              return dict(tp=int((p&y&v).sum()),fp=int((p&~y&v).sum()),fn=int((~p&y&v).sum()),tn=int((~p&~y&v).sum()),unknown=int((~v).sum()))
+          test=((t>=280+16/25)&(t<376-16/25))|((t>=720+16/25)&(t<800-16/25))
+          assert int(test.sum())==4336
+          preds={'AnimStudio':p,**{k:b[k].astype(bool) for k in ('UnderPressure','SOMA','video2mocap')}}
+          results={}
+          for name,a in preds.items():
+              results[name]=dict(all=score(a,g),heldout=score(a[test],g[test]),regions={k:score(a[:,i],g[:,i]) for i,k in enumerate(['LH','LF','RH','RF'])},both_air_false_pin=int((a.any(1)&(g==0).all(1)).sum()))
+          report=dict(frames=len(t),fk_max_m=fk,time_error_s=r['timeError'],treadmill=r['treadmill'],plants=r['plants'],results=results,scope='AnimStudio emits one correction pivot per foot, not two simultaneous pressure observations. Compare pressure overlap and airborne false pin separately; this is not independent intent truth.')
+          print('ANIMSTUDIO_CONTACT',json.dumps(report));json.dump(report,open('evidence/report.json','w'),indent=2)
+          np.savez_compressed('evidence/animstudio-prediction.npz',time=t,prediction=p,pressure=g)
+          PY
+          git diff --exit-code -- src
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: animstudio-independent-contact
+          path: evidence
