@@ -43,7 +43,12 @@ jobs:
           import numpy as np,json
           from scipy.spatial.transform import Rotation
           d=np.load('input/dance-native-reference.npz');b=np.load('baseline/dance-contact.npz')
-          t=d['time_s'];n=len(t);p=d['parents'];off=d['offsets'];root=d['root']
+          t=d['time_s'];n=len(t);p=d['parents'].copy();off=d['offsets'];root=d['root']
+          # PyMotion identifies the root with parent index 0 (self). AnimStudio
+          # requires a negative parent for a root. Preserve the root's rotation
+          # and translation instead of self-composing the transform.
+          assert p[0]==0 and np.all(p[1:]<np.arange(1,len(p)))
+          p[0]=-1
           q=Rotation.from_quat(d['quats'][...,[1,2,3,0]].reshape(-1,4)).as_matrix().reshape(n,22,3,3)
           xyz=np.concatenate([np.zeros((n,1,3)),d['poses'].reshape(n,21,3)],1)+root[:,None,:]
           err=max(np.max(np.linalg.norm(xyz[:,k]+np.einsum('nij,j->ni',q[:,k],off[j])-xyz[:,j],axis=-1)) for j,k in enumerate(p) if k>=0);assert err<1e-6
