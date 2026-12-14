@@ -1,0 +1,71 @@
+{
+  "workId": "P01-B-01",
+  "inputCommit": "0af5d8b0882a29e9882dcecb4a363450ff51b2a5",
+  "sessionBlob": "f558900ac0f383e84166cf79f156382424dc3e76",
+  "avatarBlob": "7949e7015e05effa81d2389e40258622e0737e64",
+  "execution": "V8 executed actual session and runtime source and test bodies with strict assertion harness; node:test CLI not executed; fake AudioContext and device inputs",
+  "results": [
+    {
+      "name": "song 0 schedule and lead pause/resume",
+      "status": "PASS"
+    },
+    {
+      "name": "song 0 playing pause and exact buffer offset",
+      "status": "PASS"
+    },
+    {
+      "name": "song 0 natural end and track cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "song 1 schedule and lead pause/resume",
+      "status": "PASS"
+    },
+    {
+      "name": "song 1 playing pause and exact buffer offset",
+      "status": "PASS"
+    },
+    {
+      "name": "song 1 natural end and track cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "song 2 schedule and lead pause/resume",
+      "status": "PASS"
+    },
+    {
+      "name": "song 2 playing pause and exact buffer offset",
+      "status": "PASS"
+    },
+    {
+      "name": "song 2 natural end and track cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard aliases, repeat and offset",
+      "status": "PASS"
+    },
+    {
+      "name": "gamepad rising edges and touch chord",
+      "status": "PASS"
+    },
+    {
+      "name": "avatar sequence starts at one and preserves late MISS before hit",
+      "status": "PASS"
+    },
+    {
+      "name": "volume, manual stop, paused input",
+      "status": "PASS"
+    },
+    {
+      "name": "audio start failure is recoverable and does not publish false playing",
+      "status": "PASS"
+    },
+    {
+      "name": "actual avatar.js event consumer (extracted unchanged loop)",
+      "status": "PASS"
+    }
+  ],
+  "product": "UNVERIFIED: real browser audio/device, integration and independent audit remain",
+  "initialAbandonedPrototype": "Initial pre-concurrent-commit test had wrong GOOD expectation for overlapping windows; discarded when session.mjs appeared, did not overwrite existing work."
+}
