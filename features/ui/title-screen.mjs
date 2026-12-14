@@ -15,7 +15,7 @@ export function mountTitleScreen({host, game}) {
   root.className='stepdrive-title';
   root.setAttribute('aria-label','STEP DRIVE タイトル');
   const style=doc.createElement('style');
-  style.textContent=`.stepdrive-title{box-sizing:border-box;width:100%;max-width:100vw;min-height:100vh;display:grid;place-content:center;gap:20px;padding:24px;background:#090d19;color:#f4f7ff;font:16px system-ui,sans-serif}.stepdrive-title h1{font-size:clamp(36px,9vw,80px);letter-spacing:-.07em;color:#79f5ed;margin:0}.stepdrive-title p{margin:0;color:#aebbd4}.stepdrive-title fieldset{border:1px solid #45536e;border-radius:16px;padding:20px;display:grid;gap:14px;min-width:0;width:min(540px,100%);max-width:100%;box-sizing:border-box}.stepdrive-title label{display:grid;gap:6px}.stepdrive-title select,.stepdrive-title input{width:100%;font:inherit;accent-color:#79f5ed}.stepdrive-title select{background:#1d2a43;color:white;padding:10px;border-radius:8px}.stepdrive-title button{background:#79f5ed;color:#09242a;border:0;padding:14px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.stepdrive-title button:disabled{opacity:.5;cursor:default}`;
+  style.textContent=`.stepdrive-title{box-sizing:border-box;width:100%;max-width:100vw;min-height:100vh;display:grid;place-content:center;gap:20px;padding:24px;background:#090d19;color:#f4f7ff;font:16px system-ui,sans-serif}.stepdrive-title h1{font-size:clamp(36px,9vw,80px);letter-spacing:-.07em;color:#79f5ed;margin:0}.stepdrive-title p{margin:0;color:#aebbd4}.stepdrive-title fieldset{border:1px solid #45536e;border-radius:16px;padding:20px;display:grid;gap:14px;min-width:0;width:min(540px,100%);max-width:100%;box-sizing:border-box}.stepdrive-title label{display:grid;gap:6px}.stepdrive-title select,.stepdrive-title input{width:100%;font:inherit;accent-color:#79f5ed}.stepdrive-title select{background:#1d2a43;color:white;padding:10px;border-radius:8px}.stepdrive-title button{background:#79f5ed;color:#09242a;border:0;padding:14px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.stepdrive-title button:disabled{opacity:.5;cursor:default}.stepdrive-return-title{display:block;margin:10px 0 0;width:100%}.stepdrive-return-title[hidden]{display:none}`;
   const title=doc.createElement('h1');title.textContent='STEP//DRIVE';
   const caption=doc.createElement('p');caption.textContent='4-LANE RHYTHM GAME';
   const fields=doc.createElement('fieldset');
@@ -43,11 +43,36 @@ export function mountTitleScreen({host, game}) {
     game.style.display=formerDisplay;
     host.hidden=true;
     start.click();
+    refreshReturn();
   });
   fields.append(play);
   root.append(title,caption,fields);
   host.append(style,root);
   game.style.display='none';
+
+  // Return path for the existing game's ended/idle (including audio-start error) states.
+  // No change to the protected game's state machine or start/pause/stop handlers.
+  const returnToTitle=doc.createElement('button');
+  returnToTitle.type='button';
+  returnToTitle.className='stepdrive-return-title';
+  returnToTitle.textContent='タイトルへ戻る';
+  returnToTitle.hidden=true;
+  const actionBar=game.querySelector('.actions');
+  if(actionBar)actionBar.insertAdjacentElement('afterend',returnToTitle);
+  else game.append(returnToTitle);
+  function refreshReturn(){
+    const state=win.stepDriveState?.()?.state;
+    returnToTitle.hidden=state!=='idle' && state!=='ended';
+  }
+  returnToTitle.addEventListener('click',()=>{
+    show();
+    refreshReturn();
+  });
+  const status=doc.getElementById('status');
+  const statusObserver=status&&game.contains(status)&&typeof win.MutationObserver==='function'
+    ?new win.MutationObserver(refreshReturn):null;
+  statusObserver?.observe(status,{childList:true,characterData:true,subtree:true});
+  refreshReturn();
   function show(){
     const state=win.stepDriveState?.()?.state;
     if(state==='playing'||state==='paused'||state==='loading')return false;
@@ -56,6 +81,8 @@ export function mountTitleScreen({host, game}) {
     host.hidden=false;game.style.display='none';return true;
   }
   function destroy(){
+    statusObserver?.disconnect();
+    returnToTitle.remove();
     root.remove();style.remove();delete host.dataset.stepdriveTitleMounted;
     host.hidden=true;game.style.display=formerDisplay;
   }
