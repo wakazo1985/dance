@@ -1,0 +1,65 @@
+name: Research 03-03 - original independent annotated contact detector
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-annotated-contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vt-vl-lab/footskate_reducer
+          ref: 1bf72e52838a2629e59128d6a49025077303b799
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p evidence
+          curl -fL --retry 2 --connect-timeout 15 --max-time 180 'https://filebox.ece.vt.edu/~ylzou/wacv2020reducing/WACV2020_data.tar' -o data.tar
+          sha256sum data.tar > evidence/source.sha256
+          tar -tf data.tar > evidence/file-list.txt
+          grep -E '/contact_dataset/(labels/|openpose/openpose_flow/|videos/)' evidence/file-list.txt | head -50 || true
+          tar -xf data.tar --wildcards '*/contact_dataset/labels/*' '*/contact_dataset/openpose/openpose_flow/*' '*/contact_dataset/videos/*'
+          pip install numpy==1.26.4 scipy==1.13.1 opencv-python-headless==4.10.0.84
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          PYTHONPATH=ground_detector python - <<'PY'
+          import pathlib, json, torch, numpy as np
+          from dataset import DatasetContact, REST_INDS
+          from net import BasicTemporalModel
+          torch.set_num_threads(2)
+          root=next(pathlib.Path('.').glob('*/contact_dataset'))
+          ds=DatasetContact(root=str(root),time_window=3,pose_norm=True,output_mode='kp')
+          model=BasicTemporalModel(in_channels=len(REST_INDS)*2,num_features=512,num_blocks=2,time_window=3)
+          ckpt=torch.load('ground_detector/pretrained/ckpt/model_best.pth',map_location='cpu',weights_only=False)
+          model.load_state_dict(ckpt['model']);model.eval()
+          rows=[];allp=[];ally=[]
+          def stat(p,g):
+              tp=int(((p==1)&(g==1)).sum());fp=int(((p==1)&(g==0)).sum());fn=int(((p==0)&(g==1)).sum());tn=int(((p==0)&(g==0)).sum())
+              return dict(tp=tp,fp=fp,fn=fn,tn=tn,f1=2*tp/(2*tp+fp+fn) if 2*tp+fp+fn else None)
+          assert ds.__vidlen__()==11
+          for vid in ds.vid_list:
+              n=ds.__getvid__();pp=[];gg=[]
+              for x,g in torch.utils.data.DataLoader(ds,batch_size=128,shuffle=False,num_workers=0):
+                  with torch.no_grad():p=model(x).numpy()>=.99
+                  pp.append(p);gg.append(g.numpy())
+              p=np.concatenate(pp)[:,[1,0,3,2]];g=np.concatenate(gg)[:,[1,0,3,2]]
+              assert len(p)==n and np.isin(g,[-1,0,1]).all()
+              row=dict(clip=pathlib.Path(vid).name,frames=n,overall=stat(p,g),regions={k:stat(p[:,i],g[:,i]) for i,k in enumerate(['LH','LF','RH','RF'])})
+              print('ANNOTATED_CONTACT',json.dumps(row),flush=True);rows.append(row);allp.append(p);ally.append(g)
+              np.savez_compressed('evidence/'+pathlib.Path(vid).stem+'.npz',prediction=p,labels=g,order=['LH','LF','RH','RF'])
+          p=np.concatenate(allp);g=np.concatenate(ally)
+          out=dict(frames=len(g),overall=stat(p,g),clips=rows,scope='Original video detector and original annotated test split, no new training. Video labels are not measured pressure or CMU truth.')
+          print('ANNOTATED_TOTAL',json.dumps(out),flush=True);json.dump(out,open('evidence/report.json','w'),indent=2)
+          PY
+          git diff --exit-code -- ground_detector
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-annotated-contact
+          path: evidence/
