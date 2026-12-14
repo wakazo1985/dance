@@ -63,7 +63,8 @@ jobs:
                   # held-out observations, as runtime permission to pin.
                   h=(o['touch']&~o['penetration']&(np.abs(o['anchor_height_m'])<=m.TOL)).astype(np.int8)
                   # No external truth is available to the runtime adapter.
-                  p=policy.resolve(o['touch'],np.full(h.shape,-1),intent,geometry=h)
+                  p=policy.resolve(o['touch'],np.full(h.shape,-1),intent,geometry=o['touch'].astype(np.int8),anchor_contact=h)
+                  np.testing.assert_array_equal(p['effective_contact'],o['touch'])
                   np.testing.assert_array_equal(p['pin'],o['pin']);np.testing.assert_array_equal(p['unmet'],o['unmet'])
                   o['runtime_pin']=p['pin'];return o
               def track(a):return np.repeat(a[None],3,axis=0)
