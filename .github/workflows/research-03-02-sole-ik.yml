@@ -138,6 +138,11 @@ jobs:
             const measurements=[];
             for(let i=0;i<count;i++){
               const t=i/30;mix.setTime(Math.min(t,clip.duration));refresh();
+              const rawBefore=sides.flatMap(s=>vertices(s));
+              const rawBeforeHeight=Math.min(...rawBefore.map(p=>p.y))-floor;
+              // glTF rotation is a unit quaternion. Quantized source values
+              // are preserved in the original assets; normalize at replay.
+              for(const n of b)n.quaternion.normalize();refresh();
               const before=sides.flatMap(s=>vertices(s));
               const beforeFeet=Object.fromEntries(sides.map(s=>[s,vertices(s)]));
               const beforePose=pose(), rootBefore=hips.getWorldPosition(V());
@@ -145,8 +150,8 @@ jobs:
               for(const side of sides){
                 const node=k=>h.getNormalizedBoneNode(k);
                 const pos=k=>node(k).getWorldPosition(V());
-                const rot=k=>node(k).getWorldQuaternion(Q());
-                const worldQ=(k,q)=>{const n=node(k);n.quaternion.copy(n.parent.getWorldQuaternion(Q()).invert().multiply(q));refresh();};
+                const rot=k=>node(k).getWorldQuaternion(Q()).normalize();
+                const worldQ=(k,q)=>{const n=node(k);n.quaternion.copy(n.parent.getWorldQuaternion(Q()).normalize().invert().multiply(q).normalize());refresh();};
                 const chain={upper:side+'UpperLeg',lower:side+'LowerLeg',end:side+'Foot'};
                 const origAnkle=pos(chain.end),origRot=rot(chain.end),origToe=rot(side+'Toes');
                 const lu=pos(chain.upper).distanceTo(pos(chain.lower)),ll=pos(chain.lower).distanceTo(origAnkle);
@@ -156,7 +161,7 @@ jobs:
                 const beforeHeight=Math.min(...beforeFeet[side].map(p=>p.y))-floor;
                 let height=beforeHeight,iterations=0,unreachable=0,maxTargetError=0;
                 for(;height < -1e-6 && iterations<8;iterations++){
-                  const target=pos(chain.end);target.y+=-height+1e-6;
+                  const target=origAnkle.clone();target.y=pos(chain.end).y-height+1e-6;
                   const solved=solve({worldPos:k=>pos(k).toArray()},chain,target.toArray(),pole,.9995);
                   if(!solved.reached){unreachable++;break;}
                   for(const [k,child,d] of [[chain.upper,chain.lower,solved.upperDir],[chain.lower,chain.end,solved.lowerDir]]){
@@ -174,7 +179,7 @@ jobs:
               const after=sides.flatMap(s=>vertices(s));
               const afterPose=pose();
               const upperError=Math.max(...beforePose.slice(0,46).flatMap((p,j)=>p.map((v,k)=>Math.abs(v-afterPose[j][k]))));
-              measurements.push({frame:i,expected:corrected.baselineMin[i],before:Math.min(...before.map(p=>p.y))-floor,after:Math.min(...after.map(p=>p.y))-floor,rootDrift:rootBefore.distanceTo(hips.getWorldPosition(V())),upperError,feet:info});
+              measurements.push({frame:i,expected:corrected.baselineMin[i],rawBefore:rawBeforeHeight,before:Math.min(...before.map(p=>p.y))-floor,after:Math.min(...after.map(p=>p.y))-floor,rootDrift:rootBefore.distanceTo(hips.getWorldPosition(V())),upperError,feet:info});
               rawFootTransforms.push(Object.values(rawTags).map(j=>[...raw[j].getWorldPosition(V()).toArray(),...raw[j].getWorldQuaternion(Q()).toArray()]));
               frames.push(pose());
               const row={t,foot:{}},c=[];
@@ -241,20 +246,23 @@ jobs:
               x=np.fromfile(f.with_suffix('.f32'),dtype='<f4').reshape(n,sum(r['counts']),3)
               assert np.isfinite(x).all()
               before=np.array([a['before'] for a in m]);after=np.array([a['after'] for a in m])
-              np.testing.assert_allclose(before,[a['expected'] for a in m],rtol=0,atol=1e-6)
+              raw=np.array([a['rawBefore'] for a in m]);np.testing.assert_allclose(raw,[a['expected'] for a in m],rtol=0,atol=1e-6)
               np.testing.assert_allclose(after,x[:,:,1].min(1)-r['floor'],rtol=0,atol=1e-6)
               feet=[v for a in m for v in a['feet'].values()]
-              row=dict(key=f.stem,frames=n,beforeOver1cm=int((before<-.01).sum()),afterOver1cm=int((after<-.01).sum()),afterMaxDepthM=float(max(0,-after.min())),newClearanceOver1cm=int(((before<=.01)&(after>.01)).sum()),unreachable=sum(v['unreachable'] for v in feet),maxTargetErrorM=max(v['maxTargetError'] for v in feet),maxUnaffectedVertexDriftM=max(v['maxUnaffectedVertexDrift'] for v in feet),maxAnkleXZChangeM=max(v['dxz'] for v in feet),maxBoneLengthErrorM=max(v['maxBoneError'] for v in feet),maxRootDriftM=max(a['rootDrift'] for a in m),maxUpperPoseError=max(a['upperError'] for a in m),maxAnkleRotationErrorRad=max(v['ankleRotationError'] for v in feet),maxToeRotationErrorRad=max(v['toeRotationError'] for v in feet))
+              row=dict(key=f.stem,frames=n,rawBeforeOver1cm=int((raw<-.01).sum()),beforeOver1cm=int((before<-.01).sum()),rawNormalizationMaxHeightDeltaM=float(abs(raw-before).max()),afterOver1cm=int((after<-.01).sum()),afterMaxDepthM=float(max(0,-after.min())),newClearanceOver1cm=int(((before<=.01)&(after>.01)).sum()),unreachable=sum(v['unreachable'] for v in feet),maxTargetErrorM=max(v['maxTargetError'] for v in feet),maxUnaffectedVertexDriftM=max(v['maxUnaffectedVertexDrift'] for v in feet),maxAnkleXZChangeM=max(v['dxz'] for v in feet),maxBoneLengthErrorM=max(v['maxBoneError'] for v in feet),maxRootDriftM=max(a['rootDrift'] for a in m),maxUpperPoseError=max(a['upperError'] for a in m),maxAnkleRotationErrorRad=max(v['ankleRotationError'] for v in feet),maxToeRotationErrorRad=max(v['toeRotationError'] for v in feet))
               print('SOLE_IK_RESULT',json.dumps(row));reports.append(row)
           assert len(reports)==4 and sum(r['frames'] for r in reports)==2172
           (p/'sole-ik-report.json').write_text(json.dumps(reports,indent=2))
-          assert sum(r['beforeOver1cm'] for r in reports)==82
+          assert sum(r['rawBeforeOver1cm'] for r in reports)==82
           assert sum(r['afterOver1cm'] for r in reports)==0
           assert sum(r['newClearanceOver1cm'] for r in reports)==0
           assert max(r['maxUnaffectedVertexDriftM'] for r in reports)<1e-6
           assert max(r['maxRootDriftM'] for r in reports)<1e-6
           assert max(r['maxAnkleXZChangeM'] for r in reports)<1e-4
           assert max(r['maxBoneLengthErrorM'] for r in reports)<1e-5
+          assert max(r['maxTargetErrorM'] for r in reports)<1e-4
+          assert sum(r['unreachable'] for r in reports)==0
+          assert max(r['afterMaxDepthM'] for r in reports)<1e-6
           PY
       - uses: actions/upload-artifact@v4
         if: always()
