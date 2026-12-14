@@ -50,4 +50,9 @@ def measure_contacts(tracks, region_indices, floor, intent):
             anchor_y[f,j]=x[f,k,1]-floor
     # Geometric eligibility is not a prediction of pressure or intent.
     pin=planned&touch&~penetration&(np.abs(anchor_y)<=TOL)
-    return dict(height=height,touch=touch,penetration=penetration,requested=planned,unknown=unknown,pin=pin,unmet=planned&~pin,anchor_id=ids,anchor_drift_m=drift,anchor_height_m=anchor_y)
+    # 'pin' is permission to apply a corrective constraint, not evidence
+    # that the fixed world-space target is already satisfied. A sliding
+    # planted vertex can be eligible for correction but cannot be called
+    # stationary. Keep the measured drift for the unchanged quality gate.
+    stationary=pin&np.isfinite(drift)&(drift<=TOL)
+    return dict(height=height,touch=touch,penetration=penetration,requested=planned,unknown=unknown,pin=pin,unmet=planned&~pin,anchor_id=ids,anchor_drift_m=drift,anchor_height_m=anchor_y,stationary=stationary,correction_required=planned&~stationary)
