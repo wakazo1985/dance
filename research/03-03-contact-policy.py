@@ -10,6 +10,16 @@ must remain released. This is a constraint adapter, not a new classifier.
 import numpy as np
 
 ORDER=("LH","LF","RH","RF")
+def apply_authored_release(predicted,release_command):
+    """Suppress a pin request on a region explicitly released by choreography.
+    This does not infer a fixed support from contact or change contact itself.
+    No reference labels or evaluation data are inputs.
+    """
+    p=np.asarray(predicted);r=np.asarray(release_command)
+    if p.ndim!=2 or p.shape[1]!=4 or p.shape!=r.shape or not np.isin(p,[0,1]).all() or not np.isin(r,[0,1]).all():
+        raise ValueError("expected binary N x 4 requests and release commands")
+    return p.astype(bool)&~r.astype(bool)
+
 def resolve(predicted,observed,intent,*,geometry=None,anchor_contact=None):
     p=np.asarray(predicted)
     g=np.asarray(observed)
@@ -98,6 +108,13 @@ if __name__=="__main__":
             np.testing.assert_array_equal(release["effective_contact"],out["effective_contact"])
             self.assertFalse(release["pin"].any())
             self.assertFalse(release["unmet"].any())
+        def test_authored_release(self):
+            for bits in itertools.product((0,1),repeat=4):
+                p=np.ones((1,4),bool);r=np.array([bits],bool)
+                np.testing.assert_array_equal(apply_authored_release(p,r),~r)
+                np.testing.assert_array_equal(apply_authored_release(~p,r),~p)
+            with self.assertRaises(ValueError):
+                apply_authored_release(np.ones((1,4)),np.full((1,4),-1))
         def test_shape_and_value(self):
             with self.assertRaises(ValueError):resolve([[1]],[[1]],[[1]])
             with self.assertRaises(ValueError):resolve([[2,0,0,0]],[[1,0,0,0]],[[1,0,0,0]])
