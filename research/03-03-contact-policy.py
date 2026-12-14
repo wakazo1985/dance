@@ -10,7 +10,7 @@ must remain released. This is a constraint adapter, not a new classifier.
 import numpy as np
 
 ORDER=("LH","LF","RH","RF")
-def resolve(predicted,observed,intent,*,geometry=None):
+def resolve(predicted,observed,intent,*,geometry=None,anchor_contact=None):
     p=np.asarray(predicted)
     g=np.asarray(observed)
     i=np.asarray(intent)
@@ -23,6 +23,12 @@ def resolve(predicted,observed,intent,*,geometry=None):
     h=np.full(p.shape,-1,dtype=np.int8) if geometry is None else np.asarray(geometry)
     if h.shape!=p.shape or not np.isin(h,[-1,0,1]).all():
         raise ValueError('invalid runtime geometry')
+    # Actual region contact must not depend on whether that region is
+    # requested to remain fixed. A moving, grounded sole still touches.
+    a=h if anchor_contact is None else np.asarray(anchor_contact)
+    if a.shape!=p.shape or not np.isin(a,[-1,0,1]).all():
+        raise ValueError('invalid anchor contact')
+    eligible=(h==1)&(a==1)
     effective=np.where(h>=0,h,p).astype(np.int8)
     # Reference is returned solely for evaluation. Never allow it to
     # replace the estimate or affect the runtime decision.
@@ -31,9 +37,10 @@ def resolve(predicted,observed,intent,*,geometry=None):
                 effective_contact=effective,
                 geometric_contact=h.astype(np.int8),
                 intent=i.astype(np.int8),
-                pin=(h==1)&(i==1),
+                anchor_contact=a.astype(np.int8),
+                pin=eligible&(i==1),
                 unknown_geometry=(h==-1),
-                unmet=(i==1)&(h!=1),
+                unmet=(i==1)&~eligible,
                 unknown_contact=(g==-1),
                 unknown_intent=(i==-1))
 
@@ -81,6 +88,16 @@ if __name__=="__main__":
                 out=resolve(p,np.full_like(p,g),i,geometry=np.zeros_like(p))
                 self.assertFalse(out["pin"].any())
                 self.assertFalse(out["effective_contact"].any())
+        def test_contact_independent_of_anchor_and_intent(self):
+            g=np.ones((3,4),int);a=g.copy();a[:,1]=0
+            out=resolve(g,np.full_like(g,-1),g,geometry=g,anchor_contact=a)
+            np.testing.assert_array_equal(out["effective_contact"],g)
+            self.assertFalse(out["pin"][:,1].any())
+            self.assertTrue(out["unmet"][:,1].all())
+            release=resolve(g,np.full_like(g,-1),np.zeros_like(g),geometry=g,anchor_contact=np.zeros_like(g))
+            np.testing.assert_array_equal(release["effective_contact"],out["effective_contact"])
+            self.assertFalse(release["pin"].any())
+            self.assertFalse(release["unmet"].any())
         def test_shape_and_value(self):
             with self.assertRaises(ValueError):resolve([[1]],[[1]],[[1]])
             with self.assertRaises(ValueError):resolve([[2,0,0,0]],[[1,0,0,0]],[[1,0,0,0]])
