@@ -65,6 +65,7 @@ jobs:
           python research/03-02-material-reference.py indexed.zip materials.zip evidence/filtered.zip > evidence/filtered-report.json
           python research/03-02-geometry-fixtures.py evidence/filtered.zip > evidence/geometry-report.json
           python research/03-02-known-support-fixtures.py evidence/filtered.zip > evidence/support-report.json
+          set -o pipefail
           OMP_NUM_THREADS=2 python research/03-02-reference-audit.py evidence/filtered.zip underpressure.zip dance.zip cop.zip labelled.zip | tee evidence/reference-audit.json
           python - <<'PY'
           import json
