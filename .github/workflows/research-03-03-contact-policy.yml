@@ -1,0 +1,56 @@
+name: Research 03-03 - explicit support and intent adapter tests
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-contact-policy.yml'
+      - 'research/03-03-contact-policy.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-reference-audit
+          run-id: 49188212530
+          github-token: ${{ github.token }}
+          path: reference
+      - run: |
+          pip install numpy==1.26.4
+          python research/03-03-contact-policy.py
+          python - <<'PY'
+          import importlib.util,json,numpy as np,pathlib
+          s=importlib.util.spec_from_file_location('policy','research/03-03-contact-policy.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+          r=json.load(open('reference/support-report.json'))
+          counts={}
+          for a in r['results']:
+              case=a['case']
+              if case=='support-combination':
+                  g=np.array([a['expected']]);p=np.array([a['actual']]);i=g.copy();expected=g.astype(bool)
+              elif case=='slide':
+                  g=np.zeros((1,4),np.int8);side=0 if a['side']=='left' else 2;g[:,side:side+2]=1
+                  p=g.copy();i=np.zeros_like(g) if a['intentional'] else g.copy();expected=i.astype(bool)
+              elif case.startswith('pivot-'):
+                  g=np.zeros((1,4),np.int8);side=0 if a['side']=='left' else 2;j=side+int(case.endswith('toe'));g[:,j]=1
+                  p=g.copy();i=g.copy();expected=g.astype(bool)
+              else:
+                  # Collision-only fixtures belong to the floor test.
+                  continue
+              o=m.resolve(p,g,i);np.testing.assert_array_equal(o['pin'],expected)
+              counts[case]=counts.get(case,0)+1
+          assert sum(counts.values())==48
+          pathlib.Path('evidence').mkdir()
+          json.dump(dict(passed=48,byCase=counts,scope='Explicit known constraints only; not automatic inference accuracy'),open('evidence/policy-report.json','w'),indent=2)
+          print('POLICY_FIXTURES',json.dumps(counts))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contact-policy-tests
+          path: evidence
