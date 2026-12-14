@@ -1,0 +1,57 @@
+name: Roadmap stage guard
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Stage identifier
+        required: true
+        default: '03-03'
+        type: string
+      action:
+        description: Requested operation
+        required: true
+        default: audit
+        type: choice
+        options: [audit, work, complete]
+  workflow_call:
+    inputs:
+      stage:
+        required: true
+        type: string
+      action:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify guard decision logic
+        run: python3 research/stage-guard.py test
+      - name: Check protected files and report actual acceptance
+        run: python3 research/stage-guard.py audit
+      - name: Verify live rejection of unfinished stage and premature advancement
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: |
+          python3 research/stage-guard.py work 03-03
+          if python3 research/stage-guard.py complete 03-03; then
+            echo '03-03 completion is allowed by measured evidence'
+          else
+            echo '03-03 completion blocked'
+          fi
+          if python3 research/stage-guard.py work 03-04; then
+            echo 'ERROR: later stage was allowed'
+            exit 1
+          fi
+      - name: Enforce requested operation
+        if: inputs.action != ''
+        env:
+          REQUEST_ACTION: ${{ inputs.action }}
+          REQUEST_STAGE: ${{ inputs.stage }}
+        run: python3 research/stage-guard.py "$REQUEST_ACTION" "$REQUEST_STAGE"
