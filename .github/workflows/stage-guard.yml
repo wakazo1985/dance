@@ -25,6 +25,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   guard:
     runs-on: ubuntu-24.04
@@ -32,6 +33,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-dance-contact
+          run-id: 49198001517
+          github-token: ${{ github.token }}
+          path: /tmp/roadmap-contact-reference
+      - name: Verify independent measured contact matrix against original saved predictions
+        run: |
+          python3 -m pip install numpy==1.26.4
+          python3 - <<'PY'
+          import json,numpy as np
+          d=np.load('/tmp/roadmap-contact-reference/dance-contact.npz',allow_pickle=False)
+          g=d['observed_pressure'];p=d['UnderPressure'].astype(bool)
+          assert p.shape==g.shape==(20027,4)
+          assert np.isin(g,[-1,0,1]).all()
+          v=g>=0;y=g==1
+          rows={}
+          for i,r in enumerate(('LH','LF','RH','RF')):
+              a=p[:,i];b=y[:,i];k=v[:,i]
+              rows[r]=dict(tp=int((a&b&k).sum()),fp=int((a&~b&k).sum()),fn=int((~a&b&k).sum()),tn=int((~a&~b&k).sum()))
+          saved=json.load(open('research/stage-evidence.json'))
+          assert saved['contact_evidence']['run_id']==49198001517 and saved['contact_evidence']['artifact']=='matched-dance-contact'
+          assert rows==saved['contact_confusion'], 'saved contact matrix differs from original artifact'
+          print('CONTACT_EVIDENCE_VERIFIED',json.dumps(rows))
+          PY
       - name: Verify guard decision logic
         run: python3 research/stage-guard.py test
       - name: Check protected files and report actual acceptance
@@ -41,13 +67,13 @@ jobs:
         run: |
           python3 research/stage-guard.py work 03-03
           if python3 research/stage-guard.py complete 03-03; then
-            echo '03-03 completion is allowed by measured evidence'
+            python3 research/stage-guard.py work 03-04
           else
             echo '03-03 completion blocked'
-          fi
-          if python3 research/stage-guard.py work 03-04; then
-            echo 'ERROR: later stage was allowed'
-            exit 1
+            if python3 research/stage-guard.py work 03-04; then
+              echo 'ERROR: later stage was allowed'
+              exit 1
+            fi
           fi
       - name: Enforce requested operation
         if: inputs.action != ''
