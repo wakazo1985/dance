@@ -1,0 +1,50 @@
+name: Research 03-03 - held-out dance classifier improvement
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-contact-fit.yml'
+      - 'research/03-03-contact-fit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-dance-contact
+          run-id: 49198001517
+          github-token: ${{ github.token }}
+          path: baseline
+      - run: |
+          pip install numpy==1.26.4 scipy==1.15.3 scikit-learn==1.8.0 joblib==1.5.3
+          (cd native && zip -q ../native.zip dance-native-reference.npz)
+          (cd baseline && zip -q ../baseline.zip dance-contact.npz)
+          OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python research/03-03-contact-fit.py native.zip baseline.zip evidence
+          python - <<'PY'
+          import json
+          r=json.load(open('evidence/report.json'));a=r['adapted']
+          assert r['test_frames']==4336 and r['train_frames']==15536
+          assert a['f1']>max(x['f1'] for x in r['baseline'].values())
+          print('CONTACT_FIT_RESULT',json.dumps(r))
+          # No threshold change: report classifier errors separately from pin-intent errors.
+          print('AUTOMATIC_PRESSURE_ZERO_ERROR',a['fp']==a['fn']==0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: held-out-dance-contact-fit
+          path: evidence
