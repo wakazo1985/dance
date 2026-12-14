@@ -85,7 +85,23 @@ jobs:
               # airborne with planned release must not be flagged as a miss.
               o=run(track(shapes[0]['none']),track(shapes[1]['none']),np.zeros((3,4),int));assert not o['pin'].any() and not o['unmet'].any() and not o['touch'].any()
               o=run(track(shapes[0]['both']),track(shapes[1]['both']),np.full((3,4),-1,int));assert o['touch'].all() and o['unknown'].all() and not o['pin'].any()
-          assert len(rows)==52
+              # Continuous landing, interrupted hold and explicit release.
+              # First hold begins in the air and moves 20cm before landing.
+              for side in (0,1):
+                  for region in ('heel','toe'):
+                      j=side*2+int(region=='toe');p=shapes[side][region];k=np.argmin(p[:,1]);
+                      a=[np.repeat(x['both'][None],8,axis=0) for x in shapes]
+                      a[side]=np.stack([p+[0,.1,0],p+[.1,.05,0],p+[.2,0,0],p+[.2,0,0],p+[.2,.05,0],p+[.2,0,0],p+[.32,0,0],p+[.32,0,0]])
+                      i=np.zeros((8,4),int);i[:,j]=[1,1,1,1,1,1,0,1]
+                      o=run(*a,i)
+                      np.testing.assert_array_equal(o['pin'][:,j],[0,0,1,1,0,1,0,1])
+                      np.testing.assert_array_equal(o['unmet'][:,j],[1,1,0,0,1,0,0,0])
+                      assert (o['anchor_id'][:2,j]==-1).all() and o['anchor_id'][6,j]==-1
+                      assert (o['anchor_id'][2:6,j]==o['anchor_id'][2,j]).all()
+                      assert np.nanmax(o['anchor_drift_m'][:,j])<1e-6
+                      assert not o['pin'][:,np.arange(4)!=j].any()
+                      rows.append(dict(model=model,case='landing-release',side=side,region=region))
+          assert len(rows)==60
           json.dump(dict(passed=len(rows),rows=rows,scope='Known geometric contact with explicit intent; no human force truth or automatic intent recognition.'),open('evidence/report.json','w'),indent=2)
           print('MESH_CONTACT_FIXTURES',len(rows))
           PY
