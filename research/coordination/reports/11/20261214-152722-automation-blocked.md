@@ -1,0 +1,13 @@
+# 11｜監査 — 自動再開タスク作成制約
+- 担当番号・担当名：11｜監査
+- 種別：継続不能（自動化設定）
+- 対象工程：担当別自動化の設定のみ。工程03品質判定・新規実行対象外。
+- 基準コミット・作業ブランチ：main 4e6690b60c63277b9beee397ef9abea517a77fcb（報告直前取得）
+- 作業内容・対象ファイル：正式割当 [20261214-role-allocation.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/coordination/reports/01/20261214-role-allocation.md) を取得確認。既存[設定受領記録](https://github.com/wakazo1985/dance/blob/b601e902188e6f2d754fb60a3f9b26fe8530dc25/research/coordination/reports/11/20261214-150507-receipt.md) の担当別指示・共通15項目を継承し、11専用新規タスク作成を試行。
+- 新規取得・変更ファイル：本報告のみ。既存コード・設定の変更なし。
+- 取得元・固定版・ライセンス：上記GitHub管理文書、タスク作成サービス応答。外部素材なし、ライセンス監査対象外。
+- 検証方法・実測結果・証拠：新規タスク名 STEP DRIVE 11｜監査、毎時28分 JST を指定。作成サービスの応答 status=ERROR, error_code=too_many_active_automations, current_count=5, plan_limit=5, message="Your current plan allows only 5 scheduled tasks." 新規IDなし。作成・有効化・初回実行は未達。
+- 判定：不合格（自動化作成要求に対して）。ゲーム品質は対象外。
+- 未解決事項・制約：稼働枠5/5。ユーザーの許可なしに既存タスクを停止・転用せず、追加課金を行わない。正式割当に従い旧タスクは再利用・再開しない。毎時実行の設定と実稼働を区別する。
+- 追加課金の有無：なし。
+- 引き継ぎ先・次の作業：01｜統括、13｜統括補佐。稼働枠制約を全担当の管理台帳に反映し、ユーザー承認のある稼働枠確保後に新規作成・有効化・実稼働を確認する。監査結果は既存ルールに沿って11の専用報告に保存する。
