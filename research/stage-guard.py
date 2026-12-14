@@ -90,8 +90,12 @@ def decision(stage, action, data, changed=()):
         return {"allowed": True, "reason": "work on current stage only", "acceptance": result}
     if stage == CURRENT:
         return {"allowed": result["status"] == "PASS", "acceptance": result}
-    # Future stages fail closed. Their acceptance evaluators are not yet
-    # implemented; do not invent criteria or allow advancement on a self-report.
+    if stage == "03-04" and action == "work":
+        return {"allowed": result["status"] == "PASS",
+                "reason": "03-03 must pass before 03-04",
+                "required_previous_stage": CURRENT, "acceptance": result}
+    # Later-stage completion evaluators are not implemented. Do not invent
+    # criteria or skip an intervening stage.
     return {"allowed": False, "reason": "later-stage authorization unavailable",
             "required_previous_stage": CURRENT, "acceptance": result}
 
@@ -134,6 +138,10 @@ class Tests(unittest.TestCase):
     def test_later_block(self):
         for stage in ORDER[3:]:
             self.assertFalse(decision(stage,"work",{})["allowed"])
+    def test_next_after_pass_logic_only(self):
+        self.assertTrue(decision("03-04","work",self.fixture())["allowed"])
+        self.assertFalse(decision("03-04","complete",self.fixture())["allowed"])
+        self.assertFalse(decision("03-05","work",self.fixture())["allowed"])
     def test_earlier_block(self):
         self.assertFalse(decision("03-02","work",{})["allowed"])
     def test_empty_evidence(self):
@@ -152,6 +160,13 @@ def main():
         unittest.main(argv=[sys.argv[0]],verbosity=2)
     changed=integrity()
     data=json.loads((ROOT/"research/stage-evidence.json").read_text(encoding="utf-8"))
+    # No independent fixed-support measurement producer has yet passed the
+    # original reference gate. Reject any hand-written replacement until its
+    # actual artifact/measurement verifier is connected. Unit fixtures only
+    # exercise the decision logic and never constitute evidence.
+    if data.get("matched_fixed_support") is not None:
+        print(json.dumps({"allowed":False,"reason":"no verified independent fixed-support artifact evaluator; do not trust self-reported metrics"},ensure_ascii=False))
+        return 1
     if a.action=="audit":
         r={"allowed":not changed,"changed":changed,"acceptance":contact_acceptance(data)}
     else:
