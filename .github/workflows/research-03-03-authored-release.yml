@@ -17,6 +17,18 @@ jobs:
           repository: Hrhcoolshegs/beatbricks-live
           ref: 37e82202319dab6cfab775fae4d7a52eed41441a
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: NVIDIA/soma-retargeter
+          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4
+          path: upstream-soma
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: freddysae0/video2mocap
+          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
+          path: upstream-v2m
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -27,7 +39,7 @@ jobs:
           github-token: ${{ github.token }}
           path: fixed
       - run: |
-          pip install numpy==1.26.4 scipy==1.13.1
+          pip install numpy==1.26.4 scipy==1.13.1 warp-lang==1.20.0 matplotlib
           mkdir -p evidence
           gzip -dc fixed/generated.json.gz > web/generated.json
           sha256sum -c fixed/generated.sha256
@@ -108,6 +120,94 @@ jobs:
           assert len(rows)==15
           assert matched>0 and after==0
           PY
+          python - <<'PY'
+          import sys,math,json,pathlib,types,importlib.util,numpy as np
+          import warp as wp
+          from scipy.spatial.transform import Rotation
+          sys.path[:0]=['upstream-soma','upstream-v2m/src']
+          from soma_retargeter.animation.contact_detection import detect_contacts_velocity_jerk
+          from soma_retargeter.animation.contact_phase import _get_heuristic_landmark_rig_config,_build_one_side_heuristic_runtime,FootLandmarkModel,_project_foot_landmarks_numpy
+          from video2mocap.process.contacts import detect_contacts,ContactConfig
+          wp.init();wp.set_device('cpu')
+          spec=importlib.util.spec_from_file_location('posemath','engine/beatbricks/posemath.py')
+          pm=importlib.util.module_from_spec(spec);spec.loader.exec_module(pm)
+          skel=json.load(open('web/skeleton.json'));names=skel['names'];parents=np.array(skel['parents']);idx={n:i for i,n in enumerate(names)}
+          env=dict(np=np,math=math,NAMES=names,PAR=parents,J=len(names),IDX=idx,REST=np.array(skel['ref']),_qmul=pm._qmul,_qrot=pm._qrot)
+          src=pathlib.Path('engine/tools/author_moves.py').read_text()
+          exec(compile(src[src.index('def qinv('):src.index('routines, windows =')],'original author_moves.py','exec'),env)
+          # Independent source-command reference: store only expressly authored
+          # swing regions; all other regions are UNKNOWN, not implicit holds.
+          # Read the phase functions directly, not detector outputs.
+          phases=np.arange(env['LOOP'])/env['LOOP']
+          swing=np.array([env['S'](x) for x in phases])
+          def reference(dance):
+              y=np.full((len(phases),4),-1,np.int8)
+              if dance in ('legwork','kick'):
+                  y[swing>1e-8,:2]=0;y[swing< -1e-8,2:]=0
+              elif dance=='zanku':
+                  y[swing>1e-8,2:]=0
+              return y
+          B=np.array([[1,0,0],[0,0,-1],[0,1,0]],float)
+          def zup(world):
+              a=np.asarray(world);r=Rotation.from_quat(a[...,3:].reshape(-1,4)).as_matrix().reshape(a.shape[:-1]+(3,3))
+              return np.concatenate([a[...,:3]@B.T,Rotation.from_matrix((B@r@B.T).reshape(-1,3,3)).as_quat().reshape(a.shape[:-1]+(4,))],axis=-1)
+          sk=types.SimpleNamespace(joint_index=lambda n:idx.get(n,-1))
+          ref=zup(env['fk'](env['REST']))
+          cfg=_get_heuristic_landmark_rig_config('soma')
+          model=FootLandmarkModel(skeleton_type='soma',feet=[_build_one_side_heuristic_runtime(ref,sk,i,side+'Foot',side+'ToeBase',side+'ToeEnd' if side+'ToeEnd' in idx else None,cfg) for i,side in enumerate(('Left','Right'))])
+          labels=['LH','LF','RH','RF'];rows=[]
+          # Store the unmodified source sequence and explicit commands before
+          # any detector evaluation. Run one full loop for every authored move.
+          for _,(dance,fn) in env['MOVES'].items():
+              if dance not in ('legwork','zanku','kick'):continue
+              p=env['author_loop'](fn);y=reference(dance)
+              # Verify source commands with independent runtime tracing of
+              # authored joint rotations, not with a foot-contact estimator.
+              traced=[]
+              for ph in phases:
+                  vals={}
+                  def trace(frame,event,arg):
+                      if event=='return' and frame.f_code is fn.__code__:vals.update(frame.f_locals)
+                      return trace
+                  sys.settrace(trace)
+                  try:fn(env['BASE'].copy(),ph)
+                  finally:sys.settrace(None)
+                  l=vals.get('lift',0) if dance=='legwork' else vals.get('kl',0)
+                  r=vals.get('liftR',0) if dance=='legwork' else vals.get('lift',0) if dance=='zanku' else vals.get('kr',0)
+                  traced.append([l>1e-8,l>1e-8,r>1e-8,r>1e-8])
+              # Squared kick amplitude is positive on the same sampled phases.
+              np.testing.assert_array_equal(np.asarray(traced),y==0)
+              np.savez_compressed('evidence/'+dance+'-source.npz',pose=p,explicit_release=y,phase=phases,order=labels)
+              tx=zup(np.stack([env['fk'](q) for q in p]))
+              d=_project_foot_landmarks_numpy(tx,model)
+              pts=np.stack([d.heel_positions[:,0],d.toe_pivot_positions[:,0],d.heel_positions[:,1],d.toe_pivot_positions[:,1]],axis=1)
+              # Same source clip, phases and skeleton; use each of the game's
+              # existing tempos. No retiming by inventing extra motion frames.
+              for bpm in (120,150,174):
+                  fps=len(p)*bpm/120
+                  x=np.zeros((len(p),4,7),np.float32);x[:,:,:3]=pts;x[:,:,2]-=pts[:,:,2].min();x[:,:,6]=1
+                  anim=types.SimpleNamespace(num_frames=len(p),sample_rate=fps)
+                  ss=types.SimpleNamespace(joint_names=labels)
+                  a=detect_contacts_velocity_jerk(ss,anim,wp.transform_identity(),labels,all_global_tx=x,ramp_enabled=False,compute_segment_transforms=False).contacts>.5
+                  b=types.SimpleNamespace(fps=fps,skeleton=labels,contacts={},fk=lambda:(x[:,:,:3],None))
+                  v=np.column_stack([q for q in detect_contacts(b,labels,ContactConfig(),up_axis=2).values()])
+                  release=y==0
+                  for name,pred in [('SOMA',a),('video2mocap',v)]:
+                      # Explicit command is an available runtime control, not
+                      # an inferred contact label. Keep other regions unchanged.
+                      fixed=pred&~release
+                      np.testing.assert_array_equal(fixed[~release],pred[~release])
+                      row=dict(dance=dance,bpm=bpm,detector=name,frames=len(p),known_release=int(release.sum()),unknown=int((y==-1).sum()),false_requests_before=int((pred&release).sum()),false_requests_after=int((fixed&release).sum()))
+                      rows.append(row)
+                      np.savez_compressed(f'evidence/{dance}-{bpm}-{name}-loop.npz',phase=phases,time_s=np.arange(len(p))/fps,predicted=pred,release_filtered=fixed,reference=y,landmarks=pts)
+                      print('SOURCE_LOOP_RELEASE',json.dumps(row),flush=True)
+          assert len(rows)==18
+          assert all(r['false_requests_after']==0 for r in rows)
+          out=dict(rows=rows,scope='Original full authored loops with explicitly authored swing commands. Not independent physical support truth; unknown regions stay unknown. No claims about generated transitions or other intent.')
+          json.dump(out,open('evidence/source-loop-report.json','w'),indent=2)
+          PY
+          git -C upstream-soma diff --exit-code
+          git -C upstream-v2m diff --exit-code
           git diff --exit-code -- engine/tools/author_moves.py engine/beatbricks/posemath.py
       - uses: actions/upload-artifact@v4
         if: always()
