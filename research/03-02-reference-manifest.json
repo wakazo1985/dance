@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "scope": "03-02 reference establishment; not a claim that uncorrected motion is acceptable",
+  "channelOrder": [
+    "LH",
+    "LF",
+    "RH",
+    "RF"
+  ],
+  "unknownLabel": -1,
+  "rules": {
+    "unknownIsNotNegative": true,
+    "unknownIsNotPass": true,
+    "sourcePredictionsAreNotGroundTruth": true,
+    "pressurePresentIsNotFixedSupport": true,
+    "clipLevelIntentIsNotFrameLabel": true,
+    "matchPhysicalLabelByRecordingAndTime": true,
+    "allowCrossRecordingTruthTransfer": false
+  },
+  "references": [
+    {
+      "id": "cmu60_original",
+      "role": "measured marker geometry and source clock",
+      "clips": [
+        "60_01",
+        "60_02"
+      ],
+      "sampleRateHz": 60,
+      "sourceRun": 48799620502,
+      "artifact": 16529371572,
+      "markerComparisonRun": 48802096144,
+      "markerComparisonArtifact": 16530468746,
+      "pressureTruth": "unavailable",
+      "intentFrameTruth": "unavailable"
+    },
+    {
+      "id": "cmu60_published",
+      "role": "reproducible published motion geometry",
+      "sampleRateHz": 30,
+      "sourceRun": 48795360580,
+      "artifact": 16528120867,
+      "frames": [
+        561,
+        525
+      ],
+      "originalClockMultiplier": 2,
+      "pressureTruth": "unavailable"
+    },
+    {
+      "id": "cmu60_native",
+      "role": "native clock motion geometry",
+      "sampleRateHz": 30,
+      "sourceRun": 48828193231,
+      "artifact": 16547025497,
+      "frames": [
+        1121,
+        1051
+      ],
+      "originalClockMultiplier": 1,
+      "pressureTruth": "unavailable"
+    },
+    {
+      "id": "vrm_geometry",
+      "role": "measured drawn foot geometry, not corrected reference motion",
+      "sampleRateHz": 30,
+      "sourceRun": 49188212530,
+      "artifact": 16707395566,
+      "file": "filtered.zip",
+      "frames": 2172,
+      "models": [
+        "sample0",
+        "sample1"
+      ],
+      "floorM": [
+        -0.000923428,
+        -5.94e-7
+      ],
+      "coordinates": "Y-up metres xyzw local pose; world-space fixed mesh vertex IDs",
+      "pressureTruth": "unavailable",
+      "intentFrameTruth": "unavailable",
+      "knownQualityFailure": {
+        "depthOverHistorical1cm": 82
+      }
+    },
+    {
+      "id": "underpressure_s8",
+      "role": "independent sensor-derived four-region binary contact evaluation",
+      "sampleRateHz": 100,
+      "sourceRun": 48793433533,
+      "artifact": 16526763495,
+      "frames": 188800,
+      "sequences": 22,
+      "sourceChannels": [
+        "LF",
+        "RF",
+        "LH",
+        "RH"
+      ],
+      "toCanonical": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "all16Patterns": true,
+      "physicalContactTruth": "original Contacts.from_forces",
+      "fixedPivotTruth": "unavailable",
+      "intentFrameTruth": "unavailable"
+    },
+    {
+      "id": "step2motion_dancing",
+      "role": "independent dance force observation",
+      "sampleRateHz": 25,
+      "sourceSensorHz": 100,
+      "sourceRun": 48827839671,
+      "artifact": 16545567137,
+      "frames": 20027,
+      "validAllRegionFrames": 19955,
+      "unknownRegions": 182,
+      "file": "dance-native-reference.npz",
+      "channels": [
+        "LH",
+        "LF",
+        "RH",
+        "RF"
+      ],
+      "physicalContactTruth": "measured region force N and pressure presence, not bodyweight-normalized binary contact",
+      "fixedPivotTruth": "unavailable"
+    },
+    {
+      "id": "step2motion_cop",
+      "role": "independent measured insole-local support center",
+      "sampleRateHz": 25,
+      "sourceRun": 49187328054,
+      "artifact": 16707106012,
+      "file": "cop-reference.npz",
+      "coordinate": "normalized insole-local x/y [-0.5,0.5]",
+      "validLeft": 19402,
+      "validRight": 17820,
+      "validBoth": 17216,
+      "worldFixedPivotTruth": "unavailable"
+    },
+    {
+      "id": "labelled_dance",
+      "role": "source-described motion types",
+      "sourceRun": 49187745121,
+      "artifact": 16706189670,
+      "clips": [
+        {
+          "id": "05_02",
+          "type": "pirouette",
+          "frames": 281
+        },
+        {
+          "id": "05_09",
+          "type": "glissade",
+          "frames": 286
+        },
+        {
+          "id": "05_12",
+          "type": "pointe tendue a terre",
+          "frames": 339
+        },
+        {
+          "id": "05_13",
+          "type": "jetes",
+          "frames": 274
+        }
+      ],
+      "intent": "clip level only",
+      "intentFrameTruth": "unavailable"
+    },
+    {
+      "id": "controlled_geometry",
+      "role": "known expected geometry and intent supplied by construction",
+      "sourceRun": 49188212530,
+      "artifact": 16707395566,
+      "files": [
+        "geometry-report.json",
+        "support-report.json"
+      ],
+      "cases": 100,
+      "passed": 100,
+      "physicalRecording": false
+    }
+  ],
+  "qualityGate": {
+    "source": "research/03-01-quality-gate.py",
+    "physicalUnknown": "UNVERIFIED",
+    "uncorrectedCMUGeometry": "FAIL",
+    "productQuality": "NOT_EVALUATED",
+    "unchangedCeilings": true
+  }
+}
