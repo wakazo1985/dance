@@ -37,5 +37,81 @@
     "passed": 60,
     "scope": "Known controlled cases; not independent physical intent reference."
   },
-  "note": "Do not infer independent fixed-support truth from pressure observations, fixture intent inputs or another estimator. No completion assertion."
+  "note": "Do not infer independent fixed-support truth from pressure observations, fixture intent inputs or another estimator. No completion assertion.",
+  "authored_virtual_reference": {
+    "run_id": 49216625312,
+    "artifact": "authored-reference-evaluation",
+    "inputs": "authored-reference-inputs",
+    "labels": "authored-reference-labels",
+    "predictions": "authored-reference-predictions",
+    "commit": "f830efd639dfe2bb4eb72e78d28d9ef9b2f7f7e5",
+    "clips": 28,
+    "frames": 1680,
+    "contact_confusion": {
+      "LH": {
+        "tp": 1240,
+        "fp": 0,
+        "fn": 0,
+        "tn": 440
+      },
+      "LF": {
+        "tp": 1240,
+        "fp": 0,
+        "fn": 0,
+        "tn": 440
+      },
+      "RH": {
+        "tp": 1240,
+        "fp": 0,
+        "fn": 0,
+        "tn": 440
+      },
+      "RF": {
+        "tp": 1240,
+        "fp": 0,
+        "fn": 0,
+        "tn": 440
+      }
+    },
+    "fixed_confusion": {
+      "LH": {
+        "tp": 1120,
+        "fp": 0,
+        "fn": 0,
+        "tn": 560
+      },
+      "LF": {
+        "tp": 1120,
+        "fp": 0,
+        "fn": 0,
+        "tn": 560
+      },
+      "RH": {
+        "tp": 1120,
+        "fp": 0,
+        "fn": 0,
+        "tn": 560
+      },
+      "RF": {
+        "tp": 1120,
+        "fp": 0,
+        "fn": 0,
+        "tn": 560
+      }
+    },
+    "scope": "Separate authored virtual sole trajectories and explicit runtime commands; independent of detector output, not same-recording human support/intent truth or full-body dance quality."
+  },
+  "authored_release_evidence": {
+    "run_id": 49216382853,
+    "artifact": "original-authored-release",
+    "source": "Beat Bricks 37e82202319dab6cfab775fae4d7a52eed41441a",
+    "detectors": [
+      "SOMA",
+      "video2mocap"
+    ],
+    "known_release_evaluations": 900,
+    "unknown_evaluations": 1404,
+    "false_requests_before": 9,
+    "false_requests_after": 0
+  }
 }
