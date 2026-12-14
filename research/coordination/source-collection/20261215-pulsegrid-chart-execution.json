@@ -1,0 +1,106 @@
+{
+  "runtime": "V8 isolated JS; module import/export wrappers removed only, original functions unchanged",
+  "audioBlob": "939c49ba5ab32e0d0215dfe1604611874217d870",
+  "firstAttempt": "ReferenceError: midi is not defined",
+  "retry": "Loaded actual midi export from saved audio.js",
+  "results": [
+    {
+      "song": "cherry-byte",
+      "diff": "easy",
+      "notes": 89,
+      "holds": 0,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "cherry-byte",
+      "diff": "normal",
+      "notes": 243,
+      "holds": 4,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "cherry-byte",
+      "diff": "hard",
+      "notes": 432,
+      "holds": 6,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "neon-drive",
+      "diff": "easy",
+      "notes": 113,
+      "holds": 0,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "neon-drive",
+      "diff": "normal",
+      "notes": 251,
+      "holds": 5,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "neon-drive",
+      "diff": "hard",
+      "notes": 473,
+      "holds": 7,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "glass-rain",
+      "diff": "easy",
+      "notes": 90,
+      "holds": 0,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "glass-rain",
+      "diff": "normal",
+      "notes": 149,
+      "holds": 5,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "glass-rain",
+      "diff": "hard",
+      "notes": 305,
+      "holds": 5,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "midnight-protocol",
+      "diff": "easy",
+      "notes": 123,
+      "holds": 0,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "midnight-protocol",
+      "diff": "normal",
+      "notes": 269,
+      "holds": 1,
+      "valid": true,
+      "eventAligned": true
+    },
+    {
+      "song": "midnight-protocol",
+      "diff": "hard",
+      "notes": 424,
+      "holds": 3,
+      "valid": true,
+      "eventAligned": true
+    }
+  ],
+  "pass": true,
+  "limitations": "Synthetic upstream songs only; no browser AudioContext, imported PCM, five difficulties or storage roundtrip."
+}
