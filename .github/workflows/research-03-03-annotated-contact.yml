@@ -21,12 +21,13 @@ jobs:
           python-version: '3.11'
       - run: |
           mkdir -p evidence
-          curl -fL --retry 2 --connect-timeout 15 --max-time 180 'https://filebox.ece.vt.edu/~ylzou/wacv2020reducing/WACV2020_data.tar' -o data.tar
+          pip install gdown==5.2.0
+          gdown 1sRFOHIea4lk79puN-epv28-Jq-h4i7wt -O data.tar
           sha256sum data.tar > evidence/source.sha256
           tar -tf data.tar > evidence/file-list.txt
           grep -E '/contact_dataset/(labels/|openpose/openpose_flow/|videos/)' evidence/file-list.txt | head -50 || true
           tar -xf data.tar --wildcards '*/contact_dataset/labels/*' '*/contact_dataset/openpose/openpose_flow/*' '*/contact_dataset/videos/*'
-          pip install numpy==1.26.4 scipy==1.13.1 opencv-python-headless==4.10.0.84
+          pip install numpy==1.26.4 scipy==1.13.1 opencv-python-headless==4.10.0.84 ipdb==0.13.13
           pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           PYTHONPATH=ground_detector python - <<'PY'
           import pathlib, json, torch, numpy as np
