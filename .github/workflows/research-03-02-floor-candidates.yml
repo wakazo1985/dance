@@ -1,0 +1,70 @@
+name: Research 03-02 - measured sole collision correction
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-floor-candidates.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-reference-audit
+          run-id: 49188212530
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          mkdir -p evidence
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/guillaumeblanc/ozz-animation/744eb9d99f606eda849acb0b1204f7a3dc20bca1/samples/foot_ik/sample_foot_ik.cc -o evidence/ozz-original.cc
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/nv-tlabs/kimodo/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/MotionCorrection/src/cpp/AnimProcessing/TrajectoryCorrector.cpp -o evidence/kimodo-original.cpp
+          python - <<'PY'
+          import numpy as np, json, zipfile, pathlib
+          from scipy.optimize import lsq_linear
+          from scipy.sparse import eye,diags,vstack
+          z=zipfile.ZipFile('input/filtered.zip')
+          summary=[]
+          for name in sorted(n for n in z.namelist() if n.startswith('sample') and n.endswith('.json')):
+              r=json.loads(z.read(name));n=len(r['frames']);a=np.frombuffer(z.read(name[:-5]+'.f32'),dtype='<f4').reshape(n,sum(r['counts']),3).astype(float)
+              h=a[:,:,1].min(1)-r['floor'];base=np.maximum(-h,0)
+              # Candidate A: unilateral root offset, adapted from ozz's lowest-foot correction.
+              # Not the complete original foot IK. Candidate B uses existing SciPy
+              # constrained least squares with the previous experiment's 1/20/100
+              # position/velocity/acceleration weights, not new acceptance limits.
+              I=eye(n,format='csr')
+              d1=diags([-1,1],[0,1],shape=(n-1,n),format='csr')
+              d2=diags([1,-2,1],[0,1,2],shape=(n-2,n),format='csr')
+              A=vstack([I,np.sqrt(20)*d1,np.sqrt(100)*d2],format='csr')
+              sol=lsq_linear(A,np.zeros(A.shape[0]),bounds=(base,np.full(n,np.inf)),tol=1e-10,lsmr_tol=1e-11,max_iter=1000)
+              assert sol.success,sol.message
+              def report(y):
+                  new=h+y
+                  f=np.array(r['frames'])
+                  out=f.copy();out[:,0,1]+=y
+                  assert np.array_equal(out[:,:,3:],f[:,:,3:]) and np.array_equal(out[:,1:,:],f[:,1:,:])
+                  assert np.array_equal(out[:,0,[0,2]],f[:,0,[0,2]])
+                  # Root translation leaves horizontal displacement and all relative joints unchanged.
+                  # Vertical trajectory change and new positive clearances are explicitly recorded.
+                  return dict(maxPenetrationM=float(max(0,-new.min())),over1cm=int((new<-.01).sum()),negativeBeyondFloatTolerance=int((new<-1e-6).sum()),maxRootShiftM=float(y.max()),maxShiftFrameStepM=float(abs(np.diff(y)).max()),verticalAccelerationChangeRmsMps2=float(np.sqrt(np.mean(np.diff(y,n=2)**2))*900),positiveClearanceFrames=int((new>0).sum()),newClearanceOver1cmFrames=int(((h<=.01)&(new>.01)).sum()))
+              result=dict(clip=name[:-5],frames=n,before=report(np.zeros(n)),unilateral=report(base),smooth=report(sol.x),status='candidate geometry only; physical support and motion quality not proven')
+              assert result['smooth']['over1cm']==result['unilateral']['over1cm']==0
+              pathlib.Path('evidence',name[:-5]+'-offset.json').write_text(json.dumps({'floor':r['floor'],'offset':sol.x.tolist(),'unilateral':base.tolist(),'baselineMin':h.tolist()}))
+              summary.append(result)
+              print('FLOOR_CANDIDATE',json.dumps(result))
+          assert len(summary)==4 and sum(x['frames'] for x in summary)==2172
+          assert sum(x['before']['over1cm'] for x in summary)==82
+          pathlib.Path('evidence/report.json').write_text(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: floor-correction-candidates
+          path: evidence
