@@ -1,0 +1,49 @@
+name: Research 03-02 - expert annotated dance reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-expert-dance-labels.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  annotations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install huggingface_hub==0.34.4
+          mkdir -p evidence
+          python - <<'PY'
+          from huggingface_hub import HfApi,hf_hub_download
+          import json,pathlib,hashlib,re,collections
+          api=HfApi();repo='Rosie-Lab/compas3d';info=api.dataset_info(repo);ref=info.sha
+          paths=api.list_repo_files(repo,repo_type='dataset',revision=ref)
+          print('SOURCE_REVISION',ref,'FILES',len(paths))
+          selected=[p for p in paths if p.lower().endswith(('.txt','.eaf','.csv','.tsv')) and not p.lower().endswith(('license.txt','requirements.txt'))]
+          print('ANNOTATION_FILES',json.dumps(selected))
+          manifest=[];counts=collections.Counter();examples={}
+          for p in selected:
+              f=pathlib.Path(hf_hub_download(repo,p,repo_type='dataset',revision=ref))
+              raw=f.read_bytes();s=raw.decode('utf-8-sig')
+              matches=[]
+              for i,line in enumerate(s.splitlines(),1):
+                  for label in ('Sliding','Misstep','Markers Swap issue','Copa','Standing','Off beat'):
+                      if re.search(r'(?<![A-Za-z])'+re.escape(label)+r'(?![A-Za-z])',line,re.I):
+                          counts[label]+=1;matches.append({'line':i,'label':label,'raw':line[:500]})
+                          examples.setdefault(label,{'file':p,'line':i,'raw':line[:500]})
+              manifest.append({'path':p,'sha256':hashlib.sha256(raw).hexdigest(),'matches':matches})
+          print('EXPERT_COUNTS',json.dumps(dict(counts)))
+          print('EXPERT_EXAMPLES',json.dumps(examples))
+          report={'revision':ref,'files':manifest,'counts':dict(counts),'examples':examples,'scope':'Independent expert dance annotations; not force measurements. Misstep is not necessarily physical slipping. No CMU truth transfer.'}
+          pathlib.Path('evidence/annotations.json').write_text(json.dumps(report,indent=2))
+          assert counts['Sliding']>0 and counts['Misstep']>0
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expert-dance-annotations
+          path: evidence
