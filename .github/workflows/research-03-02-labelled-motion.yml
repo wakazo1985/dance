@@ -1,0 +1,58 @@
+name: Research 03-02 - labelled real dance movement reference
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-labelled-motion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labelled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: sanamiy/open-vrma
+          ref: c5cab0b909233d593d7f9517d7ecf9da67430a31
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm ci --no-audit --no-fund
+          mkdir -p evidence input
+          base=https://raw.githubusercontent.com/Shriinivas/cmubvh/3bc9c75c481ac6e622f3c378369b293d8de9be45/Sequence-001-009/05
+          curl -fsSL "$base/README.md" -o evidence/source-labels.md
+          for id in 05_02 05_09 05_12 05_13; do
+            curl -fsSL --retry 3 "$base/Data/$id.zip" -o "input/$id.zip"
+            unzip -q "input/$id.zip" -d "input/$id"
+            bvh=$(find "input/$id" -iname '*.bvh' -print -quit)
+            grep -E '^Frames:|^Frame Time:' "$bvh"
+            sha256sum "$bvh" "input/$id.zip"
+            DUMP_TRACK="evidence/$id-track.json" node tools/cmu2vrma.mjs "$bvh" "evidence/$id.vrma" "evidence/$id-analysis.json"
+          done
+          git diff --exit-code -- tools
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const labels=fs.readFileSync('evidence/source-labels.md','utf8');
+          const rows=[];
+          for(const [id,word] of [['05_02','pirouette'],['05_09','glissade'],['05_12','pointe tendue a terre'],['05_13','jetes']]){
+            const line=labels.split('\n').find(x=>x.startsWith('|['+id+']'));if(!line?.includes(word))throw Error('independent clip label absent');
+            const t=JSON.parse(fs.readFileSync('evidence/'+id+'-track.json')).track;
+            const row={id,sourceLabel:line.split('|')[3],motionType:word,frames:t.leftFoot.length,feet:{}};
+            for(const side of ['left','right']){
+              const p=t[side+'Sole'];
+              if(!p.length||p.some(x=>x.length!==3||!x.every(Number.isFinite)))throw Error('bad track');
+              const path=p.slice(1).reduce((sum,x,i)=>sum+Math.hypot(x[0]-p[i][0],x[2]-p[i][2]),0);
+              row.feet[side]={horizontalPathM:path,maxY:Math.max(...p.map(x=>x[1])),minY:Math.min(...p.map(x=>x[1]))};
+            }
+            rows.push(row);console.log('LABELLED_DANCE',JSON.stringify(row));
+          }
+          fs.writeFileSync('evidence/report.json',JSON.stringify({rows,scope:'Clip-level movement names from source documentation. No per-frame intent or force truth inferred from positions.'},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: labelled-dance-reference
+          path: evidence
