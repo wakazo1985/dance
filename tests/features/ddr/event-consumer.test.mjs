@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createEventConsumer } from '../../../features/ddr/event-consumer.mjs';
+import { createRuntime } from '../../../features/ddr/runtime.mjs';
+import {chart,songs} from '../../../features/ddr/session.mjs';
+const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'];
+function create(si,d){let time=0;const clock={get currentTime(){return time;},createBufferSource(){return{connect(){},start(){},stop(){},disconnect(){}}}};
+  const runtime=createRuntime({context:clock,master:{gain:{value:1}},buffer:{duration:96*60/songs[si]+1},song:si,difficulty:d});
+  return {runtime,consumer:createEventConsumer(runtime),base:0,setTime(t){time=t}};
+}
+function hit(c,n){c.setTime(c.base+n.t);const e=c.runtime.keyDown(keys[n.lane]);c.runtime.keyUp(keys[n.lane]);return e;}
+for(let si=0;si<3;si++)for(let d=0;d<5;d++)test(`${si}/${d}: >32 unconsumed events are delivered losslessly`,()=>{
+ const c=create(si,d), notes=chart(si,d);
+ assert.equal(c.consumer.poll().events.length,0);
+ assert.equal(c.runtime.start(),true);
+ const mid=Math.min(48,notes.length);
+ for(const n of notes.slice(0,mid)) assert.equal(hit(c,n)?.grade,0);
+ assert.equal(c.runtime.avatarState().events.length,32,'legacy window is untouched');
+ const first=c.consumer.poll();
+ assert.equal(first.round,1);
+ assert.equal(first.reset,true);
+ assert.equal(first.events.length,mid);
+ assert.deepEqual(first.events.map(e=>e.id),Array.from({length:mid},(_,i)=>i+1));
+ assert.deepEqual(first.events.map(e=>e.noteId),Array.from({length:mid},(_,i)=>i));
+ assert.equal(c.consumer.poll().events.length,0,'reading twice does not repeat events');
+ for(const n of notes.slice(mid)) assert.equal(hit(c,n)?.grade,0);
+ const rest=c.consumer.poll();
+ assert.equal(rest.reset,false);
+ assert.equal(rest.events.length,notes.length-mid);
+ assert.deepEqual(rest.events.map(e=>e.id),Array.from({length:notes.length-mid},(_,i)=>mid+i+1));
+ assert.deepEqual(rest.events.map(e=>e.noteId),Array.from({length:notes.length-mid},(_,i)=>mid+i));
+ assert.equal(c.consumer.poll().events.length,0);
+ assert.equal(rest.cursor,notes.length);
+ const s=c.runtime.snapshot();
+ assert.deepEqual(s.counts,[notes.length,0,0,0]);
+ assert.equal(s.score,notes.length*1000);
+});
+for(let si=0;si<3;si++)test(`${si}: restart round resets cursor without dropping new events`,()=>{
+ const c=create(si,4),notes=chart(si,4);
+ assert.equal(c.runtime.start(),true);
+ for(const n of notes.slice(0,45))assert.equal(hit(c,n)?.grade,0);
+ assert.equal(c.consumer.poll().events.length,45);
+ assert.equal(c.runtime.stop(),true);
+ c.base=notes[44].t+1;
+ c.setTime(c.base);
+ assert.equal(c.runtime.start(),true);
+ for(const n of notes.slice(0,35))assert.equal(hit(c,n)?.grade,0);
+ const result=c.consumer.poll();
+ assert.equal(result.reset,true);
+ assert.equal(result.round,2);
+ assert.equal(result.events.length,35);
+ assert.deepEqual(result.events.map(e=>e.id),Array.from({length:35},(_,i)=>i+1));
+ assert.deepEqual(result.events.map(e=>e.noteId),Array.from({length:35},(_,i)=>i));
+ assert.equal(c.consumer.poll().events.length,0);
+});
+test('corrupt/missing event history causes failure rather than silent loss',()=>{
+ const consumer=createEventConsumer({avatarState:()=>({round:1,events:[]}),snapshot:()=>({events:[{id:0}]})});
+ assert.equal(consumer.poll().events.length,1);
+ const bad=createEventConsumer({avatarState:()=>({round:2}),snapshot:()=>({events:null})});
+ assert.throws(()=>bad.poll(),/event history/);
+});
+test('rejects invalid runtime',()=>assert.throws(()=>createEventConsumer(null),/requires/));
