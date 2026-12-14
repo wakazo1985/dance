@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/research-03-03-authored-release.yml'
+      - 'research/03-03-contact-policy.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +29,10 @@ jobs:
           repository: freddysae0/video2mocap
           ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
           path: upstream-v2m
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: project
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -135,6 +140,8 @@ jobs:
           env=dict(np=np,math=math,NAMES=names,PAR=parents,J=len(names),IDX=idx,REST=np.array(skel['ref']),_qmul=pm._qmul,_qrot=pm._qrot)
           src=pathlib.Path('engine/tools/author_moves.py').read_text()
           exec(compile(src[src.index('def qinv('):src.index('routines, windows =')],'original author_moves.py','exec'),env)
+          spec_policy=importlib.util.spec_from_file_location('policy','project/research/03-03-contact-policy.py')
+          policy=importlib.util.module_from_spec(spec_policy);spec_policy.loader.exec_module(policy)
           # Independent source-command reference: store only expressly authored
           # swing regions; all other regions are UNKNOWN, not implicit holds.
           # Read the phase functions directly, not detector outputs.
@@ -176,8 +183,10 @@ jobs:
                   r=vals.get('liftR',0) if dance=='legwork' else vals.get('lift',0) if dance=='zanku' else vals.get('kr',0)
                   traced.append([l>1e-8,l>1e-8,r>1e-8,r>1e-8])
               # Squared kick amplitude is positive on the same sampled phases.
-              np.testing.assert_array_equal(np.asarray(traced),y==0)
+              runtime_command=np.asarray(traced,dtype=bool)
+              np.testing.assert_array_equal(runtime_command,y==0)
               np.savez_compressed('evidence/'+dance+'-source.npz',pose=p,explicit_release=y,phase=phases,order=labels)
+              np.savez_compressed('evidence/'+dance+'-command.npz',phase=phases,release_command=runtime_command,order=labels)
               tx=zup(np.stack([env['fk'](q) for q in p]))
               d=_project_foot_landmarks_numpy(tx,model)
               pts=np.stack([d.heel_positions[:,0],d.toe_pivot_positions[:,0],d.heel_positions[:,1],d.toe_pivot_positions[:,1]],axis=1)
@@ -195,11 +204,11 @@ jobs:
                   for name,pred in [('SOMA',a),('video2mocap',v)]:
                       # Explicit command is an available runtime control, not
                       # an inferred contact label. Keep other regions unchanged.
-                      fixed=pred&~release
+                      fixed=policy.apply_authored_release(pred,runtime_command)
                       np.testing.assert_array_equal(fixed[~release],pred[~release])
                       row=dict(dance=dance,bpm=bpm,detector=name,frames=len(p),known_release=int(release.sum()),unknown=int((y==-1).sum()),false_requests_before=int((pred&release).sum()),false_requests_after=int((fixed&release).sum()))
                       rows.append(row)
-                      np.savez_compressed(f'evidence/{dance}-{bpm}-{name}-loop.npz',phase=phases,time_s=np.arange(len(p))/fps,predicted=pred,release_filtered=fixed,reference=y,landmarks=pts)
+                      np.savez_compressed(f'evidence/{dance}-{bpm}-{name}-loop.npz',phase=phases,time_s=np.arange(len(p))/fps,predicted=pred,release_filtered=fixed,reference=y,release_command=runtime_command,landmarks=pts)
                       print('SOURCE_LOOP_RELEASE',json.dumps(row),flush=True)
           assert len(rows)==18
           assert all(r['false_requests_after']==0 for r in rows)
