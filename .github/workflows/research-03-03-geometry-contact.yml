@@ -1,0 +1,96 @@
+name: Research 03-03 - independent mesh contact and fixed vertex tests
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-geometry-contact.yml'
+      - 'research/03-03-geometry-contact.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-reference-audit
+          run-id: 49188212530
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          mkdir -p evidence
+          python - <<'PY'
+          import importlib.util,itertools,json,zipfile,numpy as np
+          from scipy.spatial.transform import Rotation
+          from scipy.optimize import brentq
+          spec=importlib.util.spec_from_file_location('geometry','research/03-03-geometry-contact.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          z=zipfile.ZipFile('input/filtered.zip');rows=[]
+          for model in ('sample0','sample1'):
+              r=json.loads(z.read(model+'-60_01.json'));shapes=[];regions=[];offset=0
+              for side in ('left','right'):
+                  p=np.asarray(r['bindPositions'][side],dtype=float)
+                  idx=[np.array([j for j,v in enumerate(r['vertexIDs'][side]) if v['region']==k]) for k in ('heel','toe')]
+                  regions.extend([a+offset for a in idx]);offset+=len(p)
+                  def h(a):return np.array([a[k,1].min() for k in idx])
+                  def rot(a):return Rotation.from_euler('x',a,degrees=True).apply(p-p.mean(0))+p.mean(0)
+                  def delta(a):return np.diff(h(rot(a)))[0]
+                  angles=np.linspace(-85,85,171)
+                  crossings=[(a,b) for a,b in zip(angles[:-1],angles[1:]) if delta(a)*delta(b)<0]
+                  flat=min((brentq(delta,a,b,xtol=1e-12) for a,b in crossings),key=abs) if crossings else min((a for a in angles if abs(delta(a))<=1e-6),key=abs)
+                  both=rot(flat);both[:,1]-=both[:,1].min();v={'both':both,'none':both+[0,.1,0]}
+                  for name,j in [('heel',0),('toe',1)]:
+                      candidates=[rot(a) for a in angles if h(rot(a))[1-j]-h(rot(a))[j]>1e-6]
+                      c=min(candidates,key=lambda a:abs(h(a)[1-j]-h(a)[j]-.03));c[:,1]-=c[:,1].min();v[name]=c
+                  shapes.append(v)
+              expected={'both':[1,1],'none':[0,0],'heel':[1,0],'toe':[0,1]}
+              def run(left,right,intent):
+                  a=np.concatenate([left,right],axis=1)
+                  return m.measure_contacts(a,regions,0,intent)
+              def track(a):return np.repeat(a[None],3,axis=0)
+              # Expected contacts are separate from the detection geometry.
+              # Deliberately request hold on all four regions: airborne regions
+              # must be reported as unmet, not mistaken for contact.
+              for left,right in itertools.product(expected,repeat=2):
+                  e=np.tile(expected[left]+expected[right],(3,1)).astype(bool)
+                  o=run(track(shapes[0][left]),track(shapes[1][right]),np.ones((3,4),int))
+                  np.testing.assert_array_equal(o['touch'],e);np.testing.assert_array_equal(o['pin'],e);np.testing.assert_array_equal(o['unmet'],~e)
+                  assert np.nanmax(o['anchor_drift_m'])==0
+                  rows.append(dict(model=model,case='support',left=left,right=right))
+              for side in (0,1):
+                  for intentional in (False,True):
+                      a=[track(s['both']) for s in shapes];a[side][1:,:,0]+=.12
+                      i=np.ones((3,4),int)
+                      if intentional:i[:,2*side:2*side+2]=0
+                      o=run(*a,i);assert o['touch'].all()
+                      assert o['pin'][:,2*side:2*side+2].all()!=intentional
+                      if not intentional:np.testing.assert_allclose(o['anchor_drift_m'][1:,2*side:2*side+2],.12,rtol=0,atol=1e-6)
+                      rows.append(dict(model=model,case='slide',side=side,intentional=intentional))
+                  for region in ('heel','toe'):
+                      a=[track(s['both']) for s in shapes];p=shapes[side][region];k=np.argmin(p[:,1]);pivot=p[k]
+                      a[side]=np.stack([Rotation.from_euler('y',angle,degrees=True).apply(p-pivot)+pivot for angle in (0,12.5,25)])
+                      i=np.ones((3,4),int);i[:,2*side:2*side+2]=0;j=side*2+int(region=='toe');i[:,j]=1
+                      o=run(*a,i);assert o['pin'][:,j].all() and not o['pin'][:,side*2+int(region=='heel')].any()
+                      assert np.all(o['anchor_id'][:,j]==o['anchor_id'][0,j]);assert np.nanmax(o['anchor_drift_m'][:,j])<1e-6
+                      rows.append(dict(model=model,case='pivot',side=side,region=region))
+                  a=[track(s['both']) for s in shapes];a[side][:,:,1]-=.05
+                  o=run(*a,np.ones((3,4),int));assert o['penetration'][:,2*side:2*side+2].all();assert o['unmet'][:,2*side:2*side+2].all()
+                  rows.append(dict(model=model,case='penetration',side=side))
+              # Unknown intent must not masquerade as no contact; both feet
+              # airborne with planned release must not be flagged as a miss.
+              o=run(track(shapes[0]['none']),track(shapes[1]['none']),np.zeros((3,4),int));assert not o['pin'].any() and not o['unmet'].any() and not o['touch'].any()
+              o=run(track(shapes[0]['both']),track(shapes[1]['both']),np.full((3,4),-1,int));assert o['touch'].all() and o['unknown'].all() and not o['pin'].any()
+          assert len(rows)==52
+          json.dump(dict(passed=len(rows),rows=rows,scope='Known geometric contact with explicit intent; no human force truth or automatic intent recognition.'),open('evidence/report.json','w'),indent=2)
+          print('MESH_CONTACT_FIXTURES',len(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-mesh-contact-fixtures
+          path: evidence/
