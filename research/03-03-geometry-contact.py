@@ -34,8 +34,16 @@ def measure_contacts(tracks, region_indices, floor, intent):
                 last[j]=-1
                 continue
             if f==0 or not planned[f-1,j]:
+                last[j]=-1
+            # Acquire the fixed vertex only after the first actual floor
+            # contact. A pending hold in the air is still an unmet hold,
+            # not an anchor at an airborne location. Retain the first
+            # anchor across an unintended interruption until explicit release.
+            if last[j]<0 and touch[f,j]:
                 last[j]=a[np.argmin(x[f,a,1])]
                 anchor[j]=x[f,last[j]]
+            if last[j]<0:
+                continue
             k=last[j]
             ids[f,j]=k
             drift[f,j]=np.linalg.norm((x[f,k]-anchor[j])[[0,2]])
