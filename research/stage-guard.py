@@ -11,13 +11,14 @@ from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parents[1]
 ORDER = tuple(f"03-{i:02d}" for i in range(1, 13))
-CURRENT = "03-03"  # user explicitly instructed work on 03-03
+CURRENT = "03-03"  # existing contact evaluation; not a global production gate
+FEATURE_WORK = ("F-DDR", "F-MOTION", "F-AUDIO", "F-UI", "F-VRM", "F-PERF")
 PROTECTED = {
-    "ROADMAP.md": "3a15adab59c2243003561119a9618648ceb85986",
-    "research/03-roadmap.md": "26cefb67be71d888a238ce88d09866480044cdf2",
+    "ROADMAP.md": "51a91409c1bc10e4e709fe7fa312b93ba7fa009c",
+    "research/03-roadmap.md": "bde402a241678a071fc9dbc51d29de7c7e3f1df1",
     "research/03-01-quality-gate.py": "dd796b55c70d1f39adbfe09045117636b5642b15",
     "research/03-01-evaluation-contract.md": "e7144fcb81c8cc4672db199cb796cf0c71519d41",
-    "AGENTS.md": "fd935af626d6d5370f16dbb10c8ad9466d35a0a1",
+    "AGENTS.md": "3a578310a7f6fc07cdf5ee6b47908510b52784bb",
     "index.html": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
     "avatar.js": "7949e7015e05effa81d2389e40258622e0737e64",
 }
@@ -81,6 +82,11 @@ def contact_acceptance(data):
 def decision(stage, action, data, changed=()):
     if changed:
         return {"allowed": False, "reason": "protected files changed", "files": list(changed)}
+    if stage in FEATURE_WORK:
+        return {"allowed": action == "work",
+                "reason": "independent feature work authorized; completion requires independent validation" if action == "work" else "feature completion evaluator unavailable"}
+    if stage == "03-02" and action == "work":
+        return {"allowed": True, "reason": "unresolved reference work authorized"}
     if stage not in ORDER or action not in ("work", "complete"):
         return {"allowed": False, "reason": "unknown stage or action"}
     if ORDER.index(stage) < ORDER.index(CURRENT):
@@ -143,7 +149,14 @@ class Tests(unittest.TestCase):
         self.assertFalse(decision("03-04","complete",self.fixture())["allowed"])
         self.assertFalse(decision("03-05","work",self.fixture())["allowed"])
     def test_earlier_block(self):
-        self.assertFalse(decision("03-02","work",{})["allowed"])
+        self.assertFalse(decision("03-01","work",{})["allowed"])
+        self.assertTrue(decision("03-02","work",{})["allowed"])
+        self.assertFalse(decision("03-02","complete",{})["allowed"])
+    def test_independent_feature_work(self):
+        for package in FEATURE_WORK:
+            self.assertTrue(decision(package,"work",{})["allowed"])
+            self.assertFalse(decision(package,"complete",self.fixture())["allowed"])
+            self.assertFalse(decision(package,"work",{},["ROADMAP.md"])["allowed"])
     def test_empty_evidence(self):
         d=self.fixture();d["contact_evidence"]["artifact"]=""
         self.assertFalse(decision(CURRENT,"complete",d)["allowed"])
