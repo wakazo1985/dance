@@ -1,0 +1,41 @@
+{
+  "stage": "03-03",
+  "contact_confusion": {
+    "LH": {
+      "tp": 6471,
+      "fp": 3039,
+      "fn": 6601,
+      "tn": 3872
+    },
+    "LF": {
+      "tp": 13688,
+      "fp": 788,
+      "fn": 5144,
+      "tn": 363
+    },
+    "RH": {
+      "tp": 4220,
+      "fp": 3187,
+      "fn": 7766,
+      "tn": 4807
+    },
+    "RF": {
+      "tp": 12463,
+      "fp": 2277,
+      "fn": 4540,
+      "tn": 700
+    }
+  },
+  "contact_evidence": {
+    "run_id": 49198001517,
+    "artifact": "matched-dance-contact",
+    "scope": "UnderPressure prediction compared with independently measured Step2Motion pressure presence; not fixation intent or normalized support."
+  },
+  "matched_fixed_support": null,
+  "known_fixture_evidence": {
+    "run_id": 49208035850,
+    "passed": 60,
+    "scope": "Known controlled cases; not independent physical intent reference."
+  },
+  "note": "Do not infer independent fixed-support truth from pressure observations, fixture intent inputs or another estimator. No completion assertion."
+}
