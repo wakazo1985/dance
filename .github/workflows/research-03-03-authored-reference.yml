@@ -1,0 +1,81 @@
+name: Research 03-03 - separate authored reference and blind prediction
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-authored-reference.yml'
+      - 'research/03-03-authored-reference.py'
+      - 'research/03-03-geometry-contact.py'
+      - 'research/03-03-contact-policy.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  author:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-reference-audit
+          run-id: 49188212530
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          python research/03-03-authored-reference.py author input/filtered.zip authored
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authored-reference-inputs
+          path: authored/inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authored-reference-labels
+          path: authored/truth
+  predict:
+    needs: author
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: authored-reference-inputs
+          path: input
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          test ! -e truth
+          python research/03-03-authored-reference.py predict input predicted
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authored-reference-predictions
+          path: predicted
+  verify:
+    needs: predict
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: authored-reference-labels
+          path: truth
+      - uses: actions/download-artifact@v4
+        with:
+          name: authored-reference-predictions
+          path: predicted
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          python research/03-03-authored-reference.py verify truth predicted evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authored-reference-evaluation
+          path: evidence
