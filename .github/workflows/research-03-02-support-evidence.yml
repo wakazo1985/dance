@@ -1,0 +1,99 @@
+name: Research 03-02 - independent pressure support and prescribed movement
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-support-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pressure-cop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-pressure-source-audit
+          run-id: 48827159991
+          github-token: ${{ github.token }}
+          path: raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: native
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4
+          mkdir -p evidence
+          python - <<'PY'
+          import numpy as np,json,pathlib
+          r=np.load('raw/raw-sensor.npz');n=np.load('native/dance-native-reference.npz')
+          t=r['time'];x=r['values'];idx=n['source_sensor_index'];v=n['region_valid'];d=n['time_match_error_s']
+          assert len(t)==81380 and len(idx)==20027
+          assert np.allclose(t[idx],n['source_sensor_time_s'],rtol=0,atol=1e-10)
+          # Require original observed fields, not the upstream zero fill.
+          # Raw sensor artifact predates missing-field mask; retrieve original TXT.
+          PY
+      - run: |
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/JLPM22/Step2Motion/a7bdc4033eac42791071b6d09b6c0e4508aac772/data/dancing/0.txt' -o raw/original.txt
+          python - <<'PY'
+          import numpy as np,json
+          r=np.load('raw/raw-sensor.npz');n=np.load('native/dance-native-reference.npz')
+          t=r['time'];x=r['values'];idx=n['source_sensor_index'];d=n['time_match_error_s']
+          cols=[22,23,24,47,48,49]
+          seen=[];values=[];times=[]
+          for line in open('raw/original.txt'):
+              if line.startswith('#') or not line.strip():continue
+              a=line.rstrip('\r\n').split('\t');times.append(float(a[0]))
+              row=(a[1:]+['']*50)[:50];seen.append([bool(row[c].strip()) for c in cols])
+              values.append([float(row[c]) if row[c].strip() else np.nan for c in cols])
+          assert np.array_equal(t,np.array(times))
+          a=np.array(values);seen=np.array(seen)
+          np.testing.assert_allclose(a[seen],x[:,cols][seen],rtol=1e-6,atol=1e-6)
+          a=a[idx].reshape(-1,2,3);m=seen[idx].reshape(-1,2,3).all(2)&(d[:,None]<=.005+1e-8)
+          m &= (n['source_sensor_time_s'][:,None]>=t[0]) & (n['source_sensor_time_s'][:,None]<=t[-1])
+          # CoP is defined only when load is measured and positive.
+          valid=m&(a[:,:,0]>0)&(np.abs(a[:,:,1:])<=.5).all(2)
+          force=a[:,:,0].copy();force[~m]=np.nan
+          cop=a[:,:,1:].copy();cop[~valid]=np.nan
+          report={'frames':len(a),'force_observed':m.sum(0).tolist(),'cop_valid':valid.sum(0).tolist(),'both_valid':int(valid.all(1).sum()),'no_load_observed':((a[:,:,0]==0)&m).sum(0).tolist(),'cop_out_of_range_with_load':(m&(a[:,:,0]>0)&~(np.abs(a[:,:,1:])<=.5).all(2)).sum(0).tolist(),'coordinate':'insole-local normalized x/y, not a world-space fixed pivot','max_matched_ms':float(d[m.any(1)].max()*1000)}
+          print('COP_REFERENCE',json.dumps(report))
+          np.savez_compressed('evidence/cop-reference.npz',time=n['time_s'],force_N=force,cop_normalized=cop,valid=valid,region_force_N=n['region_force_N'],region_valid=n['region_valid'])
+          json.dump(report,open('evidence/cop-report.json','w'),indent=2)
+          assert all(valid.sum(0)>0)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-cop-reference
+          path: evidence
+  prescribed-ballet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import urllib.request,json,urllib.parse,pathlib
+          u='https://datadryad.org/api/v2/datasets/'+urllib.parse.quote('doi:10.5061/dryad.dncjsxm8v',safe='')
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'STEP-DRIVE research reference/1.0','Accept':'application/json'})
+              with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)
+          root=get(u)
+          print('DRYAD_LINKS',json.dumps(root.get('_links',{})))
+          base='https://datadryad.org'
+          v=get(urllib.parse.urljoin(base,root['_links']['stash:version']['href']))
+          files=get(urllib.parse.urljoin(base,v['_links']['stash:files']['href'])+'?per_page=100')
+          print('DRYAD_FILES',json.dumps(files))
+          pathlib.Path('evidence/dryad-files.json').write_text(json.dumps(files,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ballet-data-index
+          path: evidence
