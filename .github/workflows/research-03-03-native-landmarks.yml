@@ -1,0 +1,110 @@
+name: Research 03-03 - native SOMA heel and toe landmark correction
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-native-landmarks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NVIDIA/soma-retargeter
+          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4
+          path: soma
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: freddysae0/video2mocap
+          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28
+          path: mocap
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-dance-contact
+          run-id: 49198001517
+          github-token: ${{ github.token }}
+          path: baseline
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1 warp-lang==1.20.0 matplotlib
+          mkdir -p evidence
+          python - <<'PY'
+          import sys,types,json,numpy as np,warp as wp
+          from scipy.spatial.transform import Rotation
+          sys.path[:0]=['soma','mocap/src']
+          from soma_retargeter.animation.contact_phase import _get_heuristic_landmark_rig_config,_build_one_side_heuristic_runtime,FootLandmarkModel,_project_foot_landmarks_numpy
+          from soma_retargeter.animation.contact_detection import detect_contacts_velocity_jerk
+          from video2mocap.process.contacts import detect_contacts,ContactConfig
+          wp.init();wp.set_device('cpu')
+          d=np.load('input/dance-native-reference.npz',allow_pickle=False);b=np.load('baseline/dance-contact.npz',allow_pickle=False)
+          y=d['pressure_present'];t=d['time_s'];n=len(t)
+          assert np.array_equal(y,b['observed_pressure']) and np.array_equal(t,b['time_s'])
+          xyz=np.concatenate([np.zeros((n,1,3)),d['poses'].reshape(n,21,3)],1)+d['root'][:,None,:]
+          R=Rotation.from_quat(d['quats'][...,[1,2,3,0]].reshape(-1,4)).as_matrix().reshape(n,22,3,3)
+          # Verify source FK and wxyz before adapting to SOMA xyzw/Z-up.
+          err=max(np.max(np.linalg.norm(xyz[:,p]+np.einsum('nij,j->ni',R[:,p],d['offsets'][j])-xyz[:,j],axis=-1)) for j,p in enumerate(d['parents']) if p>=0)
+          assert err<1e-6
+          B=np.array([[1,0,0],[0,0,-1],[0,1,0]],dtype=float)
+          rest=np.zeros((22,3))
+          for j,p in enumerate(d['parents']):
+              if p>=0:rest[j]=rest[p]+d['offsets'][j]
+          ref=np.zeros((22,7));ref[:,:3]=rest@B.T;ref[:,6]=1
+          names={3:'LeftFoot',4:'LeftToeBase',7:'RightFoot',8:'RightToeBase'}
+          sk=types.SimpleNamespace(joint_index=lambda name:next((i for i,s in names.items() if s==name),-1))
+          cfg=_get_heuristic_landmark_rig_config('bones')
+          model=FootLandmarkModel(skeleton_type='bones',feet=[_build_one_side_heuristic_runtime(ref,sk,i,side+'Foot',side+'ToeBase',None,cfg) for i,side in enumerate(('Left','Right'))])
+          tx=np.zeros((n,22,7));tx[:,:,:3]=xyz@B.T
+          tx[:,:,3:]=Rotation.from_matrix((B@R@B.T).reshape(-1,3,3)).as_quat().reshape(n,22,4)
+          data=_project_foot_landmarks_numpy(tx,model)
+          pts=np.stack([data.heel_positions[:,0],data.toe_pivot_positions[:,0],data.heel_positions[:,1],data.toe_pivot_positions[:,1]],axis=1)
+          assert pts.shape==(n,4,3) and np.isfinite(pts).all()
+          orig=tx[:,[3,4,7,8],:3].astype(np.float32)
+          labels=['LH','LF','RH','RF']
+          def soma(p):
+              p=p.copy();p[:,:,2]-=p[:,:,2].min()
+              x=np.zeros((n,4,7),np.float32);x[:,:,:3]=p;x[:,:,6]=1
+              sk=types.SimpleNamespace(joint_names=labels)
+              a=types.SimpleNamespace(num_frames=n,sample_rate=25)
+              return detect_contacts_velocity_jerk(sk,a,wp.transform_identity(),labels,all_global_tx=x,ramp_enabled=False,compute_segment_transforms=False).contacts>.5
+          def geo(p):
+              p=p.copy();p[:,:,2]-=p[:,:,2].min()
+              a=types.SimpleNamespace(fps=25,skeleton=labels,contacts={},fk=lambda:(p,None))
+              return np.column_stack([v for v in detect_contacts(a,labels,ContactConfig(),up_axis=2).values()])
+          def score(p,g):
+              valid=g>=0;pos=g==1;p=p.astype(bool)
+              tp=int((p&pos&valid).sum());fp=int((p&~pos&valid).sum());fn=int((~p&pos&valid).sum());tn=int((~p&~pos&valid).sum())
+              return dict(tp=tp,fp=fp,fn=fn,tn=tn,f1=2*tp/(2*tp+fp+fn))
+          old_s=soma(orig);old_g=geo(orig)
+          assert np.array_equal(old_s,b['SOMA']) and np.array_equal(old_g,b['video2mocap'])
+          new_s=soma(pts);new_g=geo(pts)
+          # Preserve the exact original independent held-out split and unknown mask.
+          test=((t>=280+16/25)&(t<376-16/25))|((t>=720+16/25)&(t<800-16/25))
+          assert test.sum()==4336
+          pred={'original_SOMA':old_s,'landmark_SOMA':new_s,'original_video2mocap':old_g,'landmark_video2mocap':new_g}
+          report={k:{'all':score(v,y),'heldout':score(v[test],y[test]),'regions':{a:score(v[test,i],y[test,i]) for i,a in enumerate(labels)}} for k,v in pred.items()}
+          result=dict(fk_max_m=float(err),source_config={'heel_back_ratio':cfg.heel_back_ratio,'sole_drop_ratio':cfg.sole_drop_ratio},max_heel_to_ankle_m=float(np.linalg.norm(pts[:,[0,2]]-orig[:,[0,2]],axis=-1).max()),models=report,scope='Native SOMA landmark estimator, same dance pressure presence. Landmarks are anatomically estimated, not measured sole mesh or fixed-point intent.')
+          print('LANDMARK_RESULT',json.dumps(result),flush=True)
+          json.dump(result,open('evidence/report.json','w'),indent=2)
+          np.savez_compressed('evidence/predictions.npz',time_s=t,truth=y,landmarks=pts,**pred)
+          PY
+          git -C soma diff --exit-code
+          git -C mocap diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-landmark-contact
+          path: evidence/
