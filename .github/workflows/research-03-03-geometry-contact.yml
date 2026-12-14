@@ -60,7 +60,12 @@ jobs:
                   e=np.tile(expected[left]+expected[right],(3,1)).astype(bool)
                   o=run(track(shapes[0][left]),track(shapes[1][right]),np.ones((3,4),int))
                   np.testing.assert_array_equal(o['touch'],e);np.testing.assert_array_equal(o['pin'],e);np.testing.assert_array_equal(o['unmet'],~e)
-                  assert np.nanmax(o['anchor_drift_m'])==0
+                  # Airborne regions now correctly have no anchor. Verify
+                  # missingness against the independent support pattern and
+                  # retain the exact zero-drift test on all actual anchors.
+                  np.testing.assert_array_equal(o['anchor_id']>=0,e)
+                  np.testing.assert_array_equal(np.isfinite(o['anchor_drift_m']),e)
+                  assert np.all(o['anchor_drift_m'][e]==0)
                   rows.append(dict(model=model,case='support',left=left,right=right))
               for side in (0,1):
                   for intentional in (False,True):
