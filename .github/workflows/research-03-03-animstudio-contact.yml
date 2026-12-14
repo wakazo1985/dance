@@ -78,7 +78,13 @@ jobs:
           identity=np.zeros((n,4,4));identity[:,:,3]=1
           local=np.concatenate([local,identity],1)
           floor=float(target[:,:,1].min())
+          # The native recording starts at the source calibration clock.
+          # AnimStudio's rest heights must be in that same observed standing
+          # coordinate frame, not the unrelated zero-rotation BVH bind pose.
+          # This only calibrates restWorld heights; no pressure values are read.
           rest[:,1]-=rest[22:,1].min()-floor
+          rest[:22,1]=xyz[0,:,1]
+          rest[22:,1]=target[0,:,1]
           json.dump(dict(time=t.tolist(),parent=p.tolist(),offsets=off.tolist(),root=root.tolist(),rotation=local.tolist(),rest=rest.tolist(),floor=floor),open('input/clip.json','w'),separators=(',',':'))
           np.savez_compressed('evidence/source-check.npz',time=t,world=target,pressure=d['pressure_present'])
           print('LANDMARK_LOCAL_OFFSET_ERROR',residual)
