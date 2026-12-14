@@ -66,6 +66,8 @@ jobs:
                   np.testing.assert_array_equal(o['anchor_id']>=0,e)
                   np.testing.assert_array_equal(np.isfinite(o['anchor_drift_m']),e)
                   assert np.all(o['anchor_drift_m'][e]==0)
+                  np.testing.assert_array_equal(o['stationary'],e)
+                  np.testing.assert_array_equal(o['correction_required'],~e)
                   rows.append(dict(model=model,case='support',left=left,right=right))
               for side in (0,1):
                   for intentional in (False,True):
@@ -74,7 +76,13 @@ jobs:
                       if intentional:i[:,2*side:2*side+2]=0
                       o=run(*a,i);assert o['touch'].all()
                       assert o['pin'][:,2*side:2*side+2].all()!=intentional
-                      if not intentional:np.testing.assert_allclose(o['anchor_drift_m'][1:,2*side:2*side+2],.12,rtol=0,atol=1e-6)
+                      if not intentional:
+                          np.testing.assert_allclose(o['anchor_drift_m'][1:,2*side:2*side+2],.12,rtol=0,atol=1e-6)
+                          assert o['stationary'][0,2*side:2*side+2].all()
+                          assert not o['stationary'][1:,2*side:2*side+2].any()
+                          assert o['correction_required'][1:,2*side:2*side+2].all()
+                      else:
+                          assert not o['correction_required'][:,2*side:2*side+2].any()
                       rows.append(dict(model=model,case='slide',side=side,intentional=intentional))
                   for region in ('heel','toe'):
                       a=[track(s['both']) for s in shapes];p=shapes[side][region];k=np.argmin(p[:,1]);pivot=p[k]
@@ -82,6 +90,7 @@ jobs:
                       i=np.ones((3,4),int);i[:,2*side:2*side+2]=0;j=side*2+int(region=='toe');i[:,j]=1
                       o=run(*a,i);assert o['pin'][:,j].all() and not o['pin'][:,side*2+int(region=='heel')].any()
                       assert np.all(o['anchor_id'][:,j]==o['anchor_id'][0,j]);assert np.nanmax(o['anchor_drift_m'][:,j])<1e-6
+                      assert o['stationary'][:,j].all() and not o['correction_required'][:,j].any()
                       rows.append(dict(model=model,case='pivot',side=side,region=region))
                   a=[track(s['both']) for s in shapes];a[side][:,:,1]-=.05
                   o=run(*a,np.ones((3,4),int));assert o['penetration'][:,2*side:2*side+2].all();assert o['unmet'][:,2*side:2*side+2].all()
@@ -101,6 +110,8 @@ jobs:
                       o=run(*a,i)
                       np.testing.assert_array_equal(o['pin'][:,j],[0,0,1,1,0,1,0,1])
                       np.testing.assert_array_equal(o['unmet'][:,j],[1,1,0,0,1,0,0,0])
+                      np.testing.assert_array_equal(o['stationary'][:,j],[0,0,1,1,0,1,0,1])
+                      np.testing.assert_array_equal(o['correction_required'][:,j],[1,1,0,0,1,0,0,0])
                       assert (o['anchor_id'][:2,j]==-1).all() and o['anchor_id'][6,j]==-1
                       assert (o['anchor_id'][2:6,j]==o['anchor_id'][2,j]).all()
                       assert np.nanmax(o['anchor_drift_m'][:,j])<1e-6
