@@ -1,0 +1,151 @@
+name: Research 03-02 - assemble existing verified reference and test inputs
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-matched-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sole-ik-render-replay
+          run-id: 49196195377
+          github-token: ${{ github.token }}
+          path: input/corrected
+      - uses: actions/download-artifact@v4
+        with:
+          name: cmu-marker-reference
+          run-id: 48802096144
+          github-token: ${{ github.token }}
+          path: input/markers
+      - uses: actions/download-artifact@v4
+        with:
+          name: cmu-native-clock-reference
+          run-id: 48828193231
+          github-token: ${{ github.token }}
+          path: input/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-reference-audit
+          run-id: 49188212530
+          github-token: ${{ github.token }}
+          path: input/audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: input/dance
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-cop-reference
+          run-id: 49187328054
+          github-token: ${{ github.token }}
+          path: input/cop
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: input/pressure
+      - uses: actions/download-artifact@v4
+        with:
+          name: expert-motion-sync
+          run-id: 49195834744
+          github-token: ${{ github.token }}
+          path: input/intent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p evidence/cmu evidence/pressure evidence/dance evidence/intent
+          python - <<'PY'
+          import json,pathlib,zipfile,hashlib,numpy as np,torch
+          from scipy.stats import pearsonr
+          p=pathlib.Path('input');out=pathlib.Path('evidence')
+          r=json.load(open(p/'audit/reference-audit.json'))
+          assert r['referenceAudit']=='PASS'
+          for name,count in [('geometry',48),('support',52)]:
+              f=p/'audit'/f'{name}-report.json';a=json.load(open(f));assert a['passed']==a['cases']==count
+          report=[];z=zipfile.ZipFile(p/'audit/filtered.zip')
+          for model in ('sample0','sample1'):
+            for clip in ('60_01','60_02'):
+              key=model+'-'+clip
+              b=json.loads(z.read(key+'.json'));a=json.load(open(p/'corrected'/f'{key}.json'))
+              n=len(a['frames']);assert n=={'60_01':561,'60_02':525}[clip]
+              m=json.load(open(p/'markers'/f'{clip}-markers.json'))
+              idx=np.asarray(m['bvh_source_indices']);marks=np.asarray(m['marker_positions_m'],dtype=float)
+              assert len(idx)==n and np.array_equal(idx,np.arange(n)*4)
+              assert m['original_fps']==60 and len(marks)>idx[-1]
+              t=np.arange(n)/30
+              np.testing.assert_allclose(t,[x['t'] for x in a['rows']],atol=1e-9,rtol=0)
+              np.testing.assert_allclose(t,idx/60/2,atol=1e-9,rtol=0)
+              mpos=marks[idx];assert np.isfinite(mpos).all()
+              # Source marker geometry, not pressure; preserve the measured xyz.
+              mh=np.stack([mpos[:,0,1],mpos[:,1:3,1].min(1),mpos[:,3,1],mpos[:,4:6,1].min(1)],axis=1)
+              assert a['vertexIDs']==b['vertexIDs'] and a['counts']==b['counts']
+              np.testing.assert_allclose(a['floor'],b['floor'],rtol=0,atol=1e-8)
+              x=np.fromfile(p/'corrected'/f'{key}.f32',dtype='<f4').reshape(n,sum(a['counts']),3)
+              orig=np.frombuffer(z.read(key+'.f32'),dtype='<f4').reshape(x.shape)
+              assert np.isfinite(x).all()
+              mins=[];before=[];offset=0
+              for side,count in zip(('left','right'),a['counts']):
+                  for region in ('heel','toe'):
+                      k=offset+np.array([i for i,v in enumerate(a['vertexIDs'][side]) if v['region']==region])
+                      mins.append(x[:,k,1].min(1)-a['floor'])
+                      before.append(orig[:,k,1].min(1)-b['floor'])
+                  offset+=count
+              h=np.stack(mins,1);bh=np.stack(before,1)
+              assert (h>=-1e-6).all()
+              assert not ((bh.min(1)<=.01)&(h.min(1)>.01)).any()
+              # Source marker vs. VRM height difference across feet: same
+              # frames, separate measurement domains. Do not use pressure
+              # from other recordings or infer ground reaction force.
+              d=mh[:,:2].min(1)-mh[:,2:].min(1)
+              v=h[:,:2].min(1)-h[:,2:].min(1)
+              v0=bh[:,:2].min(1)-bh[:,2:].min(1)
+              row={'key':key,'frames':n,'markerActor':m['actor'],'markerValidFrames':int(np.isfinite(mpos).all((1,2)).sum()),'beforeOver1cm':int((bh<-.01).any(1).sum()),'afterOver1cm':int((h<-.01).any(1).sum()),'maxPenetrationM':float(max(0,-h.min())),'beforeLeftRightHeightCorrelation':float(pearsonr(d,v0).statistic),'afterLeftRightHeightCorrelation':float(pearsonr(d,v).statistic),'pressureTruthAvailable':False}
+              # Don't turn the historical duplicated inferred contact tags
+              # into labels. Store reference domain and unknown mask together.
+              np.savez_compressed(out/'cmu'/f'{key}.npz',time_s=t,original_time_s=idx/60,marker_positions_m=mpos,corrected_pose=np.asarray(a['frames']),original_pose=np.asarray(b['frames']),sole_height_m=h,original_sole_height_m=bh,pressure_label=np.full((n,4),-1,dtype=np.int8),channel_order=['LH','LF','RH','RF'],floor_m=a['floor'])
+              report.append(row);print('MATCHED_CMU',json.dumps(row),flush=True)
+          assert sum(a['frames'] for a in report)==2172 and sum(a['beforeOver1cm'] for a in report)==82 and sum(a['afterOver1cm'] for a in report)==0
+          # Same-recording independent physical contact labels. Use original
+          # UnderPressure force-derived labels, not model predictions.
+          n=0;patterns=np.zeros(16,np.int64)
+          for f in sorted((p/'pressure').glob('*.pt')):
+              a=torch.load(f,map_location='cpu',weights_only=True)
+              y=a['contacts'].numpy().reshape(-1,4)[:,[2,0,3,1]].astype(np.int8)
+              xyz=a['positions'].numpy();assert len(xyz)==len(y)
+              assert np.isfinite(xyz).all()
+              n+=len(y);patterns+=np.bincount(y@np.array([1,2,4,8]),minlength=16)
+              np.savez_compressed(out/'pressure'/(f.stem+'.npz'),positions=xyz,time_s=np.arange(len(y))/100,labels=y,forces=a['forces'].numpy(),channel_order=['LH','LF','RH','RF'])
+          assert n==188800 and (patterns>0).all()
+          d=np.load(p/'dance/dance-native-reference.npz',allow_pickle=False);c=np.load(p/'cop/cop-reference.npz',allow_pickle=False)
+          assert np.array_equal(d['time_s'],c['time']) and np.array_equal(d['region_valid'],c['region_valid'])
+          assert np.array_equal(d['pressure_present']<0,~d['region_valid'])
+          # Same native dance capture, no additional inferred labels.
+          np.savez_compressed(out/'dance/same-recording-reference.npz',**{k:d[k] for k in d.files},cop_normalized=c['cop_normalized'],cop_valid=c['valid'],foot_force_N=c['force_N'])
+          a=json.load(open(p/'intent/sync-report.json'))
+          assert len(a['intervals'])==11 and len(a['motions'])==14
+          # Preserve original expert description and role, not an invented
+          # force or per-foot label. All timestamps refer to matching recordings.
+          (out/'intent/intervals.json').write_text(json.dumps(a,indent=2))
+          total={'cmu':report,'originalMarkerMatchedFrames':2172,'knownCasesPassed':100,'correctedPenetrationOver1cm':0,'pressureReferenceFrames':n,'pressurePatterns':patterns.tolist(),'danceReferenceFrames':len(d['time_s']),'danceValidAllFour':int(d['region_valid'].all(1).sum()),'expertIntervals':len(a['intervals']),'expertMotionFiles':len(a['motions']),'scope':'Original 03-02 measurement and known-case test inputs; CMU physical labels unavailable, no transfer of truth; no game quality claim.'}
+          (out/'summary.json').write_text(json.dumps(total,indent=2))
+          print('MATCHED_REFERENCE_SUMMARY',json.dumps(total),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-reference-inputs
+          path: evidence/
+          retention-days: 90
