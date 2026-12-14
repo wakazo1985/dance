@@ -1,0 +1,116 @@
+name: Research 03-03 - preserve original authored swing intent at generated targets
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-03-authored-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hrhcoolshegs/beatbricks-live
+          ref: 37e82202319dab6cfab775fae4d7a52eed41441a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-upstream-footlock
+          run-id: 48810316025
+          github-token: ${{ github.token }}
+          path: fixed
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          mkdir -p evidence
+          gzip -dc fixed/generated.json.gz > web/generated.json
+          sha256sum -c fixed/generated.sha256
+          cmp fixed/skeleton.json web/skeleton.json
+          python - <<'PY'
+          import sys, json, math, pathlib, importlib.util, numpy as np
+          from scipy.spatial.transform import Rotation
+          spec=importlib.util.spec_from_file_location('posemath','engine/beatbricks/posemath.py')
+          pm=importlib.util.module_from_spec(spec);spec.loader.exec_module(pm)
+          skeleton=json.load(open('web/skeleton.json'));meta=json.load(open('web/moves.json'))
+          NAMES=skeleton['names'];PAR=np.array(skeleton['parents']);J=len(NAMES);IDX={n:i for i,n in enumerate(NAMES)}
+          REST=np.array(skeleton['ref'])
+          env=dict(np=np,math=math,NAMES=NAMES,PAR=PAR,J=J,IDX=IDX,REST=REST,_qmul=pm._qmul,_qrot=pm._qrot)
+          # Execute original authored math/functions with the exact distributed
+          # skeleton instead of loading/rendering the unrelated SOMA mesh.
+          source=pathlib.Path('engine/tools/author_moves.py').read_text()
+          a=source.index('def qinv(');b=source.index('routines, windows =')
+          exec(compile(source[a:b],'original author_moves.py','exec'),env)
+          W=np.fromfile('web/moves.bin',dtype='<i2').reshape(meta['count'],4,J,7)*meta['scale']
+          W[:,:,:,3:]/=np.linalg.norm(W[:,:,:,3:],axis=-1,keepdims=True)
+          intents={};max_pos=0.;max_angle=0.;windows=0
+          traced={}
+          for _,(dance,fn) in env['MOVES'].items():
+              def trace(frame,event,arg):
+                  if event=='return' and frame.f_code is fn.__code__:
+                      traced.update({k:frame.f_locals[k] for k in ('lift','liftR','kl','kr') if k in frame.f_locals})
+                  return trace
+              routine=next(r for r in meta['routines'] if r['dance']==dance)
+              for win,start in zip(routine['windows'],range(0,32,8),strict=True):
+                  for f in range(4):
+                      traced.clear();pose=env['BASE'].copy();sys.settrace(trace)
+                      try:fn(pose,(start+f)/32)
+                      finally:sys.settrace(None)
+                      env['ground'](pose);pose=env['norm'](pose)
+                      max_pos=max(max_pos,float(np.max(np.abs(pose[:,:3]-W[win,f,:,:3]))))
+                      dr=(Rotation.from_quat(pose[:,3:]).inv()*Rotation.from_quat(W[win,f,:,3:])).magnitude()
+                      max_angle=max(max_angle,float(dr.max()))
+                      # Explicit source swing command, not an estimate of
+                      # pressure or inferred contact on the opposite foot.
+                      left=right=False
+                      if dance=='legwork':left=traced['lift']>1e-8;right=traced['liftR']>1e-8
+                      elif dance=='zanku':right=traced['lift']>1e-8
+                      elif dance=='kick':left=traced['kl']>1e-8;right=traced['kr']>1e-8
+                      release=np.array([left,left,right,right])
+                      intents[win,f]=release
+                  windows+=1
+          assert windows==48
+          # Existing 03-01 endpoint limits are unchanged. Source rounding is
+          # checked explicitly before using the original target timing.
+          print('AUTHOR_REPLAY',json.dumps(dict(windows=windows,frames=windows*4,maxLocalPositionErrorM=max_pos,maxLocalRotationErrorRad=max_angle)))
+          assert max_pos<1e-4 and max_angle<1e-3
+          rows=[];before=after=unchanged=matched=0
+          for r in json.load(open('web/generated.json')):
+              pose=np.asarray(r['frames']);c=np.asarray(r['contacts']);n=len(pose)
+              assert c.shape==(n,4)
+              # Target at end of endpoint-corrected generated interval.
+              target=W[r['window'],0]
+              pos_error=float(np.max(np.abs(pose[-1,:,:3]-target[:,:3])))
+              angle_error=float((Rotation.from_quat(pose[-1,:,3:]).inv()*Rotation.from_quat(target[:,3:])).magnitude().max())
+              mask=intents[r['window'],0]
+              if not mask.any():continue
+              row=dict(bpm=r['bpm'],mode=r['mode'],window=r['window'],endpointPositionErrorM=pos_error,endpointAngleErrorRad=angle_error,release=mask.tolist())
+              # Do not apply a target intent to other frames or to an endpoint
+              # that does not actually correspond to that authored target.
+              if pos_error>=1e-4 or angle_error>=1e-3:
+                  row['status']='unmatched';rows.append(row);continue
+              matched+=1
+              adjusted=c.copy();adjusted[-1,mask]=0
+              pre=int((c[-1,mask]>.5).sum());post=int((adjusted[-1,mask]>.5).sum())
+              assert np.array_equal(adjusted[:-1],c[:-1]) and np.array_equal(adjusted[-1,~mask],c[-1,~mask])
+              before+=pre;after+=post;unchanged+=int((~mask).sum())
+              row.update(status='matched',falsePinRequestBefore=pre,falsePinRequestAfter=post)
+              rows.append(row)
+              np.savez_compressed('evidence/'+str(r['bpm'])+'-'+str(r['window'])+'.npz',original=c,adjusted=adjusted,release_mask=mask,source_frame=0)
+          out=dict(sourceWindows=windows,sourceFrames=windows*4,explicitSwingTargets=len(rows),matchedSwingTargets=matched,unmatchedSwingTargets=len(rows)-matched,originalFalsePinRequests=before,adjustedFalsePinRequests=after,unchangedTargetRegions=unchanged,rows=rows,scope='Source authored swing intent and matched generated endpoints only. No unknown transition or physical contact truth is claimed.')
+          print('AUTHORED_RELEASE',json.dumps(out),flush=True)
+          json.dump(out,open('evidence/report.json','w'),indent=2)
+          assert len(rows)==15
+          assert matched>0 and after==0
+          PY
+          git diff --exit-code -- engine/tools/author_moves.py engine/beatbricks/posemath.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-authored-release
+          path: evidence
