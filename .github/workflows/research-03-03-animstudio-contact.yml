@@ -79,9 +79,14 @@ jobs:
           const V=a=>new THREE.Vector3(...a),Q=()=>new THREE.Quaternion();
           const rig={names,bones:names.map(()=>({})),parent:d.parent,order:names.map((_,i)=>i),baseP:V([0,0,0]),baseQ:Q(),ground:d.floor,height:Math.max(...d.rest.map(p=>p[1]))-d.floor,byKind:new Map([['thigh.L',1],['thigh.R',5]]),special:{hips:0},ik:{'foot.L':{upper:1,lower:2,end:3,toe:4},'foot.R':{upper:5,lower:6,end:7,toe:8}},restWorld:{p:d.rest.map(V)},rest:d.offsets.map((p,i)=>({p:V(i===0?d.rest[0]:p),q:Q(),s:V([1,1,1])}))};
           const clip=makeClip('Original synchronized dance',d.time.at(-1));
+          // The capture is 800 seconds long; Float32 absolute key times
+          // quantize its 25Hz clock. The original evaluator reads times by
+          // numeric index, so preserve Float64 input times in this adapter.
+          // No change to source evaluator or detector, sample rate or limit.
+          const nativeChannel=(type,values)=>{const ch=makeChannel(type,d.time,values);ch.times=Float64Array.from(d.time);return ch;};
           for(let j=0;j<J;j++){
-            const tr={rot:makeChannel('rot',d.time,d.rotation.flatMap(f=>f[j]))};
-            if(j===0)tr.pos=makeChannel('pos',d.time,d.root.flat());
+            const tr={rot:nativeChannel('rot',d.rotation.flatMap(f=>f[j]))};
+            if(j===0)tr.pos=nativeChannel('pos',d.root.flat());
             clip.layers[0].tracks[names[j]]=tr;
           }
           const info=findContacts(clip,rig,{fps:25});
