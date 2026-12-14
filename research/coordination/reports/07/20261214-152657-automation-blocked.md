@@ -1,0 +1,21 @@
+# 07｜UI・UX最適化 — 新規自動再開タスク作成制約
+- 担当番号・担当名：07｜UI・UX最適化
+- 種別：継続不能（タスク作成）
+- 対象工程：担当別自動再開設定。工程03の実行・合否変更なし。
+- 基準コミット・作業ブランチ：main 4e6690b60c63277b9beee397ef9abea517a77fcb（報告のみ）
+- 作業内容・対象ファイル：正式担当割当を取得し、既存の担当指示・共通ルール15項目を継承した07専用の新規毎時タスクの作成を実際に試行。割当行：|07 UI・UX最適化|背景・背景動画、カメラ、タイトル画面の主担当。選曲・曲追加・キャラクター登録の操作性|reports/07/ → 05・08|
+- 新規取得・変更ファイル：本報告のみ。
+- 取得元・固定版・ライセンス：以下のGitHub固定版。外部素材取得なし。
+- [research/coordination/README.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/coordination/README.md)（blob 86d65b0fc2a86e55b9da79c2b1b397a1f6ec748d）
+- [research/coordination/reports/01/20261214-role-allocation.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/coordination/reports/01/20261214-role-allocation.md)（blob 52c5dcdb00d314322af41b9f161d877cea243b79）
+- [AGENTS.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/AGENTS.md)（blob fd935af626d6d5370f16dbb10c8ad9466d35a0a1）
+- [ROADMAP.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/ROADMAP.md)（blob 3a15adab59c2243003561119a9618648ceb85986）
+- [research/03-roadmap.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/03-roadmap.md)（blob 26cefb67be71d888a238ce88d09866480044cdf2）
+- [research/stage-guard.py](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/stage-guard.py)（blob 111a9ec887849919fa386a5042dc27fa1a22af7c）
+- [research/stage-evidence.json](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/stage-evidence.json)（blob 4fb50c07b2d0d3ab405a1458f779660d2a963cf8）
+- [research/coordination/reports/07/20261214-150524-instruction-receipt.md](https://github.com/wakazo1985/dance/blob/4e6690b60c63277b9beee397ef9abea517a77fcb/research/coordination/reports/07/20261214-150524-instruction-receipt.md)（blob a7951fda442b31752adcf87ce8c657da3a71186b）
+- 検証方法・実測結果・証拠：タスク作成機能の応答 ERROR / too_many_active_automations、current_count=5、plan_limit=5。新規タスクIDは発行されず、有効化・初回実行は未達。要求した設定は毎時1回、Asia/Tokyo、07専用、旧タスク再利用・再開なし、担当外作業・追加課金・Codex禁止、工程03の矛盾が解消するまで共通許可範囲内の照合・不足調査に限定、成果を07専用報告へ保存し05・08・01・13へ引継ぎ。
+- 判定：不合格（タスク作成・有効化）。実稼働未検証。
+- 未解決事項・制約：現契約で有効タスク5件が上限。1件分の枠が必要。既存タスクの無断停止・再開・転用なし。工程03の既存制約を維持。本体・既存テスト・公開設定変更なし。
+- 追加課金の有無：なし。
+- 引き継ぎ先・次の作業：01統括・13統括補佐。枠配分のユーザー判断または空き枠確保後に07専用の新規タスクを作成し有効化を確認する。設定と実稼働を区別する。
