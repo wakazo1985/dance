@@ -1,0 +1,82 @@
+name: Research 03-02 - measured prescribed dance and intentional foot travel
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-prescribed-dance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ballet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ballet-data-index
+          run-id: 49187328054
+          github-token: ${{ github.token }}
+          path: index
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 pandas==2.2.3
+          mkdir -p evidence/raw
+          python - <<'PY'
+          import json,urllib.request,urllib.parse,pathlib,hashlib,concurrent.futures
+          index=json.load(open('index/dryad-files.json'))
+          files=index['_embedded']['stash:files']
+          assert len(files)==83
+          selected=[f for f in files if f['path'].startswith(('Mocap_tendu_','GRF_tendu_','Mocap_changement_','GRF_changement_','MovRef_tendu','MovRef_changement')) or f['path']=='README.md']
+          def download(f):
+              url=urllib.parse.urljoin('https://datadryad.org',f['_links']['stash:download']['href'])
+              req=urllib.request.Request(url,headers={'User-Agent':'STEP-DRIVE reference/1.0'})
+              with urllib.request.urlopen(req,timeout=45) as r:b=r.read()
+              assert len(b)==f['size'] and hashlib.sha256(b).hexdigest()==f['digest'],f['path']
+              pathlib.Path('evidence/raw',f['path']).write_bytes(b)
+              return f['path']
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+              for p in ex.map(download,selected):print('VERIFIED_SOURCE',p,flush=True)
+          print('PRESCRIBED_FILES',len(selected),flush=True)
+          PY
+      - run: |
+          python - <<'PY'
+          import pathlib,pandas as pd,numpy as np,json
+          p=pathlib.Path('evidence/raw')
+          for kind in ('tendu','changement'):
+              r=pd.read_csv(p/f'MovRef_{kind}.csv')
+              print('MOVREF_COLUMNS',kind,r.columns.tolist(),r.head(4).to_json(orient='records'))
+          rows=[]
+          for kind in ('tendu','changement'):
+              for f in sorted(p.glob(f'Mocap_{kind}_*.csv')):
+                  g=p/f.name.replace('Mocap_','GRF_');assert g.exists()
+                  a=pd.read_csv(f);b=pd.read_csv(g)
+                  print('SCHEMA',f.name,a.columns.tolist(),b.columns.tolist()) if not any(x['kind']==kind for x in rows) else None
+                  a.columns=a.columns.str.strip();b.columns=b.columns.str.strip()
+                  assert {'trial','time','RToe_x','RToe_y','RToe_z','LToe_x','LToe_y','LToe_z'}.issubset(a.columns)
+                  assert {'trial','time','GRF_z'}.issubset(b.columns)
+                  assert sorted(a.trial.unique())==sorted(b.trial.unique())
+                  for trial,x in a.groupby('trial'):
+                      y=b[b.trial==trial]
+                      if pd.isna(trial):continue
+                      assert np.all(np.diff(x.time)>0) and np.all(np.diff(y.time)>0)
+                      d={'kind':kind,'subject':f.stem.rsplit('_',1)[-1],'trial':int(trial),'motion_frames':len(x),'force_frames':len(y),'motion_step_ms':float(np.median(np.diff(x.time))),'force_step_ms':float(np.median(np.diff(y.time))),'vertical_force_N':[float(y.GRF_z.min()),float(y.GRF_z.max())]}
+                      for side in ('L','R'):
+                          arr=x[[side+'Toe_x',side+'Toe_y',side+'Toe_z']].to_numpy(dtype=float)
+                          assert np.isfinite(arr).all()
+                          d[side+'ToeRangeM']=(np.ptp(arr,axis=0)/1000).tolist()
+                      rows.append(d)
+          assert len(rows)>0
+          report={'rows':rows,'note':'prescribed motion task labels independent of classifier; toe marker displacement and total plate force are measurements, not proof of same-point ground slide or individual-foot load'}
+          for k in ('tendu','changement'):
+              z=[x for x in rows if x['kind']==k]
+              print('PRESCRIBED_DANCE',json.dumps({'kind':k,'trials':len(z),'subjects':len(set(x['subject'] for x in z)),'motion_frames':sum(x['motion_frames'] for x in z),'force_frames':sum(x['force_frames'] for x in z),'max_toe_lateral_m':max(x[s+'ToeRangeM'][1] for x in z for s in ('L','R')),'min_vertical_force_N':min(x['vertical_force_N'][0] for x in z),'motion_steps_ms':sorted(set(x['motion_step_ms'] for x in z)),'force_steps_ms':sorted(set(x['force_step_ms'] for x in z))}))
+          pathlib.Path('evidence/report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prescribed-dance-reference
+          path: evidence
