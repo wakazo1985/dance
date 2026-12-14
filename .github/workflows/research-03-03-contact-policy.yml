@@ -43,11 +43,16 @@ jobs:
               else:
                   # Collision-only fixtures belong to the floor test.
                   continue
-              o=m.resolve(p,g,i);np.testing.assert_array_equal(o['pin'],expected)
+              o=m.resolve(p,g,i,geometry=p);np.testing.assert_array_equal(o['pin'],expected)
+              # Held-out reference labels can never change the runtime pin decision.
+              for ref in (1-g,np.full_like(g,-1)):
+                  other=m.resolve(p,ref,i,geometry=p)
+                  for k in ('pin','effective_contact','unmet','unknown_geometry'):
+                      np.testing.assert_array_equal(o[k],other[k])
               counts[case]=counts.get(case,0)+1
           assert sum(counts.values())==48
           pathlib.Path('evidence').mkdir()
-          json.dump(dict(passed=48,byCase=counts,scope='Explicit known constraints only; not automatic inference accuracy'),open('evidence/policy-report.json','w'),indent=2)
+          json.dump(dict(passed=48,byCase=counts,scope='Explicit known constraints; runtime geometry from prior measured results, held-out reference never used for decisions; not automatic intent inference'),open('evidence/policy-report.json','w'),indent=2)
           print('POLICY_FIXTURES',json.dumps(counts))
           PY
       - uses: actions/upload-artifact@v4
