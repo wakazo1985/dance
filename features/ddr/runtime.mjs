@@ -2,6 +2,7 @@
 // Reuses session.mjs and index.html 9c0c5d6de1b8126b52717c70cac5c448ef231446.
 // Does not install listeners or change the product; caller owns AudioContext.resume and DOM.
 import {createSession,songs,lead} from './session.mjs';
+import {avatarState as projectAvatarState} from './avatar-state.mjs';
 export const keyMap=Object.freeze({ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3,KeyD:0,KeyF:1,KeyJ:2,KeyK:3});
 const gamepadButtons=[14,13,12,15];
 export function createRuntime({context,master,buffer,song,difficulty,offsetMs=0}){
@@ -26,8 +27,7 @@ export function createRuntime({context,master,buffer,song,difficulty,offsetMs=0}
   function setOffset(ms){if(!Number.isFinite(ms))throw new RangeError('offset');offsetMs=ms}
   function setVolume(value){if(!Number.isFinite(value)||value<0||value>1)throw new RangeError('volume');master.gain.value=value}
   function snapshot(){return session?.snapshot()??{state:'idle',score:0,combo:0,maxCombo:0,counts:[0,0,0,0],notes:[],events:[]}}
-  // Existing avatar.js consumes strictly increasing positive ids per round.
-  // Preserve original note identity separately, rather than reusing chart index as event sequence.
-  function avatarState(){const a=snapshot();return {state:a.state,time:session?.time(now())??0,lead,bpm:songs[song],round,events:a.events.map((event,i)=>({...event,noteId:event.id,id:i+1}))}}
+  // Use the existing shared 32-event projection, with chronological ids and original note identity.
+  function avatarState(){return session?projectAvatarState(session,song,round,now()):{state:'idle',time:0,lead,bpm:songs[song],round,events:[]}}
   return {start,tick,pause,resume,stop,keyDown,keyUp,pointerDown,pointerUp,pollGamepad,setOffset,setVolume,snapshot,avatarState};
 }

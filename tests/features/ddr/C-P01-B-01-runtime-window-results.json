@@ -1,0 +1,131 @@
+{
+  "workId": "P01-B-01",
+  "execution": "manual C inline run; not scheduled execution",
+  "inputCommit": "1baa71ea42e9c03484e957e6113089e136c6e22d",
+  "inputBlobs": {
+    "runtime": "217f70a2b924dd739957c8df9b419b81c38a4223",
+    "session": "f558900ac0f383e84166cf79f156382424dc3e76",
+    "avatarState": "7f17de1849957986bdb1e9015306d8d29a48ff77"
+  },
+  "testedOutputBlobs": {
+    "runtime": "0dd1d45ba40357de5909b5845dab3338585c72f5",
+    "test": "15ff3b4d69ca2700b4519ebdacd6c7dcec789149"
+  },
+  "command": "node --test tests/features/ddr/c-runtime-window.test.mjs",
+  "node": "v22.16.0",
+  "before": {
+    "tests": 15,
+    "pass": 0,
+    "fail": 15,
+    "firstError": "33 !== 32 at line 18"
+  },
+  "after": {
+    "tests": 15,
+    "pass": 15,
+    "fail": 0
+  },
+  "cases": [
+    {
+      "song": 0,
+      "difficulty": 0,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 0,
+      "difficulty": 1,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 0,
+      "difficulty": 2,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 0,
+      "difficulty": 3,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 0,
+      "difficulty": 4,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 1,
+      "difficulty": 0,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 1,
+      "difficulty": 1,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 1,
+      "difficulty": 2,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 1,
+      "difficulty": 3,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 1,
+      "difficulty": 4,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 2,
+      "difficulty": 0,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 2,
+      "difficulty": 1,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 2,
+      "difficulty": 2,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 2,
+      "difficulty": 3,
+      "before": "FAIL",
+      "after": "PASS"
+    },
+    {
+      "song": 2,
+      "difficulty": 4,
+      "before": "FAIL",
+      "after": "PASS"
+    }
+  ],
+  "browser": {
+    "status": "UNVERIFIED",
+    "attempt": "Chromium Playwright page.goto loopback HTTP",
+    "error": "net::ERR_BLOCKED_BY_ADMINISTRATOR",
+    "attempts": 1,
+    "restriction": "not bypassed"
+  },
+  "checkout": {
+    "status": "GitHub direct clone unavailable: Could not resolve host: github.com",
+    "method": "GitHub connector read; reconstructed 3 exact source files verified by git hash-object"
+  },
+  "scope": "Node actual ESM modules; simulated clock/device, no physical browser/device or independent quality approval. Existing 32-event window preserved; >32 unconsumed events may be lost as in existing interface; test assumes regular consumption. No new acceptance thresholds."
+}
