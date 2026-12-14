@@ -1,0 +1,80 @@
+name: Research 03-02 - synchronize expert intervals to original motion
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-expert-motion-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install huggingface_hub==0.34.4 numpy==1.26.4
+          mkdir -p evidence/raw
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/pjyazdian/Salsa-Agent/92d65db9f6e27f9f6b476c924d162dd4f3d75f10/utils/salsa_utils/salsa_dataloader.py -o evidence/salsa-original.py
+          python - <<'PY'
+          import ast, pathlib, textwrap, typing, json, hashlib, re, numpy as np
+          from huggingface_hub import HfApi,hf_hub_download
+          repo='Rosie-Lab/compas3d';ref='759b80158f9a8db788dbe51594986fee3c968286'
+          source=pathlib.Path('evidence/salsa-original.py').read_text();tree=ast.parse(source)
+          fn=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_load_annotation_file_for_take')
+          ns={'Optional':typing.Optional};exec(ast.get_source_segment(source,fn),ns)
+          class Parser:pass
+          Parser.load=ns[fn.name];parser=Parser();parser.annotation_cache={};parser._dataset_root=pathlib.Path('evidence/raw')
+          api=HfApi();paths=api.list_repo_files(repo,repo_type='dataset',revision=ref)
+          def get(p):return pathlib.Path(hf_hub_download(repo,p,repo_type='dataset',revision=ref))
+          intervals=[]
+          for p in paths:
+              if not p.endswith('.txt'):continue
+              dest=parser._dataset_root/'compas3d'/p;dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(get(p).read_bytes())
+              take=dest.stem;anns=parser.load(take)
+              assert anns is not None and len(anns)>0
+              for a in anns:
+                  d=a['description'].lower()
+                  if a['type']=='Errors' and 'misstep' in d:label='misstep'
+                  elif a['type']!='Errors' and re.search(r'\bsliding\b',d) and 'hand' not in d:label='intentional_dance_slide'
+                  else:continue
+                  assert a['end_time']>a['start_time']>=0 and abs(a['end_time']-a['start_time']-a['duration'])<.002
+                  intervals.append(dict(take=take,path=p,label=label,**a))
+          assert sum(a['label']=='intentional_dance_slide' for a in intervals)==7
+          assert sum(a['label']=='misstep' for a in intervals)==4
+          takes=sorted(set(a['take'] for a in intervals)); reports=[]
+          for take in takes:
+              files=[p for p in paths if '/'+take+'/' in p and p.endswith('.npz')]
+              print('MOTION_FILES',take,json.dumps(files))
+              assert files
+              for p in files:
+                  f=get(p);data=np.load(f,allow_pickle=False)
+                  fields={};fps=None
+                  for k in data.files:
+                      try:
+                          arr=data[k];fields[k]={'shape':list(arr.shape),'dtype':str(arr.dtype)}
+                          if k.lower() in ('mocap_framerate','mocap_frame_rate','framerate','fps','frame_rate'):fps=float(arr.reshape(-1)[0])
+                      except ValueError:fields[k]={'object':True}
+                  print('MOTION_SCHEMA',p,json.dumps(fields),'FPS',fps)
+                  assert fps and np.isfinite(fps) and fps>0
+                  key=next(k for k in ('trans','transl','translation','poses') if k in data.files)
+                  n=len(data[key]);assert n>0
+                  relevant=[dict(a,startFrame=int(np.ceil(a['start_time']*fps-1e-8)),endFrameExclusive=int(np.ceil(a['end_time']*fps-1e-8))) for a in intervals if a['take']==take]
+                  assert all(0<=a['startFrame']<a['endFrameExclusive']<=n for a in relevant)
+                  for a in relevant:
+                      seg=data[key][a['startFrame']:a['endFrameExclusive']]
+                      assert np.isfinite(seg).all() and len(seg)>0
+                  reports.append({'path':p,'fps':fps,'frames':n,'fields':fields,'intervals':relevant,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
+          assert len(reports)>0
+          out={'source':repo,'revision':ref,'intervals':intervals,'motions':reports,'scope':'Expert movement and misstep intervals aligned to original SMPL-X sample clock, not pressure labels or specific foot-ground-slip truth. Excluded four hand-hold slide descriptions.'}
+          pathlib.Path('evidence/sync-report.json').write_text(json.dumps(out,indent=2))
+          print('EXPERT_SYNC',json.dumps({'takes':len(takes),'motionFiles':len(reports),'intentionalSlideIntervals':7,'misstepIntervals':4}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expert-motion-sync
+          path: evidence
