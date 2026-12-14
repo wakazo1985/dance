@@ -8,7 +8,13 @@ permissions:
   contents: read
   actions: read
 jobs:
+  stage-guard:
+    uses: ./.github/workflows/stage-guard.yml
+    with:
+      stage: '03-04'
+      action: work
   solve:
+    needs: stage-guard
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
