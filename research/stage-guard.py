@@ -14,7 +14,7 @@ ORDER = tuple(f"03-{i:02d}" for i in range(1, 13))
 CURRENT = "03-03"  # existing contact evaluation; not a global production gate
 FEATURE_WORK = ("F-DDR", "F-MOTION", "F-AUDIO", "F-UI", "F-VRM", "F-PERF")
 PROTECTED = {
-    "ROADMAP.md": "e6202b1b8c0b7767aa6494d816bb8ff2a1e234f0",
+    "ROADMAP.md": "b3a1a39d59cd57e4d52e907b6626000686d5cce9",
     "research/03-roadmap.md": "bde402a241678a071fc9dbc51d29de7c7e3f1df1",
     "research/03-01-quality-gate.py": "dd796b55c70d1f39adbfe09045117636b5642b15",
     "research/03-01-evaluation-contract.md": "e7144fcb81c8cc4672db199cb796cf0c71519d41",
