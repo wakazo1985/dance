@@ -1,0 +1,86 @@
+name: Research 03-02 - final reference contract audit
+on:
+  push:
+    paths:
+      - '.github/workflows/research-03-02-final-reference-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: indexed-mesh-vertex-tracks
+          run-id: 48828994812
+          github-token: ${{ github.token }}
+          path: input/indexed
+      - uses: actions/download-artifact@v4
+        with:
+          name: vrm-material-audit
+          run-id: 48829837987
+          github-token: ${{ github.token }}
+          path: input/materials
+      - uses: actions/download-artifact@v4
+        with:
+          name: underpressure-sensor-reference
+          run-id: 48793433533
+          github-token: ${{ github.token }}
+          path: input/underpressure
+      - uses: actions/download-artifact@v4
+        with:
+          name: dance-native-reference
+          run-id: 48827839671
+          github-token: ${{ github.token }}
+          path: input/dance
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-cop-reference
+          run-id: 49187328054
+          github-token: ${{ github.token }}
+          path: input/cop
+      - uses: actions/download-artifact@v4
+        with:
+          name: labelled-dance-reference
+          run-id: 49187745121
+          github-token: ${{ github.token }}
+          path: input/labelled
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy==1.26.4 scipy==1.13.1
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: |
+          mkdir -p evidence
+          for name in indexed materials underpressure dance cop labelled; do
+            (cd input/"$name"; zip -qr "../../$name.zip" .)
+          done
+          python research/03-02-material-reference.py indexed.zip materials.zip evidence/filtered.zip > evidence/filtered-report.json
+          python research/03-02-geometry-fixtures.py evidence/filtered.zip > evidence/geometry-report.json
+          python research/03-02-known-support-fixtures.py evidence/filtered.zip > evidence/support-report.json
+          OMP_NUM_THREADS=2 python research/03-02-reference-audit.py evidence/filtered.zip underpressure.zip dance.zip cop.zip labelled.zip | tee evidence/reference-audit.json
+          python - <<'PY'
+          import json
+          for name,count in [('geometry',48),('support',52)]:
+              r=json.load(open('evidence/'+name+'-report.json'))
+              assert r['passed']==r['cases']==count
+              print('FIXTURE_PASS',name,count)
+          r=json.load(open('evidence/reference-audit.json'))
+          assert r['referenceAudit']=='PASS' and r['productQuality']=='NOT_EVALUATED'
+          assert sum(x['frames'] for x in r['cmuGeometry'])==2172
+          assert all(x['physicalKnown']==0 for x in r['cmuGeometry'])
+          assert sum(x['depthOverHistorical1cm'] for x in r['cmuGeometry'])==82
+          print('FINAL_REFERENCE_AUDIT',json.dumps({'geometryFrames':2172,'pressureFrames':r['underPressure']['frames'],'independentDanceFrames':r['dancePressure']['frames'],'intentSourceClips':len(r['labelledMotion']),'fixtureCases':100,'productQuality':r['productQuality']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-reference-audit
+          path: evidence/
