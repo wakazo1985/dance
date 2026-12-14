@@ -1,0 +1,11 @@
+# B→C 実行・引継ぎ資料 P01-B-01 / F-DDR
+2026-12-14 JST 19:42:12 起動文脈、19:45予定枠。実行種別UNKNOWN（定時起動の独立証明なし）。B。最新main 575a1cb12f85fdc988729586152c78a1b44b4a91。
+Aの最後の有効割当 [18:30報告](https://github.com/wakazo1985/dance/blob/575a1cb12f85fdc988729586152c78a1b44b4a91/research/coordination/reports/01/20261214-1830-A-P01-B-01-execution.md) blob 68da8142f81f7d68d09a6a2e75784fa9fd6b5a36。19:30の新規A報告はmainの再帰treeに存在せず。前回Bの混合oracleは既に固定済みなので再実行せず、Aが残件とした補正変更の検査へ進んだ。最新ユーザー指示の許可済み新規テスト範囲で別ファイルを選択（旧Aの個別ファイル指定を超えるため明示、既存ファイル編集なし）。Dから直接の割当は受領していない。
+ROADMAP b3a1a39d59cd57e4d52e907b6626000686d5cce9、AGENTS 3a578310a7f6fc07cdf5ee6b47908510b52784bb 本文取得。評価契約・追加要求・guard/evidenceは前回A記録を参照、今回の本文再取得/guard実行は未実施。
+入力 work/ddr bd63b05185ea168f386259fdd1293d90ae57e31b。前B 22958b4e5960e1799c7cfecf3dcaed0454c08f49 から6コミット7ファイル追加をcompare APIで確認。既存runtime/session/avatar-stateは不変。入力blob session f558900ac0f383e84166cf79f156382424dc3e76、runtime 0dd1d45ba40357de5909b5845dab3338585c72f5、avatar-state 7f17de1849957986bdb1e9015306d8d29a48ff77 を実取得。既存runtime.test.mjs 9f56d514456b904de23d27ccc57217c1ea653394 の単一固定offset検査と sampled-deadline-contract.test.mjs 5371d0a8fc245cde2355d5fb9ecc087daabe08b5 を読み、重複を避けた。
+## 今回の実成果
+新規 tests/features/ddr/b-live-offset-mixed-input.test.mjs、出力commit 549d44b0117d80734ccdce43605aac5800275327、blob 7d79d39a081f2acece5a06c77a3fe79c939514b4。保存直前の枝HEAD一致を確認しcreate_file、固定commitから再取得し本文完全一致。
+全15譜面で同時刻グループごとに±20ms補正を切替、単調な模擬音声時計、方向キー・DFJK・タッチのAPI入力を交互に使用。各ノーツのID/判定、重複入力抑止、得点・コンボ、全件の順序を照合。2196ノーツ。初期探索も実コードで実行したが同時刻の補正切替が時計逆行を生み得るため正式テストでは同時刻グループ単位に修正し、探索結果を合格数に含めない。
+実行方法：V8内 new Function("test","assert",...) にGitHub取得の3モジュールと新規テストの本文を渡した。import/exportを除去しavatarStateのimport aliasを関数名に置換、node:test/assertは同期のequal/ok/deepEqualスタブ。15 PASS / 0 FAIL、エラー配列[]。Node CLIは今回未実行。再現コマンド node --test tests/features/ddr/b-live-offset-mixed-input.test.mjs （次回実行用、今回の実行コマンドではない）。物理入力・実音響・ブラウザ実測ではない。自己試験PASS、製品UNVERIFIED。
+## Cの具体的再開点
+同一ID、work/ddr 549d44b0117d80734ccdce43605aac5800275327。新規テストをNode CLIで実行し、実ブラウザAudioContextで補正変更と実キー/タッチのイベントを独立期待値と比較。既存event-consumerとsampled-clock成果は上書きしない。ゲームパッド実機、音響、VRM、32件超未消費、製品回帰の未検証はAの正式照合を経て解消する。Dの独立検証・別監査が必要。Cの直接起動・受領は未確認。既存本体/保護テスト/公開設定変更、main製品統合、追加課金、Codex、有料API、Actions追加起動なし。[skip ci]。
