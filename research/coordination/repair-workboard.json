@@ -611,8 +611,8 @@
       "evidence_sha": "a4422dfb6b20e8f8fc8ab4b5208f95ec2742f7a2",
       "decision": "FAIL",
       "next": "Correct per-task failures, verify real scheduled B/C/D execution and E's fixed-SHA independent verdict",
-      "path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
-      "blob_sha": "66d27643514ec3236e8d8721e3eca513e098e7de"
+      "path": "research/coordination/reports/07/repair-00-A-operational-check-5f46ca6766fc020d.json",
+      "blob_sha": "db52d2c2a6afc6882e2d79c3e1060563e6dfa471"
     },
     "dispatch_authority": {
       "role": "A",
@@ -663,9 +663,9 @@
       "task_id": "6b20b6163f78819187693dc87f51bfa6",
       "reported_task_id": "6b20be5450f48191b03f2f9ab27ada4a",
       "status": "open",
-      "cause": "Last run is older than the corrected prompt",
-      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
-      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "cause": "E independent proof pending or FAIL",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-5f46ca6766fc020d.json",
+      "evidence_sha": "db52d2c2a6afc6882e2d79c3e1060563e6dfa471",
       "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
     },
     "A-pilot-C": {
@@ -674,9 +674,9 @@
       "task_id": "6b20b6163f78819187693dc87f51bfa6",
       "reported_task_id": "6b20be71f9a08191a8b77ffe303f1552",
       "status": "open",
-      "cause": "Last run is older than the corrected prompt",
-      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
-      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "cause": "E independent proof pending or FAIL",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-5f46ca6766fc020d.json",
+      "evidence_sha": "db52d2c2a6afc6882e2d79c3e1060563e6dfa471",
       "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
     },
     "A-pilot-D": {
@@ -685,9 +685,9 @@
       "task_id": "6b20b6163f78819187693dc87f51bfa6",
       "reported_task_id": "6b20be7dba1881919dae0774fc443287",
       "status": "open",
-      "cause": "Last run is older than the corrected prompt",
-      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
-      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "cause": "E independent proof pending or FAIL",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-5f46ca6766fc020d.json",
+      "evidence_sha": "db52d2c2a6afc6882e2d79c3e1060563e6dfa471",
       "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
     }
   },
