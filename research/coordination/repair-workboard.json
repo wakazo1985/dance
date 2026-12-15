@@ -47,9 +47,9 @@
       "action": "04の現行ガードに整合する既定01・01着手成功・旧03-03/03-04および未完了の完了拒否の検査へ修正。管理文書のみの不要起動を防止。既存の実測artifact照合・保護SHA・品質条件を維持。",
       "acceptance": "元YAMLとの差分と構文/起動条件/CLI拒否の局所実行試験。必要な保護対象の変更はAの明示割当なしに行わない。",
       "dependencies": [],
-      "state": "ready",
-      "claim": null,
-      "attempt": 0,
+      "state": "working",
+      "claim": "B-41726160c3c4c166-1",
+      "attempt": 1,
       "evidence": [],
       "independent": null
     },
