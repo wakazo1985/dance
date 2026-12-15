@@ -9,11 +9,11 @@
   },
   "source_D_prior": {
     "path": "research/coordination/repair-06-workflow-dependencies.json",
-    "sha": "b63ecb8e248ba92c61607c8084568aa7d316ad86"
+    "sha": "770dd8e9e3e85f9b29f068a49922ba0c55f018e4"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "e85b90cdf3ba04a530514bbadf50d46f30047256",
+  "board_input_sha": "0c904c0f565d086d6e5a8eb224ab7419a8374a20",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -81,6 +81,13 @@
       "path": ".github/workflows/research-03-01-inertial-retry.yml",
       "expected": "82d01238468441036b5386c068c03418a90c7b79",
       "actual": "82d01238468441036b5386c068c03418a90c7b79",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-native-remaining.yml",
+      "expected": "bfaa953be4668ef8f58c9823b7341bac1c324b89",
+      "actual": "bfaa953be4668ef8f58c9823b7341bac1c324b89",
       "match": true,
       "needs": []
     }
