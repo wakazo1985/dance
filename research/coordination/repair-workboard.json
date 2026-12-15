@@ -577,6 +577,13 @@
         "path": "research/coordination/reports/07/repair-00-A-current-authority-settings-49e61dbd1a139454.json",
         "sha": "05b3244fa2e608355032b3621e21cdcbec2d0bf8"
       }
+    },
+    "e_checkpoint": {
+      "path": "research/coordination/reports/07/repair-runtime-v2-E-843d169659e70524.json",
+      "blob_sha": "1308ed4004ad48d30d34943313fd9fc06aa053fb",
+      "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",null],[\"C\",\"280b0fdeef37a6f36558f4840ab79db6d2d55dc1\",\"d6131b973f9667beee5f860e314eaecc69e4bf01\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"0df4e8f9c60c5c8f9b3c2a02be8ba77e7cee952e\"]]",
+      "result": "PARTIAL_INDEPENDENT_CHECK",
+      "remaining": "Actual scheduled run provenance, independent regression and final A return. No PASS inferred."
     }
   },
   "runtime_incidents": {},
