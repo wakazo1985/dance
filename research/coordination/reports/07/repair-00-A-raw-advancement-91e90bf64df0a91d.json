@@ -1,0 +1,80 @@
+{
+  "role": "A",
+  "kind": "NEW_INDEPENDENT_RAW_CHECK",
+  "board_sha": "91e90bf64df0a91d5aaac0e465af25197a11d1d1",
+  "E_sha": "3ad5d491062a218a8a7d58171135dfbb41e94348",
+  "failures": [
+    {
+      "role": "B",
+      "run": {
+        "id": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T19:15:00Z",
+        "started_at": "2026-12-15T19:11:23.455776Z",
+        "completed_at": "2026-12-15T19:11:28.197335Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+        }
+      },
+      "updated": "2026-12-15T19:56:12.750811+00:00",
+      "report": "申し訳ありません。今回の実行ではGitHubのツール結果を取得できていません。\n\n- 実操作・回帰検査：未実施\n- 証拠保存・CAS登録：未実施\n- 合否：判定不可\n- 再開点：現行dispatchと役割契約の固定SHA照合\n\n実行できなかった原因は未特定です。過去の検査結果を今回の成果として転記していません。タスク設定の変更も行っていません。",
+      "fail": [
+        "new_prompt_run"
+      ]
+    },
+    {
+      "role": "C",
+      "run": {
+        "id": "205ada87-c224-832d-b443-06896b1844d1",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T19:30:00Z",
+        "started_at": "2026-12-15T19:33:40.255246Z",
+        "completed_at": "2026-12-15T19:34:02.242096Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cfb5-10f0-83ee-8d82-3f975638dc3b"
+        }
+      },
+      "updated": "2026-12-15T19:56:15.370686+00:00",
+      "report": "STEP DRIVE 修正00・C担当｜12月16日\n\n現行workflowの局所回帰検査4/4項目、起動条件28/28ケース合格。証拠保存・再取得・CAS登録・再取得照合に成功しました。外部操作14/17回です。\n\n[今回の保存証拠](https://github.com/wakazo1985/dance/blob/main/research/coordination/reports/07/repair-00-C-live-regression-5bf089a91071ddac.json)\n\n証拠SHA：b977f842c26430e1317a6d82edf5ae246c26faa1\n台帳SHA：f02a41fcae7dd2663f8d1206d75105b354cb0d73\n\n問題点：証拠内容は前回と同一です。同一検査の反復を解消できておらず、残り3操作も未使用です。新たな不具合修正・工程進展はありません。\n\n残件：Eの独立判定、実run ID照合、Aによる反復実行の是正。修正00全体は未合格です。タスク設定変更・Actions新規起動はありません。",
+      "fail": [
+        "new_prompt_run"
+      ]
+    },
+    {
+      "role": "D",
+      "run": {
+        "id": "c7ff9634-ca70-832a-8b33-2accf1080827",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T19:45:00Z",
+        "started_at": "2026-12-15T19:50:00.328912Z",
+        "completed_at": "2026-12-15T19:50:34.889319Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20c51e-a388-83ee-ab6b-e621b568054f"
+        }
+      },
+      "updated": "2026-12-15T19:54:11.296898+00:00",
+      "report": "**STEP DRIVE｜修正00・D担当｜2026年12月16日**\n\n指定JavaScriptを実行し、新規raw検査、依存関係データ更新、A・Eへの共有台帳CAS登録・再取得照合まで完了しました。\n\n| 実行・検査項目 | 今回の実測結果 |\n|---|---:|\n| 正式指示・所有権照合 | 合格 |\n| 引継ぎ証拠の固定SHA照合 | 100/100件 |\n| 現存workflow | 99件 |\n| 削除済みworkflow | 1件 |\n| 新規raw取得・SHA照合 | 1/1件 |\n| 依存索引解析 | 573件 |\n| workflow間呼び出し検出 | 0件 |\n| 旧工程参照検出 | 0件 |\n| 索引内needs検出 | 0件 |\n| 過去Actions実行ID照合 | 合格 |\n| 成果物保存・再取得照合 | 合格 |\n| 共有台帳CAS登録・再取得照合 | 合格 |\n| ツール操作 | 17/17回 |\n| 実行エラー | 0件 |\n\n**今回の保存成果・固定SHA**\n\n- [依存関係データ](https://github.com/wakazo1985/dance/blob/main/research/coordination/repair-06-workflow-dependencies.json)：`251f0eb3c07974eae653cc7f675cc72f7803c203`\n- [共有台帳](https://github.com/wakazo1985/dance/blob/main/research/coordination/repair-workboard.json)：`2c6bcb5beacaa3a4ff1ce92e1dca6a7cb00b732b`\n\n**最適化上の問題**\n\n17回のツール操作に対して、新規raw検査は1件にとどまっています。また、指定コードにはraw取得2件と記録する不備が残っています。今回は指定コードを変更せず実行したため、最適化および記録の修正は未実施です。\n\n**残件：** 全needs依存関係、Actions実動作、削除済みworkflowの直接再検査、役割正本の指定SHA単独照合、Eの独立検証。\n\nモデル・思考量・タスク設定の変更操作、追加課金操作、Actions追加起動は0件です。\n\n**最終判定：部分検査合格／修正00全体未合格。**",
+      "fail": [
+        "test"
+      ]
+    }
+  ],
+  "checked": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "sha": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "sha": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "needs": [],
+      "local_calls": []
+    }
+  ],
+  "not_a_D_PASS": true
+}
