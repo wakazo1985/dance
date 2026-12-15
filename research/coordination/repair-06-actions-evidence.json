@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-15",
+  "claim": "A-9497634c2443cdc8-1",
+  "run_id": null,
+  "source": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs",
+  "source2": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks",
+  "historical": [
+    {
+      "run": 49425629975,
+      "job": 152137135182,
+      "commit": "1871f29dfdba5fee0068b7878f7e9ffa3472aafd",
+      "event": "push (commit workflow lookup matched)",
+      "files": [
+        "research/coordination/reports/01/20261215-0900-A-01-audio-to-B.md"
+      ],
+      "conclusion": "failure",
+      "cause": "audit allowed=false; status UNVERIFIED; exit 1; subsequent live rejection steps skipped",
+      "classification": "unnecessary trigger on report-only commit; genuine unfinished acceptance, not infrastructure failure"
+    },
+    {
+      "run": 49425629965,
+      "commit": "1871f29dfdba5fee0068b7878f7e9ffa3472aafd",
+      "event": "push",
+      "conclusion": "success",
+      "classification": "unnecessary deployment trigger on report-only commit"
+    },
+    {
+      "run": 49437591982,
+      "job": 152178480430,
+      "commit": "b59493ddc889fc3281ffb4b06482bd209dd407b4",
+      "files": [
+        "research/coordination/production-roadmap-16.md"
+      ],
+      "event": null,
+      "conclusion": "success",
+      "classification": "Pages build/deploy succeeded; push lookup returned no match, event unverified"
+    }
+  ],
+  "current": {
+    "guard_sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+    "pages_sha": "5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f",
+    "guard_defect": "unfiltered push/pull_request; default 03-03 and work 03-03 still present; B owns repair",
+    "pages_fix": "C path filter, independently reviewed E",
+    "pages_tests": [
+      {
+        "files": [
+          "research/coordination/reports/01/20261215-0900-A-01-audio-to-B.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "files": [
+          "research/coordination/production-roadmap-16.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "files": [
+          "index.html"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "files": [
+          "avatar.js"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "files": [
+          "tests/browser.mjs"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "files": [
+          ".github/workflows/pages.yml"
+        ],
+        "expected": true,
+        "actual": true
+      }
+    ],
+    "required_checks": "UNVERIFIED; skip/path filters can leave required checks pending; do not alter branch protection",
+    "dependencies": "06 workflow and 07 Dexie browser test have no demonstrated code dependency; shared single-stage bootstrap is actual management dependency; no parallel migration until regression tested"
+  },
+  "remaining": "B guard correction; D workflow inventory; required-check configuration unavailable; actual run comparison 08; E independent review of this evidence"
+}
