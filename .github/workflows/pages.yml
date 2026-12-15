@@ -2,6 +2,11 @@ name: Deploy STEP DRIVE
 on:
   push:
     branches: [main]
+    paths:
+      - 'index.html'
+      - 'avatar.js'
+      - 'tests/browser.mjs'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
