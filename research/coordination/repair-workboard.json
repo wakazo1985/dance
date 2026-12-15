@@ -643,8 +643,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-E-autonomy-structural-fix-2c6bcb5beacaa3a4.json",
-        "sha": "3967fda81c9d7b9d2d334fed5fc3568e5a63b412"
+        "path": "research/coordination/reports/07/repair-00-A-E-provenance-regression-fix-02ea498a45e1248b.json",
+        "sha": "e8f2dcc57442be020a0ec5f70b6300ef1331d2d3"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -713,10 +713,10 @@
       ],
       "last": {
         "role": "A",
-        "correction": "A_E_PROGRESSIVE_EXECUTION_AND_INDEPENDENT_RAW_AUDIT",
-        "proof_path": "research/coordination/reports/07/repair-00-A-E-autonomy-structural-fix-2c6bcb5beacaa3a4.json",
-        "proof_sha": "3967fda81c9d7b9d2d334fed5fc3568e5a63b412",
-        "independent": "E must actually run after changed settings; 00 remains FAIL until independent PASS"
+        "correction": "E_CURRENT_RUN_PROVENANCE_AND_BC_UNCHANGED_PROOF_RETENTION",
+        "proof_path": "research/coordination/reports/07/repair-00-A-E-provenance-regression-fix-02ea498a45e1248b.json",
+        "proof_sha": "e8f2dcc57442be020a0ec5f70b6300ef1331d2d3",
+        "independent": "E scheduled retest required"
       }
     },
     "e_raw_progress": {
