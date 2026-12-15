@@ -641,8 +641,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-all-five-live-settings-3899eea75177bbef.json",
-        "sha": "7092508e31f81f934c0743b8b6a9ee6b0a033fbe"
+        "path": "research/coordination/reports/07/repair-00-autonomy-five-role-settings-7870455e484431af.json",
+        "sha": "c1d9dbc92c36e5d9b54add58e13ac2bd2f5f0d43"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -650,8 +650,8 @@
       "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
       "previous_settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-repair-first-settings-bd92540918c67389.json",
-        "sha": "9dea4967456823f2eb1417a9bd0b7b1b83fbd140"
+        "path": "research/coordination/reports/07/repair-00-A-all-five-live-settings-3899eea75177bbef.json",
+        "sha": "7092508e31f81f934c0743b8b6a9ee6b0a033fbe"
       },
       "previous_manifest_path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
       "previous_manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb",
