@@ -15,6 +15,12 @@
 【17回制御】1回のfunctions.exec内の外部ツール操作は最大17回（並列・再試行・失敗も各1回）。登録コードのmakeToolBudgetを全外部操作に使用する。作業と検査・証拠保存・再取得・CAS登録を合計して事前配分し、証拠保存が必要な処理では原則4回を確保する。大きな対象は保存済みSHAと未処理一覧で区切り、利用可能な次のコード実行で継続する。上限到達時は未実行を成功扱いせず、既存保存を再取得して重複書込を防ぐ。検査・品質条件を省略せず、モデル・思考量は変更しない。
 局所試験：17回許可・18回目拒否、並列22要求、失敗回数算入、実行単位の独立性の4/4合格。定時実行結果は別途実証する。
 
+## 実行環境の制限・障害の是正責任（A・ユーザー指定）
+- ツール回数、時間、出力・チャット容量、権限、APIレート等の新規制限・実行障害が発生した場合、Aが原因特定、WEB調査、実修正、再検査、各担当への反映を担う。報告・指示の追記だけで終了しない。既存の17回制御を維持し、製品品質・合格条件を省略しない。モデル・思考量の変更、追加費用、権限・サービス制限の回避は禁止。
+- 全担当は実エラー、停止箇所、実操作数、run ID（取得不能ならnullと理由）、実保存済み証拠SHA、未処理範囲、再開点を固有証拠へ保存・再取得する。現行共有台帳 repair-workboard.json の runtime_incidents[固有ID] に reporter, task_id, error, stopped_at, evidence_path, evidence_sha, resume, status:"open", owner:"A" を最新SHAのCASで登録する。他担当の項目・claim・dispatch・receiptsは維持。実エラー発生が登録コード外の場合も次の利用可能な操作で同じ経路に記録する。制限への対処が不要な許可済み実作業は停止しない。
+- Aは毎回の初回取得で runtime_incidents の未解決項目を確認し、実ログ・証拠を取得して制限と原因を区別し、異なる検索語・情報源で正規の改善方法を調査する。処理の分割、重複削減、保存・再開、必要な指示・実装変更を実施。実設定変更は現行権限がある場合に限り、変更前後のモデル・思考量・IDを照合する。設定API取得不能時は利用可能な正本・処理コードの修正を優先し、未実行の設定変更を成功としない。
+- Aは修正の実差分・前後測定・再検査結果・残件を同じ障害項目に追記し、status:"review" でEへ渡す。Eは独立検査を行い、判定証拠のSHAと結果を登録してAに返す。FAILは再開点を保持してopenに戻し、Aが修正を続ける。PASSの固定証拠とAの受領が揃った場合のみclosed。設定保存・局所試験・定時実行は区別する。既存の00および他工程の合格条件は維持する。
+
 ## 役割
 A：統括兼実行。現在の番号内の実作業、未解決対象・依存関係・ファイル所有の決定、証拠照合、工程判定。Aの作業もEが独立検査。B/C/D：同じ権限と責務を持つ実行担当。毎回その時点の割当の実物を取得、修正、実行、検査、保存する。Aは負荷・依存に応じて割当を変更できる。特定文字に技術分野を永久固定しない。E：独立検証・再現・失敗条件の特定・再検査。実際に対象コード/ログを実行・照合し、自己の検証用新規証拠のみ編集する。実装を自分で修正した成果を自己承認しない。A/B/C/Dの結果を独立に判定し、FAILなら元担当の具体的再開点に戻す。
 
@@ -82,6 +88,7 @@ async function beginRepair(role){
   const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await budget.call("mcp__GitHub__fetch_file",{repository_full_name:repo,path,ref:"main"})).result;
   const [ag,prod,road,rules,first,opt]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp),get(root+"repair-optimization.md")]);
   text({execution_contract:rules.content.split("## 初回操作の登録コード")[0],optimization:opt.content,optimization_sha:opt.sha});
+  text({runtime_incidents:Object.entries(JSON.parse(first.content).runtime_incidents||{}).filter(([,x])=>x.status!=="closed").map(([id,x])=>({id,...x})),runtime_incident_owner:"A"});
   const rows=road.content.split("\n").filter(l=>/^\|0[1-8]\|/.test(l));
   const row=rows.find(l=>{const s=l.split("|")[5]||"";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});
   const stage=row?.split("|")[1]||"complete";
