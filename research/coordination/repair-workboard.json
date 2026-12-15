@@ -232,6 +232,15 @@
       "commit": "e595c9920fe2f5cce5d74c0013461d009bc6ce5a",
       "evidence_path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
       "evidence_sha": "da7b247369205ed3c506dc79ccba48c0627df56e"
+    },
+    {
+      "event": "A_reissues_B_after_direct_repair",
+      "old_instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+      "new_instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
+      "manifest_path": "research/coordination/source-collection/repair-00-B-direct-verification-c640ce5ea51d-manifest.json",
+      "manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5",
+      "A_workflow_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "actual_settings_unchanged": true
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -242,9 +251,9 @@
     "reviewer": "E",
     "dispatch": {
       "B": {
-        "target": ".github/workflows/stage-guard.yml",
-        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
-        "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+        "target": "00-B：A直接修正後の実定時・固定入力検証",
+        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+        "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
       },
       "C": {
         "target": "00-C：工程ガードの入力依存実測（06のPages合格を維持）",
@@ -401,7 +410,7 @@
       "observed": "定時開始13:19:49、終了13:19:53、実修正・検査・保存なし",
       "prior_local_evidence": "research/coordination/source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json"
     },
-    "next": "A corrected B workflow; A must publish revised fixed B scheduled regression instruction (old dispatch input preserved as history); E independent verification. Do not rerun stale B input or infer scheduled PASS.",
+    "next": "B executes new fixed-SHA verification in first registered code; C/D prior authorized work remains; E independently validates all results and A direct correction.",
     "a_receipt": {
       "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
       "decision": "FAIL",
@@ -411,15 +420,17 @@
     },
     "dispatch_authority": {
       "role": "A",
-      "manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
-      "manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
+      "manifest_path": "research/coordination/source-collection/repair-00-B-direct-verification-c640ce5ea51d-manifest.json",
+      "manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5",
       "settings_snapshot": {
         "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-settings.json",
         "sha": "c2723124c890e0c2d8e6d601a1334ab0344036d5"
       },
-      "source": "actual execution of publishPrepared00",
-      "settings_live_check": "not attempted here; independently verify before PASS",
-      "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d"
+      "source": "A direct workflow repair and B deterministic fixed-input scheduled proof",
+      "settings_live_check": "B exact prompt saved and model/effort/schedule/id unchanged; E independently verify all",
+      "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d",
+      "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
+      "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637"
     }
   },
   "runtime_incidents": {}
