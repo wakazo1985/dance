@@ -1,13 +1,35 @@
 name: Roadmap stage guard
 on:
   push:
+    paths:
+      - 'ROADMAP.md'
+      - 'research/03-roadmap.md'
+      - 'research/03-01-quality-gate.py'
+      - 'research/03-01-evaluation-contract.md'
+      - 'AGENTS.md'
+      - 'index.html'
+      - 'avatar.js'
+      - 'research/stage-guard.py'
+      - 'research/stage-evidence.json'
+      - '.github/workflows/stage-guard.yml'
   pull_request:
+    paths:
+      - 'ROADMAP.md'
+      - 'research/03-roadmap.md'
+      - 'research/03-01-quality-gate.py'
+      - 'research/03-01-evaluation-contract.md'
+      - 'AGENTS.md'
+      - 'index.html'
+      - 'avatar.js'
+      - 'research/stage-guard.py'
+      - 'research/stage-evidence.json'
+      - '.github/workflows/stage-guard.yml'
   workflow_dispatch:
     inputs:
       stage:
         description: Stage identifier
         required: true
-        default: '03-03'
+        default: '01'
         type: string
       action:
         description: Requested operation
@@ -65,16 +87,21 @@ jobs:
       - name: Verify live rejection of unfinished stage and premature advancement
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: |
-          python3 research/stage-guard.py work 03-03
-          if python3 research/stage-guard.py complete 03-03; then
-            python3 research/stage-guard.py work 03-04
-          else
-            echo '03-03 completion blocked'
-            if python3 research/stage-guard.py work 03-04; then
-              echo 'ERROR: later stage was allowed'
+          python3 research/stage-guard.py work 01
+          for request in "complete 01" "work 03-03" "complete 03-03" "work 03-04" "complete 03-04"; do
+            read -r action stage <<< "$request"
+            if python3 research/stage-guard.py "$action" "$stage"; then
+              echo "ERROR: unauthorized operation was allowed: $request"
               exit 1
+            else
+              rc=$?
+              if [ "$rc" -ne 1 ]; then
+                echo "ERROR: guard failed unexpectedly ($rc): $request"
+                exit "$rc"
+              fi
+              echo "Blocked: $request"
             fi
-          fi
+          done
       - name: Enforce requested operation
         if: inputs.action != ''
         env:
