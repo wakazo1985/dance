@@ -1,0 +1,104 @@
+{
+  "role": "E",
+  "board_sha": "fb1a8afe20b43b971c2b846d54f770e738451871",
+  "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
+  "dispatch": {
+    "B": {
+      "target": "00-B：A直接修正後の実定時・固定入力検証",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "target": "00-C：修正後の必須入力と起動条件の実検査",
+      "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "checks": {
+    "B": {
+      "pass": false,
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
+      "instruction_manifest_match": true,
+      "receipt_sha": "e205b88b6fb583d5b0f2e0a0e8300054e0ec68fe",
+      "evidence_match": true,
+      "source_checks_independently_recomputed": true,
+      "reported_source_checks_consistent": true,
+      "evidence_result": "PASS_LIVE_REGRESSION",
+      "scheduled_run_id": "efacc361-a484-8331-a670-91e3dccd5f92",
+      "receipt_run_id": null,
+      "provenance_method": "commit_time",
+      "github_evidence_commit_sha": "9b8e7bb757587e1cef4d75bce737ffc163f7f95c",
+      "github_commit_time": "2026-12-15T14:17:50Z",
+      "run_started": "2026-12-15T14:17:33.148545Z",
+      "run_completed": "2026-12-15T14:17:59.594797Z",
+      "commit_within_run": true,
+      "run_matched": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "remaining": null,
+      "fail_codes": [
+        "new_prompt_run"
+      ]
+    },
+    "C": {
+      "pass": false,
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122",
+      "instruction_manifest_match": true,
+      "receipt_sha": "b977f842c26430e1317a6d82edf5ae246c26faa1",
+      "evidence_match": true,
+      "source_checks_independently_recomputed": true,
+      "reported_source_checks_consistent": true,
+      "evidence_result": "PASS_LIVE_REGRESSION",
+      "scheduled_run_id": "2beb65b8-5ed8-8329-9b83-495bfa722a8f",
+      "receipt_run_id": null,
+      "provenance_method": "commit_time",
+      "github_evidence_commit_sha": "39e623b19058fe1f7d4e524b70827160c6f034c3",
+      "github_commit_time": "2026-12-15T15:26:20Z",
+      "run_started": "2026-12-15T15:26:06.752765Z",
+      "run_completed": "2026-12-15T15:26:28.871814Z",
+      "commit_within_run": true,
+      "run_matched": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "remaining": null,
+      "fail_codes": [
+        "new_prompt_run"
+      ]
+    },
+    "D": {
+      "pass": false,
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+      "instruction_manifest_match": true,
+      "receipt_sha": "cabbc35e2405ea77c09f3cfd787b90cdd64abd74",
+      "evidence_match": true,
+      "source_checks_independently_recomputed": true,
+      "reported_source_checks_consistent": false,
+      "evidence_result": "PARTIAL_DEPENDENCY_GRAPH",
+      "scheduled_run_id": "a1f8c822-d010-8326-a75a-aa71efe5e558",
+      "receipt_run_id": null,
+      "provenance_method": "commit_time",
+      "github_evidence_commit_sha": "5e493e449f6d554f8c4030ece28bd8aaf7823068",
+      "github_commit_time": "2026-12-15T15:43:51Z",
+      "run_started": "2026-12-15T15:43:26.130477Z",
+      "run_completed": "2026-12-15T15:44:02.055822Z",
+      "commit_within_run": true,
+      "run_matched": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "remaining": "Full dependency graph, QA/Actions and independent runtime acceptance are not established",
+      "fail_codes": [
+        "test"
+      ]
+    }
+  },
+  "result": "FAIL",
+  "criteria": "Recent scheduled proof, independent regression, D runtime",
+  "run_id": null,
+  "run_id_reason": "E run ID not exposed to tool caller",
+  "remaining": "A correct fail_codes"
+}
