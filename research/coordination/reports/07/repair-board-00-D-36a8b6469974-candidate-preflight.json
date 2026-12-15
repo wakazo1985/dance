@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-15",
+  "role": "D",
+  "board_sha": "36a8b6469974df7ba9f4726a300efc559f40085f",
+  "instruction_sha": null,
+  "candidate_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+  "manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
+  "inventory_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "receipt": "FAIL_NOT_RECEIVED",
+  "run_id": null,
+  "run_id_reason": "current run ID not exposed",
+  "checks": {
+    "dispatch_missing": true,
+    "candidate_sha_matches": true,
+    "inventory_sha_matches": true,
+    "all_five_match": true
+  },
+  "results": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "expected": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "actual": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "match": true,
+      "trigger": [
+        "name: Research 01 - motion source verification",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-01.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read"
+      ],
+      "references": [
+        {
+          "line": 6,
+          "s": "  workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "expected": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "actual": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "match": true,
+      "trigger": [
+        "name: Research 03-01 - Canvas isolated dependency path",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-canvas-lean.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read"
+      ],
+      "references": [
+        {
+          "line": 6,
+          "s": "  workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "expected": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "actual": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "match": true,
+      "trigger": [
+        "name: Research 03-01 - Clone Dance input codec adapter",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-clone-dance-codec.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read"
+      ],
+      "references": [
+        {
+          "line": 6,
+          "s": "  workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "expected": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "actual": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "match": true,
+      "trigger": [
+        "name: Research 03-01 - Clone Dance source timestamp and detection coverage audit",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-clone-dance-pts.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read"
+      ],
+      "references": [
+        {
+          "line": 6,
+          "s": "  workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "expected": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
+      "actual": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
+      "match": true,
+      "trigger": [
+        "name: Research 03-01 - original Clone Dance video extraction",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-clone-dance-video.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read"
+      ],
+      "references": [
+        {
+          "line": 6,
+          "s": "  workflow_dispatch:"
+        }
+      ]
+    }
+  ],
+  "remaining": "A must publish; 95 definitions not inspected; preflight only, not authorized pilot receipt or full dependency graph."
+}
