@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "role": "C",
+  "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+  "provenance": "interactive repair prepared candidate; A must verify and publish through dispatch; not a scheduled receipt",
+  "target": "00-C：工程ガードの入力依存実測（06のPages合格を維持）",
+  "inputs": [
+    {
+      "path": "research/stage-guard.py",
+      "sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0"
+    },
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610"
+    }
+  ],
+  "action": "独立した非競合作業として、現行guardソースの実ファイル読取・PROTECTED・参照入力・workflow内のファイル読取を抽出し、必要な起動対象一覧と根拠行を作る。Bの編集ファイル・Pages・保護ファイルは変更しない。既存Pages検査を反復しない。",
+  "first": "3固定入力を取得し、guard内のPROTECTEDとファイル参照箇所、YAML内の参照を実際のコードから抽出して照合する。",
+  "write_paths": [],
+  "acceptance": "必要な全入力の一覧・根拠行・SHA、現行workflowでの参照との照合、漏れがあれば具体的差分候補を固有JSONへ保存。実際に取得した範囲と検査結果を示す。",
+  "restart": "未照合入力または参照箇所から継続。",
+  "evidence_dir": "research/coordination/reports/07/",
+  "evidence_filename": "repair-00-C-<instruction_sha_prefix>-<unique_run_or_attempt>.json",
+  "common": "定時runの証拠を固有ファイルへ実保存・再取得し、共有台帳のinstruction_gate.receiptsの自分の欄だけ最新SHAでCAS更新する。受領したinstruction_sha・task_id・実run_id（取得不能ならnullと理由）・実操作の入力/出力SHA・検査結果・証拠path/blob_sha・残件を記録。失敗時は実エラー・停止段階・代替試行を保存。Eに渡す。手動代行を定時実行にしない。追加課金・Actions追加起動・品質条件緩和禁止。"
+}
