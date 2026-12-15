@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "role": "C",
+  "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+  "provenance": "interactive repair prepared candidate; A must verify and publish through dispatch; not a scheduled receipt",
+  "target": "00-C：修正後の必須入力と起動条件の実検査",
+  "inputs": [
+    {
+      "path": "research/stage-guard.py",
+      "sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0"
+    },
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "c640ce5ea51d2970a88782ea749d890473c7dc66"
+    },
+    {
+      "path": "research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json",
+      "sha": "d6131b973f9667beee5f860e314eaecc69e4bf01"
+    }
+  ],
+  "action": "以前にCが取得した必須入力10件と、Aが修正した現行workflowのpush/PR起動条件を実物で照合する。全必須パス・管理文書単独除外・手動起動・再利用起動・保護SHA・artifact識別を検査。過去のC成果を再取得するだけで終了しない。検査結果を固有証拠へ保存して受領欄を更新する。",
+  "first": "初回コードでrunCTriggerVerificationを実行。旧workflowを現行入力にしない。",
+  "write_paths": [],
+  "acceptance": "固定入力4件取得、10必須パス両イベントの一致、管理文書単独と混在条件の局所検査、保護基準と過去C証拠の整合、保存・再取得・Eへの送達。実定時証明と独立検査は維持。",
+  "restart": "新規検査結果の不一致箇所をAへ返す。既存Pages合格と旧証拠を保全。",
+  "evidence_dir": "research/coordination/reports/07/",
+  "evidence_filename": "repair-00-C-<instruction_sha_prefix>-<unique_run_or_attempt>.json",
+  "common": "定時runの証拠を固有ファイルへ実保存・再取得し、共有台帳のinstruction_gate.receiptsの自分の欄だけ最新SHAでCAS更新する。受領したinstruction_sha・task_id・実run_id（取得不能ならnullと理由）・実操作の入力/出力SHA・検査結果・証拠path/blob_sha・残件を記録。失敗時は実エラー・停止段階・代替試行を保存。Eに渡す。手動代行を定時実行にしない。追加課金・Actions追加起動・品質条件緩和禁止。",
+  "prior_instruction": {
+    "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-C.json",
+    "sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1"
+  },
+  "prior_inventory": {
+    "path": "research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json",
+    "sha": "d6131b973f9667beee5f860e314eaecc69e4bf01"
+  }
+}
