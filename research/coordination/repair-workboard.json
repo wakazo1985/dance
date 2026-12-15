@@ -547,16 +547,13 @@
         "checks": {
           "fixed_inputs_match": true,
           "new_files": 3,
-          "matching_total": 8,
+          "matching_total": 11,
           "expected_total": 100
         },
-        "evidence_path": "research/coordination/reports/07/repair-runtime-v2-D-df38fe1c25b147b4.json",
-        "blob_sha": "0df4e8f9c60c5c8f9b3c2a02be8ba77e7cee952e",
+        "evidence_path": "research/coordination/reports/07/repair-runtime-v2-D-94b954e78e837184.json",
+        "blob_sha": "fdb2b312dc8998374531dbd206f5d5633034449c",
         "result": "PARTIAL_INPUT_INVENTORY",
         "remaining": [
-          ".github/workflows/research-03-01-native-remaining.yml",
-          ".github/workflows/research-03-01-original-renderers.yml",
-          ".github/workflows/research-03-01-quality-gate.yml",
           ".github/workflows/research-03-01-remaining-upstream.yml",
           ".github/workflows/research-03-01-renderer-retry.yml",
           ".github/workflows/research-03-01-source-contracts.yml",
@@ -648,9 +645,9 @@
           ".github/workflows/research-03c.yml"
         ],
         "prior_evidence": {
-          "instruction_sha": null,
-          "path": "research/coordination/reports/07/repair-board-00-D-36a8b6469974-candidate-preflight.json",
-          "blob_sha": "6a1ec9656300d543dec395eb1520a0610fbf6588"
+          "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+          "path": "research/coordination/reports/07/repair-runtime-v2-D-df38fe1c25b147b4.json",
+          "blob_sha": "0df4e8f9c60c5c8f9b3c2a02be8ba77e7cee952e"
         }
       }
     },
