@@ -713,32 +713,39 @@
       ],
       "last": {
         "role": "A",
-        "correction": "NEW_RAW_SOURCE_COVERAGE",
-        "proof_path": "research/coordination/reports/07/repair-00-A-raw-advancement-91e90bf64df0a91d.json",
-        "proof_sha": "33d4f6f873cc6a854702a8c3188ba002b5653643",
-        "failures": [
+        "correction": "EXECUTED_TWO_NEW_RAW_CHECKS_AND_SAVED_CAUSE_EVIDENCE",
+        "proof_path": "research/coordination/reports/07/repair-00-A-manual-new-raw-eabbaaa0d9a926e6.json",
+        "proof_sha": "82e1cd55f6612e33f58af887119a91e97da18672",
+        "run_evidence": [
           {
             "role": "B",
+            "run": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc",
+            "updated_at": "2026-12-15T19:56:12.750811+00:00",
             "fail": [
               "new_prompt_run"
             ],
-            "run": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc"
+            "last_status": "completed"
           },
           {
             "role": "C",
+            "run": "205ada87-c224-832d-b443-06896b1844d1",
+            "updated_at": "2026-12-15T19:56:15.370686+00:00",
             "fail": [
               "new_prompt_run"
             ],
-            "run": "205ada87-c224-832d-b443-06896b1844d1"
+            "last_status": "completed"
           },
           {
             "role": "D",
+            "run": "c7ff9634-ca70-832a-8b33-2accf1080827",
+            "updated_at": "2026-12-15T19:54:11.296898+00:00",
             "fail": [
               "test"
             ],
-            "run": "c7ff9634-ca70-832a-8b33-2accf1080827"
+            "last_status": "completed"
           }
-        ]
+        ],
+        "next": "D/E each perform own independent coverage; A repairs ownership-authorized causes"
       },
       "a_raw_progress": [
         {
@@ -748,6 +755,14 @@
         {
           "path": ".github/workflows/research-03-01-canvas-lean.yml",
           "sha": "c377bade9cc1345e633e021deaf758cdf484535a"
+        },
+        {
+          "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+          "sha": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42"
+        },
+        {
+          "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+          "sha": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54"
         }
       ]
     },
