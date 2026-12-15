@@ -24,10 +24,18 @@
       "action": "既存runと現在のworkflowを突合し、管理文書pushによる起動と品質拒否を分離。B/C/Dの成果を利用し、未解決の修正箇所を所有範囲内で実修正または新たに割当。",
       "acceptance": "過去run ID・対象commit・起動原因・修正箇所・局所試験の証拠。根拠なくPASSにしない。",
       "dependencies": [],
-      "state": "working",
+      "state": "review",
       "claim": "A-9497634c2443cdc8-1",
       "attempt": 1,
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "research/coordination/repair-06-actions-evidence.json",
+          "blob_sha": "113b6f4598397a2cfea53d4b5c2ad800f92fd93f",
+          "commit": "58f541598d6472b882f243efd94d6f8d5fee3d62",
+          "result": "Historical push matched 2 workflows; path replay 6/6 PASS; E review pending",
+          "remaining": "B guard correction; D workflow inventory; required-check configuration unavailable; actual run comparison 08; E independent review of this evidence"
+        }
+      ],
       "independent": null
     },
     {
