@@ -1,0 +1,805 @@
+{
+  "role": "A",
+  "type": "fixed100_verified_sources_A_to_D",
+  "index_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
+  "prior": {
+    "path": "research/coordination/reports/07/repair-00-A-workflow-audit-batch-06.json",
+    "sha": "666376a15a60b22b06e0f995821bd30b38cf5ab7"
+  },
+  "batch": [
+    {
+      "path": ".github/workflows/research-03-original-ik.yml",
+      "sha": "df6bb059e2463a0eda73555d0136a4529ec7e282",
+      "match": true,
+      "source_path": ".github/workflows/research-03-original-ik.yml",
+      "retired": false,
+      "lines": 101,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 78,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 83,
+          "code": "      - uses: pnpm/action-setup@v4"
+        },
+        {
+          "line": 86,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 94,
+          "code": "        uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - original footlock and editor IK",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-original-ik.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  footlock:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Execute original Python footlock and NVIDIA IK on CPU",
+        "        run: |",
+        "          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'",
+        "          mkdir -p beatbricks motionbricks/animation motionbricks/utils",
+        "          b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43",
+        "          for f in footlock.py posemath.py; do curl -fsSL --retry 2 \"$b/engine/beatbricks/$f\" -o \"beatbricks/$f\"; done",
+        "          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 \"$n/motionbricks/$f\" -o \"motionbricks/$f\"; done",
+        "          curl -fsSL --retry 2 \"$b/web/skeleton.json\" -o skeleton.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.json\" -o moves.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.bin\" -o moves.bin",
+        "          python - <<'PY'",
+        "          import json,numpy as np,warp as wp",
+        "          from motionbricks.animation.skeleton import Skeleton"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-release.yml",
+      "sha": "76c0bca7f1c6f0d1ed03ce25f7485bad02d96369",
+      "match": true,
+      "source_path": ".github/workflows/research-03-release.yml",
+      "retired": false,
+      "lines": 138,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 132,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - footlock release comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-release.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-remaining.yml",
+      "sha": "8c9ca4db2d2bc5d4ca28142a70b07063014c3239",
+      "match": true,
+      "source_path": ".github/workflows/research-03-remaining.yml",
+      "retired": false,
+      "lines": 85,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 73,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 78,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - additional source execution",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-remaining.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  scoring:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 8",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: JoeyWangTW/groovy",
+        "          ref: 7aebdba8cc4a94251598a973e6e6996350df1300",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - run: |",
+        "          npm install --no-audit --no-fund --ignore-scripts",
+        "          npx vitest run tests/unit/scoring",
+        "          git diff --exit-code -- src tests",
+        "  contact-lock:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 5",
+        "    steps:",
+        "      - uses: actions/checkout@v4"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-sole.yml",
+      "sha": "9f1e589aa71d4cdc003858d2971474fbb248cc1d",
+      "match": true,
+      "source_path": ".github/workflows/research-03-sole.yml",
+      "retired": false,
+      "lines": 117,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 111,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - shoe mesh and rendered poses",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-sole.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          cp avatar.js instrumented.js",
+        "          cat >> instrumented.js <<'JS'",
+        "          window.researchMeasure=()=>{",
+        "            const out={};let invalid=0;"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-stance-cause.yml",
+      "sha": "30dd974acfad0f752fc784e1e782ee035bf78887",
+      "match": true,
+      "source_path": ".github/workflows/research-03-stance-cause.yml",
+      "retired": false,
+      "lines": 86,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 80,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - stance root cause isolation",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stance-cause.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          cp avatar.js instrumented.js",
+        "          cat >> instrumented.js <<'JS'",
+        "          window.researchMeasure=()=>{",
+        "            const src=rig.lib.sk, names=['hips','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftUpperArm','rightUpperArm'];"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-stance.yml",
+      "sha": "805c50974f1653a30633fd48326fd09e83b429f1",
+      "match": true,
+      "source_path": ".github/workflows/research-03-stance.yml",
+      "retired": false,
+      "lines": 88,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 82,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - stance width and front side reference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stance.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          cp avatar.js instrumented.js",
+        "          cat >> instrumented.js <<'JS'",
+        "          window.researchMeasure=()=>{",
+        "            const out={};if(!rig)throw Error('not ready');"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-step-release.yml",
+      "sha": "78c84a195ee4b935c37a90c9fcc473cddede0783",
+      "match": true,
+      "source_path": ".github/workflows/research-03-step-release.yml",
+      "retired": false,
+      "lines": 92,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - intentional step release",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-step-release.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  footlock:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Execute original Python footlock and NVIDIA IK on CPU",
+        "        run: |",
+        "          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'",
+        "          mkdir -p beatbricks motionbricks/animation motionbricks/utils",
+        "          b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43",
+        "          for f in footlock.py posemath.py; do curl -fsSL --retry 2 \"$b/engine/beatbricks/$f\" -o \"beatbricks/$f\"; done",
+        "          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 \"$n/motionbricks/$f\" -o \"motionbricks/$f\"; done",
+        "          curl -fsSL --retry 2 \"$b/web/skeleton.json\" -o skeleton.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.json\" -o moves.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.bin\" -o moves.bin",
+        "          python - <<'PY'",
+        "          import json,numpy as np,warp as wp",
+        "          from motionbricks.animation.skeleton import Skeleton"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-stepfever-audio.yml",
+      "sha": "42a62311c240723a5f2b96ce4dccbcc37c2f8445",
+      "match": true,
+      "source_path": ".github/workflows/research-03-stepfever-audio.yml",
+      "retired": false,
+      "lines": 98,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 92,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - actual Web Audio playback",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stepfever-audio.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  audio:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Test original StepFever player in Chromium",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund tone@15.1.22 playwright@1.56.1 esbuild@0.25.12",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p evidence",
+        "          curl -fsSL --retry 3 https://raw.githubusercontent.com/religa/stepfever/bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268/packages/web/src/engine/AudioPlayer.ts -o AudioPlayer.ts",
+        "          python - <<'PY'",
+        "          import wave,math,struct",
+        "          with wave.open('fixture.wav','wb') as w:",
+        "              w.setparams((1,2,48000,0,'NONE','not compressed'))",
+        "              w.writeframes(b''.join(struct.pack('<h',round(10000*math.sin(2*math.pi*440*i/48000))) for i in range(48000*12)))",
+        "          PY",
+        "          cat > monitor.js <<'JS'",
+        "          class Monitor extends AudioWorkletProcessor {"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-tempo-retest.yml",
+      "sha": "5d4e75ccdc612149463f0dac9ce3981546c1e06a",
+      "match": true,
+      "source_path": ".github/workflows/research-03-tempo-retest.yml",
+      "retired": false,
+      "lines": 147,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 141,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - expanded tempo footlock retest",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-tempo-retest.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 35",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-tempo.yml",
+      "sha": "c56b64773c3234dbc9b21c1f20e84b04c854b5fc",
+      "match": true,
+      "source_path": ".github/workflows/research-03-tempo.yml",
+      "retired": false,
+      "lines": 144,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 138,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - expanded tempo generation",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-tempo.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 25",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-toe-contact.yml",
+      "sha": "2c34bf861f186dc3a9ecf8aeb11fa20989711547",
+      "match": true,
+      "source_path": ".github/workflows/research-03-toe-contact.yml",
+      "retired": false,
+      "lines": 191,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 185,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - toe contact comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-toe-contact.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  contact:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 20",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Prepare official VRMA and original native footlock",
+        "        run: |",
+        "          mkdir -p contact-test/assets contact-test/evidence motionbricks/animation motionbricks/utils",
+        "          pip install numpy==2.4.3 scipy==1.17.1 warp-lang==1.20.0",
+        "          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43",
+        "          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 3 \"$n/motionbricks/$f\" -o \"motionbricks/$f\"; done"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-variable.yml",
+      "sha": "e1f003706e281cd2c2bee344a5d8d046807252f9",
+      "match": true,
+      "source_path": ".github/workflows/research-03-variable.yml",
+      "retired": false,
+      "lines": 79,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 73,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - variable tempo model retiming",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-variable.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 25",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    }
+  ],
+  "errors": [],
+  "remaining_after_batch": [
+    ".github/workflows/research-03-vrm-balance.yml",
+    ".github/workflows/research-03-vrm-leg-solver.yml",
+    ".github/workflows/research-03-vrm-stance-multimodel.yml",
+    ".github/workflows/research-03-vrm-stance-sole.yml",
+    ".github/workflows/research-03-vrma.yml",
+    ".github/workflows/research-03.yml",
+    ".github/workflows/research-03b.yml",
+    ".github/workflows/research-03c.yml"
+  ],
+  "not_scheduled_D": true,
+  "result": "CHECKPOINT_PASS"
+}
