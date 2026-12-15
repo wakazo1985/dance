@@ -537,20 +537,20 @@
         "run_id": null,
         "run_id_reason": "Only E can correlate scheduled run id",
         "receipt": "RECEIVED_EXECUTED_PARTIAL",
-        "operation": "D independently validated A's 100-source evidence, independently read fixed historical guard and actual source files, built and saved graph",
+        "operation": "D independently validated A's 100-source evidence, independently read fixed historical guard and two actual source files, built and saved graph",
         "checks": {
           "index_100": true,
-          "sha_spotchecks": 4,
+          "sha_spotchecks": 6,
           "spotcheck_all": true,
           "live_guard_callers": 0
         },
         "evidence_path": "research/coordination/repair-06-workflow-dependencies.json",
-        "blob_sha": "fcde374f55b3df59a970ec66e268fd079933718c",
+        "blob_sha": "1beee7e268e58bca7d91a2cb23b4ecbaac60916f",
         "result": "PARTIAL_DEPENDENCY_GRAPH",
         "remaining": "E independent regression, live Actions run behavior, and exhaustive needs edges beyond recorded references not yet verified. A fetched 89 source files; these are not D's own 89 scheduled fetches.",
         "prior_receipt": {
           "path": "research/coordination/repair-06-workflow-dependencies.json",
-          "sha": "85e9abd62ba57a2e57454ea5a0461b28330c954c"
+          "sha": "fcde374f55b3df59a970ec66e268fd079933718c"
         }
       },
       "B": {
