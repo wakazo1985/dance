@@ -555,7 +555,7 @@
         "run_id": null,
         "run_id_reason": "Only E can correlate scheduled run id",
         "receipt": "RECEIVED_EXECUTED_PARTIAL",
-        "operation": "D independently validated A's 100-source evidence, independently read fixed historical guard and two actual source files, built and saved graph",
+        "operation": "D fetched and parsed 6 new raw workflow sources",
         "checks": {
           "source_index_exact": true,
           "live_source_indexed": true,
@@ -569,13 +569,14 @@
           "live_guard_callers": 0
         },
         "evidence_path": "research/coordination/repair-06-workflow-dependencies.json",
-        "blob_sha": "251f0eb3c07974eae653cc7f675cc72f7803c203",
+        "blob_sha": "66f06550efc7c649281274f6b94c254353659dc2",
         "result": "PARTIAL_DEPENDENCY_GRAPH",
-        "remaining": "Indexed 99 live files; raw SHA checked. E must verify unindexed needs and Actions runtime.",
+        "remaining": "Raw coverage 6/99; next unverified paths saved",
         "prior_receipt": {
           "path": "research/coordination/repair-06-workflow-dependencies.json",
           "sha": "770dd8e9e3e85f9b29f068a49922ba0c55f018e4"
-        }
+        },
+        "raw_verified_count": 6
       },
       "B": {
         "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
