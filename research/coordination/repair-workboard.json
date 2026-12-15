@@ -180,10 +180,26 @@
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
   "instruction_gate": {
     "stage": "00",
-    "state": "pending",
+    "state": "pilot",
     "owner": "A",
     "reviewer": "E",
-    "dispatch": {},
+    "dispatch": {
+      "B": {
+        "target": ".github/workflows/stage-guard.yml",
+        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
+        "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+      },
+      "C": {
+        "target": "00-C：工程ガードの入力依存実測（06のPages合格を維持）",
+        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-C.json",
+        "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1"
+      },
+      "D": {
+        "target": "他の研究workflowの依存・重複起動",
+        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+        "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+      }
+    },
     "receipts": {
       "C": {
         "instruction_sha": null,
@@ -224,7 +240,19 @@
       "observed": "定時開始13:19:49、終了13:19:53、実修正・検査・保存なし",
       "prior_local_evidence": "research/coordination/source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json"
     },
-    "next": "AからB/C/Dへ具体指示→定時受領・実作業・検査・成果保存→Eへの固定SHA提出・独立判定→Aへの返却・受領と是正を実証する。",
-    "a_receipt": null
+    "next": "B/C/D: verify current instruction SHA and execute; E: verify real evidence and return to A. No scheduled success inferred from publication.",
+    "a_receipt": null,
+    "dispatch_authority": {
+      "role": "A",
+      "manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
+      "manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
+      "settings_snapshot": {
+        "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-settings.json",
+        "sha": "c2723124c890e0c2d8e6d601a1334ab0344036d5"
+      },
+      "source": "actual execution of publishPrepared00",
+      "settings_live_check": "not attempted here; independently verify before PASS",
+      "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d"
+    }
   }
 }
