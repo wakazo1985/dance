@@ -1,0 +1,920 @@
+{
+  "role": "A",
+  "type": "fixed100_verified_sources_A_to_D",
+  "index_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
+  "prior": {
+    "path": "research/coordination/reports/07/repair-00-A-workflow-audit-batch-03.json",
+    "sha": "ad91ec3d092506612fba26f163a849512e206f6f"
+  },
+  "batch": [
+    {
+      "path": ".github/workflows/research-03-03-contact-fit.yml",
+      "sha": "62b076af0ea9c823c1d878566783ebb82a9573a5",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-contact-fit.yml",
+      "retired": false,
+      "lines": 51,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 7,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 16,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 17,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 26,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 46,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - held-out dance classifier improvement",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-contact-fit.yml'",
+        "      - 'research/03-03-contact-fit.py'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  fit:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: dance-native-reference",
+        "          run-id: 48827839671",
+        "          github-token: ${{ github.token }}",
+        "          path: native",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: matched-dance-contact",
+        "          run-id: 49198001517",
+        "          github-token: ${{ github.token }}"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-policy.yml",
+      "sha": "9a179a47b77b5785b981be745a367db02a0592e1",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-contact-policy.yml",
+      "retired": false,
+      "lines": 62,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 7,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 16,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 58,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - explicit support and intent adapter tests",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-contact-policy.yml'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  test:",
+        "    runs-on: ubuntu-24.04",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: final-reference-audit",
+        "          run-id: 49188212530",
+        "          github-token: ${{ github.token }}",
+        "          path: reference",
+        "      - run: |",
+        "          pip install numpy==1.26.4",
+        "          python research/03-03-contact-policy.py",
+        "          python - <<'PY'",
+        "          import importlib.util,json,numpy as np,pathlib",
+        "          s=importlib.util.spec_from_file_location('policy','research/03-03-contact-policy.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-context-audit.yml",
+      "sha": "6940a0e6827ff31e120f03a6f5a763aca03d82a0",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-context-audit.yml",
+      "retired": false,
+      "lines": 151,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 66,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 145,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - paired contact context audit",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-context-audit.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-dance-contact.yml",
+      "sha": "567de48c0c4a5f2c2a603447a39131d6c905a4ae",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-dance-contact.yml",
+      "retired": false,
+      "lines": 153,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 27,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 33,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 36,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 42,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 148,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - independent dance pressure and four-region contact decisions",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-dance-contact.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  contact:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          path: pressure",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: NVIDIA/soma-retargeter",
+        "          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4",
+        "          path: soma",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: freddysae0/video2mocap",
+        "          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-fixed-candidate.yml",
+      "sha": "a8da4b57c0b965ba36691f3eee50cd8342abe798",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-fixed-candidate.yml",
+      "retired": false,
+      "lines": 101,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 95,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - fixed-input release candidate comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-fixed-candidate.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  release:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: paired-upstream-footlock",
+        "          run-id: 48810316025",
+        "          github-token: ${{ github.token }}",
+        "          repository: wakazo1985/dance",
+        "          path: fixed",
+        "      - name: Compare upstream default and prior candidate on saved inputs"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-generated-signals.yml",
+      "sha": "9b17f74bb9ccd7d487f005c3aabe297136a6c200",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-generated-signals.yml",
+      "retired": false,
+      "lines": 130,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 66,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 124,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - generated contact signal audit",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-generated-signals.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-geometry-contact.yml",
+      "sha": "a6981ddc4a9e2cfded21487bb62c35cd29f771b8",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-geometry-contact.yml",
+      "retired": false,
+      "lines": 156,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 8,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 16,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 17,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 151,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - independent mesh contact and fixed vertex tests",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-geometry-contact.yml'",
+        "      - 'research/03-03-geometry-contact.py'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  test:",
+        "    runs-on: ubuntu-24.04",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: final-reference-audit",
+        "          run-id: 49188212530",
+        "          github-token: ${{ github.token }}",
+        "          path: input",
+        "      - run: |",
+        "          pip install numpy==1.26.4 scipy==1.13.1",
+        "          mkdir -p evidence",
+        "          python - <<'PY'",
+        "          import importlib.util,itertools,json,zipfile,numpy as np"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-independent-contact-gate.yml",
+      "sha": "b0a8e141030a19f35434f513e7848a9e717a9779",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-independent-contact-gate.yml",
+      "retired": false,
+      "lines": 191,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 27,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 33,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 36,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 43,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 50,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 185,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - independent contact and release gate",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-independent-contact-gate.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  gate:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 18",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: NVIDIA/soma-retargeter",
+        "          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4",
+        "          path: soma",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          path: pressure",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: freddysae0/video2mocap",
+        "          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-native-landmarks.yml",
+      "sha": "a2122f7c416cec247be8673b27f9f322c06ef233",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-native-landmarks.yml",
+      "retired": false,
+      "lines": 111,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 27,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 36,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 106,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - native SOMA heel and toe landmark correction",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-native-landmarks.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  detect:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: NVIDIA/soma-retargeter",
+        "          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4",
+        "          path: soma",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: freddysae0/video2mocap",
+        "          ref: 484bfc5747fc546170bd8051f5c3c878e3697f28",
+        "          path: mocap",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-paired-footlock.yml",
+      "sha": "0480411e85c3a5e8b4f2593cb6d96dce78da86f3",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-paired-footlock.yml",
+      "retired": false,
+      "lines": 129,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 123,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - paired upstream foot-lock",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-paired-footlock.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  generated:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Generate continuous segments with unmodified upstream model",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-adapter.yml",
+      "sha": "6ac09972fd054cd9b8b3912883b999c1ba8514c9",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-pressure-adapter.yml",
+      "retired": false,
+      "lines": 127,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 29,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 121,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - independent contact inference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-adapter.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  compare:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: underpressure-sensor-reference",
+        "          run-id: 48793433533",
+        "          github-token: ${{ github.token }}",
+        "          path: sensor",
+        "      - uses: actions/download-artifact@v4",
+        "        with:"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-regions.yml",
+      "sha": "693687ab9f9a0ffc65f579892eb7f182ab35b72d",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-pressure-regions.yml",
+      "retired": false,
+      "lines": 89,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 27,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 84,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - measured pressure region movement",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-regions.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  reference:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          path: pressure",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          path: beat",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4"
+      ],
+      "legacy_references": []
+    }
+  ],
+  "errors": [],
+  "remaining_after_batch": [
+    ".github/workflows/research-03-03-pressure-release-reference.yml",
+    ".github/workflows/research-03-03-pressure-robustness.yml",
+    ".github/workflows/research-03-03-release-audit.yml",
+    ".github/workflows/research-03-03-release-labels.yml",
+    ".github/workflows/research-03-03-source-contact-comparison.yml",
+    ".github/workflows/research-03-04-pelvis-target-ik.yml",
+    ".github/workflows/research-03-animstudio-vrm.yml",
+    ".github/workflows/research-03-browser.yml",
+    ".github/workflows/research-03-contact-detector.yml",
+    ".github/workflows/research-03-contact-support.yml",
+    ".github/workflows/research-03-contact.yml",
+    ".github/workflows/research-03-continuous-contact.yml",
+    ".github/workflows/research-03-cross-domain.yml",
+    ".github/workflows/research-03-ecctrl.yml",
+    ".github/workflows/research-03-engines.yml",
+    ".github/workflows/research-03-generated-contact.yml",
+    ".github/workflows/research-03-human-reference.yml",
+    ".github/workflows/research-03-kimodo-vrm.yml",
+    ".github/workflows/research-03-lock.yml",
+    ".github/workflows/research-03-model.yml",
+    ".github/workflows/research-03-motion-layers.yml",
+    ".github/workflows/research-03-native.yml",
+    ".github/workflows/research-03-original-balance.yml",
+    ".github/workflows/research-03-original-ik.yml",
+    ".github/workflows/research-03-release.yml",
+    ".github/workflows/research-03-remaining.yml",
+    ".github/workflows/research-03-sole.yml",
+    ".github/workflows/research-03-stance-cause.yml",
+    ".github/workflows/research-03-stance.yml",
+    ".github/workflows/research-03-step-release.yml",
+    ".github/workflows/research-03-stepfever-audio.yml",
+    ".github/workflows/research-03-tempo-retest.yml",
+    ".github/workflows/research-03-tempo.yml",
+    ".github/workflows/research-03-toe-contact.yml",
+    ".github/workflows/research-03-variable.yml",
+    ".github/workflows/research-03-vrm-balance.yml",
+    ".github/workflows/research-03-vrm-leg-solver.yml",
+    ".github/workflows/research-03-vrm-stance-multimodel.yml",
+    ".github/workflows/research-03-vrm-stance-sole.yml",
+    ".github/workflows/research-03-vrma.yml",
+    ".github/workflows/research-03.yml",
+    ".github/workflows/research-03b.yml",
+    ".github/workflows/research-03c.yml"
+  ],
+  "not_scheduled_D": true,
+  "result": "CHECKPOINT_PASS"
+}
