@@ -643,8 +643,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-E-provenance-regression-fix-02ea498a45e1248b.json",
-        "sha": "e8f2dcc57442be020a0ec5f70b6300ef1331d2d3"
+        "path": "research/coordination/reports/07/repair-00-E-raw-checkpoint-migration-97bf7ff49d0d57ad.json",
+        "sha": "4a48ae837a6adad69dae3b5650c030e5a8be3010"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -713,39 +713,10 @@
       ],
       "last": {
         "role": "A",
-        "correction": "EXECUTED_TWO_NEW_RAW_CHECKS_AND_SAVED_CAUSE_EVIDENCE",
-        "proof_path": "research/coordination/reports/07/repair-00-A-manual-new-raw-eabbaaa0d9a926e6.json",
-        "proof_sha": "82e1cd55f6612e33f58af887119a91e97da18672",
-        "run_evidence": [
-          {
-            "role": "B",
-            "run": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc",
-            "updated_at": "2026-12-15T19:56:12.750811+00:00",
-            "fail": [
-              "new_prompt_run"
-            ],
-            "last_status": "completed"
-          },
-          {
-            "role": "C",
-            "run": "205ada87-c224-832d-b443-06896b1844d1",
-            "updated_at": "2026-12-15T19:56:15.370686+00:00",
-            "fail": [
-              "new_prompt_run"
-            ],
-            "last_status": "completed"
-          },
-          {
-            "role": "D",
-            "run": "c7ff9634-ca70-832a-8b33-2accf1080827",
-            "updated_at": "2026-12-15T19:54:11.296898+00:00",
-            "fail": [
-              "test"
-            ],
-            "last_status": "completed"
-          }
-        ],
-        "next": "D/E each perform own independent coverage; A repairs ownership-authorized causes"
+        "correction": "E_CHECKPOINT_MIGRATES_SOURCE_TRIGGER_FIELDS",
+        "proof_path": "research/coordination/reports/07/repair-00-E-raw-checkpoint-migration-97bf7ff49d0d57ad.json",
+        "proof_sha": "4a48ae837a6adad69dae3b5650c030e5a8be3010",
+        "independent": "E fresh scheduled run required"
       },
       "a_raw_progress": [
         {
