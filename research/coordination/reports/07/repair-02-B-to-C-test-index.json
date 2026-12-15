@@ -6,12 +6,12 @@
   "kind": "transport_test",
   "work_status": "UNVERIFIED",
   "run_id": null,
-  "run_id_note": "実行ID未取得",
-  "report_path": "research/coordination/reports/07/repair-02-first-call-test-B-5ef50abe5c6433c0-7303ae9445869626.md",
-  "report_blob_sha": "720bc9269f3fdbb8fe63f2c617d12dd08d4056fd",
+  "run_id_note": "初回保存を優先。実行履歴の実測IDは後続progressで記録",
+  "report_path": "research/coordination/reports/07/repair-02-first-call-test-B-2e20a94beab04890-7303ae9445869626.md",
+  "report_blob_sha": "c6467f36bb4df55fff82e843fc39f337994b8284",
   "input_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24",
-  "previous_report_path": "research/coordination/reports/07/20261215-repair-02-B-to-C-transport-test.md",
-  "previous_report_blob_sha": "f124f41e5cfd4a8baba597274dbfa96ba34c86df",
+  "previous_report_path": "research/coordination/reports/07/repair-02-first-call-test-B-5ef50abe5c6433c0-7303ae9445869626.md",
+  "previous_report_blob_sha": "720bc9269f3fdbb8fe63f2c617d12dd08d4056fd",
   "work_report_path": "research/coordination/reports/01/20261215-A-repair02-inline-progress-to-B.md",
   "work_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24"
 }
