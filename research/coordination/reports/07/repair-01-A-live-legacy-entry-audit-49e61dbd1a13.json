@@ -1277,23 +1277,205 @@
       ],
       "callers": [],
       "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-native.yml",
+      "sha": "be21cd814233ea839f62d16b21809849e4d8826b",
+      "retired": false,
+      "name": "name: Research 03 - remaining native and evaluation functions",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-native.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-original-balance.yml",
+      "sha": "399edbdda8508270cde51ec413f4d4d854d6b04e",
+      "retired": false,
+      "name": "name: Research 03 - original full balance algorithm comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-original-balance.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-original-ik.yml",
+      "sha": "df6bb059e2463a0eda73555d0136a4529ec7e282",
+      "retired": false,
+      "name": "name: Research 03 - original footlock and editor IK",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-original-ik.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-release.yml",
+      "sha": "76c0bca7f1c6f0d1ed03ce25f7485bad02d96369",
+      "retired": false,
+      "name": "name: Research 03 - footlock release comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-release.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-remaining.yml",
+      "sha": "8c9ca4db2d2bc5d4ca28142a70b07063014c3239",
+      "retired": false,
+      "name": "name: Research 03 - additional source execution",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-remaining.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-sole.yml",
+      "sha": "9f1e589aa71d4cdc003858d2971474fbb248cc1d",
+      "retired": false,
+      "name": "name: Research 03 - shoe mesh and rendered poses",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-sole.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-stance-cause.yml",
+      "sha": "30dd974acfad0f752fc784e1e782ee035bf78887",
+      "retired": false,
+      "name": "name: Research 03 - stance root cause isolation",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stance-cause.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-stance.yml",
+      "sha": "805c50974f1653a30633fd48326fd09e83b429f1",
+      "retired": false,
+      "name": "name: Research 03 - stance width and front side reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stance.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-step-release.yml",
+      "sha": "78c84a195ee4b935c37a90c9fcc473cddede0783",
+      "retired": false,
+      "name": "name: Research 03 - intentional step release",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-step-release.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-stepfever-audio.yml",
+      "sha": "42a62311c240723a5f2b96ce4dccbcc37c2f8445",
+      "retired": false,
+      "name": "name: Research 03 - actual Web Audio playback",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-stepfever-audio.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-tempo-retest.yml",
+      "sha": "5d4e75ccdc612149463f0dac9ce3981546c1e06a",
+      "retired": false,
+      "name": "name: Research 03 - expanded tempo footlock retest",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-tempo-retest.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-tempo.yml",
+      "sha": "c56b64773c3234dbc9b21c1f20e84b04c854b5fc",
+      "retired": false,
+      "name": "name: Research 03 - expanded tempo generation",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-tempo.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-toe-contact.yml",
+      "sha": "2c34bf861f186dc3a9ecf8aeb11fa20989711547",
+      "retired": false,
+      "name": "name: Research 03 - toe contact comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-toe-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-native.yml",
-    ".github/workflows/research-03-original-balance.yml",
-    ".github/workflows/research-03-original-ik.yml",
-    ".github/workflows/research-03-release.yml",
-    ".github/workflows/research-03-remaining.yml",
-    ".github/workflows/research-03-sole.yml",
-    ".github/workflows/research-03-stance-cause.yml",
-    ".github/workflows/research-03-stance.yml",
-    ".github/workflows/research-03-step-release.yml",
-    ".github/workflows/research-03-stepfever-audio.yml",
-    ".github/workflows/research-03-tempo-retest.yml",
-    ".github/workflows/research-03-tempo.yml",
-    ".github/workflows/research-03-toe-contact.yml",
     ".github/workflows/research-03-variable.yml",
     ".github/workflows/research-03-vrm-balance.yml",
     ".github/workflows/research-03-vrm-leg-solver.yml",
