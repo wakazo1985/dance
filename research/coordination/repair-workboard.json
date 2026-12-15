@@ -114,18 +114,28 @@
     },
     {
       "target": "他の研究workflowの依存・重複起動",
-      "owner": "D",
+      "owner": "A",
       "write_paths": [
         "research/coordination/repair-06-workflow-dependencies.json"
       ],
       "action": "100研究workflowの実定義を既存監査・固定treeから確認。stage-guardのworkflow_call/dispatch/依存を抽出し、重複起動の具体箇所と影響を特定。許可範囲内で個別ファイル修正が必要ならAへ根拠と対象を共有し、自己の割当済み範囲の実証を先行。 前回のコード検索4件は結果0件のため反復禁止。既存固定tree・監査のファイル一覧から実パスを得て、fetch_fileで実定義を分割取得する。取得済み分は固有証拠へ逐次保存し、未取得範囲から再開。",
       "acceptance": "参照元・依存グラフ・修正候補・変更前後の起動条件検証。B/Cのファイルに書かず必要な追加対象はAの割当更新後。",
       "dependencies": [],
-      "state": "needs_fix",
-      "claim": null,
+      "state": "working",
+      "claim": "A-direct-D-index-bb951deda0df",
       "attempt": 1,
       "evidence": [],
-      "independent": null
+      "independent": null,
+      "direct_transfer": {
+        "previous": {
+          "owner": "D",
+          "state": "needs_fix",
+          "claim": null
+        },
+        "source_board_sha": "bb951deda0dfc707184697b53e371e8b9bf2270d",
+        "reason": "D 2-item repeats omitted full indexed needs/trigger analysis",
+        "source_index_sha": "1ec399f6f978875a651d5d4436bf41433e858510"
+      }
     }
   ],
   "receipts": {},
