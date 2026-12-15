@@ -692,7 +692,7 @@
         "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
       },
       "B": {
-        "path": "research/coordination/reports/07/repair-00-B-live-regression-6569e4e0911077b9.json",
+        "path": "research/coordination/reports/07/repair-00-B-live-regression-6527e2429c41b08a.json",
         "sha": "e205b88b6fb583d5b0f2e0a0e8300054e0ec68fe",
         "result": "PASS_LIVE_REGRESSION",
         "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
