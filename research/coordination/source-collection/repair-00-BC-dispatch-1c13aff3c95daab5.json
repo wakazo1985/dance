@@ -1,0 +1,27 @@
+{
+  "role": "A",
+  "dispatch": {
+    "B": {
+      "target": "00-B：A直接修正後の実定時・固定入力検証",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "target": "00-C：修正後の必須入力と起動条件の実検査",
+      "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "previous_manifest": "research/coordination/source-collection/repair-00-B-direct-verification-c640ce5ea51d-manifest.json",
+  "previous_manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5",
+  "correction_evidence": {
+    "path": "research/coordination/reports/07/repair-00-BC-runtime-correction-1c13aff3c95daab5.json",
+    "sha": "82bebf6dadac8cc2e598fc6d26dc72bed1dfb462"
+  },
+  "preserved": "B/D unchanged; C old receipt preserved as historical evidence"
+}
