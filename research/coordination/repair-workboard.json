@@ -282,6 +282,13 @@
       "settings_sha": "cbeb6ff73464abb1d1398d9af51e6d449d25aeda",
       "contract_sha": "740d4fa63f0ea6d9879342cc6530cdac0af83f14",
       "assistant_model_changes": 0
+    },
+    {
+      "event": "A_BC_runtime_correction",
+      "evidence_path": "research/coordination/reports/07/repair-00-BC-runtime-correction-1c13aff3c95daab5.json",
+      "evidence_sha": "82bebf6dadac8cc2e598fc6d26dc72bed1dfb462",
+      "manifest_sha": "96f30c9ee04a9b4a761e5654223e175261d266e6",
+      "settings_sha": "485f2dd4116d93c947054287f1c1bd85380b5cbd"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -297,9 +304,9 @@
         "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
       },
       "C": {
-        "target": "00-C：工程ガードの入力依存実測（06のPages合格を維持）",
-        "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-C.json",
-        "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1"
+        "target": "00-C：修正後の必須入力と起動条件の実検査",
+        "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+        "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
       },
       "D": {
         "target": "他の研究workflowの依存・重複起動",
@@ -552,7 +559,7 @@
       "observed": "定時開始13:19:49、終了13:19:53、実修正・検査・保存なし",
       "prior_local_evidence": "research/coordination/source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json"
     },
-    "next": "B executes new fixed-SHA verification in first registered code; C/D prior authorized work remains; E independently validates all results and A direct correction.",
+    "next": "B fixed-input regression; C current trigger regression; D current inventory; E independent verification.",
     "a_receipt": {
       "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
       "decision": "FAIL",
@@ -562,21 +569,23 @@
     },
     "dispatch_authority": {
       "role": "A",
-      "manifest_path": "research/coordination/source-collection/repair-00-B-direct-verification-c640ce5ea51d-manifest.json",
-      "manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5",
+      "manifest_path": "research/coordination/source-collection/repair-00-BC-dispatch-1c13aff3c95daab5.json",
+      "manifest_sha": "96f30c9ee04a9b4a761e5654223e175261d266e6",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-user-model-selection-a7870efa74462c24.json",
-        "sha": "cbeb6ff73464abb1d1398d9af51e6d449d25aeda"
+        "path": "research/coordination/reports/07/repair-00-BC-authority-1c13aff3c95daab5.json",
+        "sha": "485f2dd4116d93c947054287f1c1bd85380b5cbd"
       },
       "source": "A direct workflow repair and B deterministic fixed-input scheduled proof",
-      "settings_live_check": "User-selected gpt-6-sol / ultra confirmed on A-E; A prompt updated only to remove obsolete model gate; current contract and snapshot read back. Independent verification pending.",
+      "settings_live_check": "B/C actual saved prompts read back; user-selected model, effort and cadence unchanged; scheduled execution pending",
       "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d",
       "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
       "previous_settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-current-authority-settings-49e61dbd1a139454.json",
-        "sha": "05b3244fa2e608355032b3621e21cdcbec2d0bf8"
-      }
+        "path": "research/coordination/reports/07/repair-00-user-model-selection-a7870efa74462c24.json",
+        "sha": "cbeb6ff73464abb1d1398d9af51e6d449d25aeda"
+      },
+      "previous_manifest_path": "research/coordination/source-collection/repair-00-B-direct-verification-c640ce5ea51d-manifest.json",
+      "previous_manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5"
     },
     "e_checkpoint": {
       "path": "research/coordination/reports/07/repair-runtime-v2-E-843d169659e70524.json",
