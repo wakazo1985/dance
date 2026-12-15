@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "date_jst": "2026-12-15",
+  "scope": "制作手順・自動再生・ロードマップ・指示重複の継続最適化",
+  "baseline": {
+    "roadmap_sha": "daedd36171c983bef206df2e8f67978588ab6080",
+    "production_roadmap_sha": "4299ce330cbb231676a95faef10232b8f2a2cca8",
+    "workboard_sha": "6dc350a8a66ded98acaf2fe2e2fe330884a3d80b",
+    "rules_sha": "55254399d988d0961f249af56b3e703e29541baa",
+    "optimization_sha": "f310681e50c059938775b39dff4b60aa22a0eb2f",
+    "task_prompts": [
+      {
+        "id": "Automation_5972140707508191b360a8aab4c6544a",
+        "title": "STEP DRIVE 修正専用E｜独立検証",
+        "characters": 3735,
+        "enabled": true
+      },
+      {
+        "id": "Automation_cf5a321950808191818f5a1bbbd2a754",
+        "title": "STEP DRIVE 修正専用D｜実行",
+        "characters": 3706,
+        "enabled": true
+      },
+      {
+        "id": "Automation_d7eb5290e5a88191adb7958d88c4e591",
+        "title": "STEP DRIVE 修正専用C｜実行",
+        "characters": 3706,
+        "enabled": true
+      },
+      {
+        "id": "Automation_3c19671c6f288191bd6027a3aede3feb",
+        "title": "STEP DRIVE 修正専用B｜実行",
+        "characters": 3706,
+        "enabled": true
+      },
+      {
+        "id": "Automation_bd5a1f110394819188d70469772a4cea",
+        "title": "STEP DRIVE 修正専用A｜統括・実行",
+        "characters": 3736,
+        "enabled": true
+      }
+    ],
+    "total_prompt_characters": 18589,
+    "actual_scheduled_efficiency": null,
+    "independent_verified_effect": null
+  },
+  "records": [
+    {
+      "category": "指示削減",
+      "query": "AGENTS.md context files coding agents empirical study evaluating context files software engineering agents unnecessary instructions",
+      "title": "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?",
+      "url": "https://arxiv.org/abs/2602.11988",
+      "source_type": "論文",
+      "finding": "不要な要求を記述するコンテキストファイルは課題を難しくするとの実証。必要最小限の人間記述要求を推奨。",
+      "application": "同一規則をタスク本文、作業台帳、ロードマップ、過去報告に重複掲載せず、現行正本に集約。削除前後で必要条件を対応付け回帰検査。",
+      "status": "既存の一元化に根拠追加。さらに短縮する効果は未実証。"
+    },
+    {
+      "category": "指示削減",
+      "query": "site.anthropic.com effective context engineering AI agents just in time context compaction",
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "source_type": "開発者技術記事",
+      "finding": "文脈量を無制限に増やさず、高信号の必要情報を適時取得する方針。",
+      "application": "短いタスク本文から現行規則・担当割当・必要な固定成果を取得。旧報告は証拠として必要時に読む。",
+      "status": "既存初回処理・短縮指示に対応。出力量と再開成功率の改善は未実証。"
+    },
+    {
+      "category": "制作手順・再開",
+      "query": "site.anthropic.com engineering effective harnesses long running agents progress file",
+      "title": "Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "source_type": "実装事例",
+      "finding": "セッション間の進捗ファイル・Gitコミット・小さな実作業・動作試験で継続性を確保する方法。",
+      "application": "実装・検査・保存を小単位で実行、固定SHAと残件を共有台帳から再開。",
+      "status": "適用中、実定時検証未完了。"
+    },
+    {
+      "category": "タスク運用",
+      "query": "multi agent coding workflow coordination empirical study task decomposition duplicate work verification agents shared state",
+      "title": "Coordinating Agents on a Shared Git Workspace",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.18",
+      "source_type": "ESEM 2026 実証研究",
+      "finding": "自然言語の個別連絡だけでなく、コミット・状態遷移・試験結果・エラーを観測する共有作業方式を調査。",
+      "application": "同一修正番号内で非競合分担、成果と失敗条件をSHAで共有、独立検証で確定。",
+      "status": "既存台帳採用済み、STEP DRIVEでの効率比較未完了。"
+    },
+    {
+      "category": "タスク運用",
+      "query": "multi agent coding workflow coordination empirical study task decomposition duplicate work verification agents shared state",
+      "title": "When Agents Coordinate: Measuring Coordination in Multi-Agent AI Coding",
+      "url": "https://arxiv.org/abs/2608.16801",
+      "source_type": "プレプリント",
+      "finding": "共有ファイルはメッセージ中心の課題で通信量を減らせるが、調整手段自体が余分な負担となる条件もある。",
+      "application": "重複報告を増やさず既存台帳・実証記録を再利用。共有台帳への書込み回数・競合・実成果/時間を比較。",
+      "status": "候補、効果を外挿しない。"
+    },
+    {
+      "category": "ロードマップ",
+      "query": "site.dora.dev capabilities working in small batches value stream mapping",
+      "title": "Value stream mapping for software delivery",
+      "url": "https://dora.dev/guides/value-stream-management/",
+      "source_type": "技術実務ガイド",
+      "finding": "制作の開始から価値提供までの流れを可視化し、待ちや摩擦を特定する方法。",
+      "application": "16工程の依存・入力・成果・検査を対照し、同一成果の再取得・再測定・不要待機を抽出。品質条件を維持し、重複手順の統合案を具体的差分と実証で残す。",
+      "status": "調査開始、制作正本の変更未実施。"
+    },
+    {
+      "category": "自動再生",
+      "query": "site.help.openai.com scheduled tasks ChatGPT limitations tasks schedule",
+      "title": "Scheduled tasks in ChatGPT",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "source_type": "公式仕様",
+      "finding": "指定時刻から前後5分の開始差があり得る。会話の長さ制限後は次回報告が新規チャットになる場合がある。",
+      "application": "時刻やチャット内記憶を唯一の依存条件にせず、GitHub固定成果と実runを照合する。",
+      "status": "既存採用、実定時検証未完了。"
+    }
+  ],
+  "notes": "参照研究の効果を本プロジェクトの測定値として扱わない。新規の根拠・実変更・試験・採否は同じ形式で追記する。未確認の測定はnull。旧タスクと製品品質基準を維持。"
+}
