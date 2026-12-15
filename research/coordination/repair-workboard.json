@@ -606,8 +606,8 @@
     },
     "independent": {
       "reviewer": "E",
-      "path": "research/coordination/reports/07/repair-00-E-independent-b4ecef10eff075cb.json",
-      "blob_sha": "ac5df2de2562c6fe50bbfaef745ad799716ac18d",
+      "path": "research/coordination/reports/07/repair-00-E-independent-b18e6d3dc34cd524.json",
+      "blob_sha": "3ad5d491062a218a8a7d58171135dfbb41e94348",
       "result": "FAIL",
       "reviews": {
         "B": {
@@ -674,10 +674,10 @@
       }
     },
     "e_checkpoint": {
-      "path": "research/coordination/reports/07/repair-00-E-independent-b4ecef10eff075cb.json",
-      "blob_sha": "ac5df2de2562c6fe50bbfaef745ad799716ac18d",
+      "path": "research/coordination/reports/07/repair-00-E-independent-b18e6d3dc34cd524.json",
+      "blob_sha": "3ad5d491062a218a8a7d58171135dfbb41e94348",
       "result": "FAIL",
-      "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",\"8a38b6f65904651ab14546309a88f819a57d0d01\"],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"6f38f1bd5843ad70ccc2f84c61c0911f7076e749\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"b63ecb8e248ba92c61607c8084568aa7d316ad86\"]]"
+      "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",\"8a38b6f65904651ab14546309a88f819a57d0d01\"],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"6f38f1bd5843ad70ccc2f84c61c0911f7076e749\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"770dd8e9e3e85f9b29f068a49922ba0c55f018e4\"]]"
     },
     "a_source_spotcheck": {
       "path": "research/coordination/reports/07/repair-00-A-spotcheck-71714d542c7ddf5b.json",
