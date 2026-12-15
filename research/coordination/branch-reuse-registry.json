@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "scope": "管理上の再利用台帳。新規着手・統合許可ではない。",
+  "main_audit_base": "e436c1b60f81625ddb1177fa7247def95cc245bd",
+  "production_stage": "01",
+  "production_status": "UNVERIFIED",
+  "branches": [
+    {
+      "name": "main",
+      "sha": "e436c1b60f81625ddb1177fa7247def95cc245bd",
+      "disposition": "BASELINE",
+      "index": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
+      "avatar": "7949e7015e05effa81d2389e40258622e0737e64"
+    },
+    {
+      "name": "work/ddr",
+      "sha": "25671b539cb06aad363d601ec3498509abfdaaea",
+      "ahead": 17,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/ddr/",
+        "tests/features/ddr/"
+      ],
+      "disposition": "REUSE_CANDIDATE_LOCAL_PASS",
+      "files": [
+        {
+          "path": "features/ddr/avatar-state.mjs",
+          "sha": "7f17de1849957986bdb1e9015306d8d29a48ff77"
+        },
+        {
+          "path": "features/ddr/event-consumer.mjs",
+          "sha": "8dc38f0784627e906df3db87573bfbebc3d17bc8"
+        },
+        {
+          "path": "features/ddr/runtime.mjs",
+          "sha": "0dd1d45ba40357de5909b5845dab3338585c72f5"
+        },
+        {
+          "path": "features/ddr/session.mjs",
+          "sha": "f558900ac0f383e84166cf79f156382424dc3e76"
+        },
+        {
+          "path": "tests/features/ddr/C-P01-B-01-browser-mixed-oracle-results.json",
+          "sha": "ea56e3b64a3ce1f907e674d8f495868e0905c931"
+        },
+        {
+          "path": "tests/features/ddr/C-P01-B-01-browser-runtime-results.json",
+          "sha": "ed49c05c4433652fb853a0aa83ce93dbe701e168"
+        },
+        {
+          "path": "tests/features/ddr/C-P01-B-01-runtime-results.json",
+          "sha": "e57e27f602c5df834f6e1a5a159028df088e3487"
+        },
+        {
+          "path": "tests/features/ddr/C-P01-B-01-runtime-window-results.json",
+          "sha": "f4f77540a94c37ea8af30d4f34b7846a92b81631"
+        },
+        {
+          "path": "tests/features/ddr/avatar-state.test.mjs",
+          "sha": "6fca0e3e64c007cd967beef2ca02f67d4b58b737"
+        },
+        {
+          "path": "tests/features/ddr/b-browser-audio-clock.py",
+          "sha": "bf1b0b083107b27c09fc82f20b59730e7ef4657d"
+        },
+        {
+          "path": "tests/features/ddr/b-live-offset-mixed-input.test.mjs",
+          "sha": "7d79d39a081f2acece5a06c77a3fe79c939514b4"
+        },
+        {
+          "path": "tests/features/ddr/b-mixed-combo-oracle.test.mjs",
+          "sha": "ae36121a75d23cffa4d7f9e4828dff5a3afbfdf3"
+        },
+        {
+          "path": "tests/features/ddr/browser-event-consumer.py",
+          "sha": "9cfb37a873e262a95ad16e06167a1f142cd1ea3b"
+        },
+        {
+          "path": "tests/features/ddr/c-browser-mixed-oracle.py",
+          "sha": "186ebb71de9059af4293c235486ae7f2e58768ca"
+        },
+        {
+          "path": "tests/features/ddr/c-browser-runtime.py",
+          "sha": "93fcf3601756f6f19b42f4ea995eb6782b260e1b"
+        },
+        {
+          "path": "tests/features/ddr/c-runtime-window.test.mjs",
+          "sha": "15ff3b4d69ca2700b4519ebdacd6c7dcec789149"
+        },
+        {
+          "path": "tests/features/ddr/d-independent-avatar-events.test.mjs",
+          "sha": "e53f1399e2c2ecf85d60ffe5e0113e5e4438f723"
+        },
+        {
+          "path": "tests/features/ddr/ddr-150bpm-sample-order-diagnostic.test.mjs",
+          "sha": "3fe1372a8b271bf54d901a5b8157022e3382d931"
+        },
+        {
+          "path": "tests/features/ddr/event-consumer.test.mjs",
+          "sha": "f1dafd386f966d8f9971179100e7cc997a19e182"
+        },
+        {
+          "path": "tests/features/ddr/runtime.test.mjs",
+          "sha": "9f56d514456b904de23d27ccc57217c1ea653394"
+        },
+        {
+          "path": "tests/features/ddr/sampled-deadline-contract.test.mjs",
+          "sha": "5371d0a8fc245cde2355d5fb9ecc087daabe08b5"
+        },
+        {
+          "path": "tests/features/ddr/session.test.mjs",
+          "sha": "f04363d105aaaaddf228138405642b38d8e30a28"
+        }
+      ],
+      "dependency": "session → avatar-state/runtime → event-consumer; actual main avatar consumer contract; audio context/master/buffer",
+      "stages": [
+        "05",
+        "08"
+      ],
+      "evidence": "既存隔離ブラウザ45/45、混合15/15・nominal14/15、窓回帰15/15、今回15/15・2196イベント",
+      "remaining": "実製品接続、ホールド、物理入力、VRM、同時押しnoteTime、独立品質"
+    },
+    {
+      "name": "work/ui",
+      "sha": "b8d56f1be3d81f65689e96c388f1ee082a97b3b7",
+      "ahead": 7,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/ui/",
+        "tests/features/ui/"
+      ],
+      "files": [
+        {
+          "path": "features/ui/title-screen-demo.html",
+          "sha": "165746ab25d1add44a0fd6fb8e7939972576042c"
+        },
+        {
+          "path": "features/ui/title-screen.mjs",
+          "sha": "29ac7814f425c6468ed70b33d8c44cb763716bc8"
+        },
+        {
+          "path": "tests/features/ui/title-return-browser.py",
+          "sha": "42981e996338b2f05944bda0241dc2130dab8de4"
+        },
+        {
+          "path": "tests/features/ui/title-screen-browser.py",
+          "sha": "04a799f8892049ccad0ec6941f8714eabccab364"
+        }
+      ],
+      "disposition": "REUSE_CANDIDATE_UNVERIFIED_LATEST",
+      "stages": [
+        "03",
+        "10"
+      ],
+      "dependency": "same-origin iframe, main DOM controls/status, stepDriveState and start",
+      "evidence": "旧版9/9 DOM・4/4合成iframe。最新版は構文・契約確認のみ。最新版ブラウザ合格の撤回記録4b70a6a81f83b707e918ceff8a0d4306c4767f93",
+      "remaining": "最新戻る・音源エラーのブラウザ検査、実ゲーム統合、視認性"
+    },
+    {
+      "name": "fix/grounded-dance-prototype",
+      "sha": "8b047c1555df7f924cfcc97f36c19d197fa37850",
+      "ahead": 16,
+      "behind": 438,
+      "ancestor": "058e043c5c9ef58849a2e457824fc8e3b22cfe08",
+      "files": [
+        {
+          "path": ".github/workflows/prototype-grounded.yml",
+          "sha": "e6858e643b3b51901fa31382bbbfcda157f86114"
+        },
+        {
+          "path": ".github/workflows/prototype-integration.yml",
+          "sha": "91fec9737a7f0ae948a5e0663ebf4cfc68058d28"
+        },
+        {
+          "path": "avatar.js",
+          "sha": "6a1c95a59e3bd9b820110c0e1188a8a44b35d4f0"
+        },
+        {
+          "path": "index.html",
+          "sha": "5a4c2563a8ac89a839fcdef40ecd06c9ec001930"
+        },
+        {
+          "path": "motion-engine.js",
+          "sha": "8c7ad2702bb1d9c6c28e0977811b1252f2f439ce"
+        },
+        {
+          "path": "tests/motion-engine.mjs",
+          "sha": "75d41c55139534cf641eb7a2f68bb1f7505cbfe9"
+        }
+      ],
+      "disposition": "HOLD_INCOMPATIBLE",
+      "stages": [
+        "07",
+        "08"
+      ],
+      "dependency": "motionbricks/worker.js欠落。実推論未検証。DDR noteTime欠落でresolveRowが異なる実入力時刻を分離",
+      "evidence": "mock worker 29 assertion PASS。保護本体と旧workflowを混ぜない。"
+    },
+    {
+      "name": "work/audio",
+      "sha": "b13be88898c502ece6b8449241b816d65eea924a",
+      "ahead": 1,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/audio/",
+        "tests/features/audio/"
+      ],
+      "disposition": "NO_BRANCH_UNIQUE_PRODUCT_IMPLEMENTATION",
+      "files": []
+    },
+    {
+      "name": "work/motion",
+      "sha": "b13be88898c502ece6b8449241b816d65eea924a",
+      "ahead": 1,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/motion/",
+        "tests/features/motion/"
+      ],
+      "disposition": "NO_BRANCH_UNIQUE_PRODUCT_IMPLEMENTATION",
+      "files": []
+    },
+    {
+      "name": "work/perf",
+      "sha": "b13be88898c502ece6b8449241b816d65eea924a",
+      "ahead": 1,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/perf/",
+        "tests/features/perf/"
+      ],
+      "disposition": "NO_BRANCH_UNIQUE_PRODUCT_IMPLEMENTATION",
+      "files": []
+    },
+    {
+      "name": "work/vrm",
+      "sha": "b13be88898c502ece6b8449241b816d65eea924a",
+      "ahead": 1,
+      "behind": 128,
+      "ancestor": "0e4d83a5634084b59c16fd80d42daa0953eff9ae",
+      "owner": [
+        "features/vrm/",
+        "tests/features/vrm/"
+      ],
+      "disposition": "NO_BRANCH_UNIQUE_PRODUCT_IMPLEMENTATION",
+      "files": []
+    }
+  ],
+  "evidence": {
+    "path": "research/coordination/repair-05-reuse-test-results.json",
+    "sha": "8f9ddbb581d8f0cdef64a9c217f39afad1c52af6"
+  },
+  "rules": [
+    "全枝の現行基準・所有を保持。枝のmerge/rebase/delete禁止。",
+    "正式割当と現行16工程の順序に従う。今は01。",
+    "旧指示、保護本体、旧workflowは流用しない。",
+    "再利用時に実ファイルの固定SHAを照合し必要な未検証を解消。",
+    "既存不合格・撤回・独立真値未検証を維持。"
+  ]
+}
