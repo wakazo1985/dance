@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "role": "A",
+  "type": "compact_runner_current_authority",
+  "dispatch": {
+    "B": {
+      "target": "00-B：A直接修正後の実定時・固定入力検証",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "target": "00-C：修正後の必須入力と起動条件の実検査",
+      "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "previous_manifest": {
+    "path": "research/coordination/source-collection/repair-00-BC-dispatch-1c13aff3c95daab5.json",
+    "sha": "96f30c9ee04a9b4a761e5654223e175261d266e6"
+  },
+  "current_contract_sha": "c8aa59c6096a3bf615e084ffd0d5ab98d7691843",
+  "role_controls": {
+    "B": {
+      "id": "6b20be5450f48191b03f2f9ab27ada4a",
+      "runner": "runBDirectVerification",
+      "prior_chars": 20902,
+      "current_chars": 7648
+    },
+    "C": {
+      "id": "6b20be71f9a08191a8b77ffe303f1552",
+      "runner": "runCTriggerVerification",
+      "prior_chars": 19986,
+      "current_chars": 7232
+    }
+  },
+  "model_preserved": "gpt-6-sol",
+  "reasoning_effort_preserved": "ultra",
+  "results": [
+    {
+      "role": "A",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "changed_prompt": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra"
+    },
+    {
+      "role": "B",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "changed_prompt": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra"
+    },
+    {
+      "role": "C",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "changed_prompt": true,
+      "model": "gpt-6-sol",
+      "effort": "ultra"
+    },
+    {
+      "role": "D",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "changed_prompt": false,
+      "model": "gpt-6-sol",
+      "effort": "ultra"
+    },
+    {
+      "role": "E",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "changed_prompt": false,
+      "model": "gpt-6-sol",
+      "effort": "ultra"
+    }
+  ],
+  "prior_snapshot": {
+    "path": "research/coordination/reports/07/repair-00-BC-authority-1c13aff3c95daab5.json",
+    "sha": "485f2dd4116d93c947054287f1c1bd85380b5cbd"
+  },
+  "scheduled_run_success": "not asserted",
+  "independent_review": "E required",
+  "reference_docs": [
+    "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+    "https://docs.github.com/en/rest/repos/contents",
+    "https://docs.temporal.io/durable-execution"
+  ]
+}
