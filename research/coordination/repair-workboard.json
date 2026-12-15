@@ -703,6 +703,18 @@
       "validation_path": "research/coordination/reports/07/repair-00-autonomy-final-regression-d4fda797b9657edd.json",
       "validation_sha": "d0bddbd0cf29f0c65d7ee5c928f275a1ff5e7d8d",
       "result": "LOCAL_MOCK_PASS_NEW_SCHEDULED_PROOF_PENDING"
+    },
+    "a_autonomy": {
+      "sampled": [
+        ".github/workflows/research-03-01-footskate-retry.yml"
+      ],
+      "last": {
+        "role": "D",
+        "proof_path": "research/coordination/reports/07/repair-00-A-raw-4c1f74f9dccf423a.json",
+        "proof_sha": "06f7ec047a51be98942775fb5da58d77c717c80c",
+        "correction": "RAW_SOURCE_CHECK",
+        "independent": "E required"
+      }
     }
   },
   "runtime_incidents": {
