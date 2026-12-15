@@ -1,0 +1,127 @@
+{
+  "rules_sha": "43ff80c192880338c0746dfc2f7626cc9b18c8f4",
+  "prior_rules_sha": "b03d00444cee03a64fa66776088a2a3403291f25",
+  "board_sha": "be2f5573f429a555e6f93b09b28c5f637939cc2d",
+  "snapshot_sha": "142ff605919a50ffc77710ee3d49d5dc9032cb74",
+  "tests": [
+    {
+      "mode": "normal",
+      "pass": true,
+      "operations": 17,
+      "state": "pilot",
+      "incidents": 0,
+      "live_checks": {
+        "B": {
+          "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+          "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "matched"
+        },
+        "C": {
+          "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+          "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "not attempted in this block"
+        },
+        "D": {
+          "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+          "task_id": "6b20be7dba1881919dae0774fc443287",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "matched"
+        }
+      }
+    },
+    {
+      "mode": "404",
+      "pass": true,
+      "operations": 17,
+      "state": "pilot",
+      "incidents": 2,
+      "live_checks": {
+        "B": {
+          "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+          "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "unavailable"
+        },
+        "C": {
+          "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+          "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "not attempted in this block"
+        },
+        "D": {
+          "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+          "task_id": "6b20be7dba1881919dae0774fc443287",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "unavailable"
+        }
+      }
+    },
+    {
+      "mode": "mismatch",
+      "pass": true,
+      "operations": 17,
+      "state": "pending",
+      "incidents": 1,
+      "live_checks": {
+        "B": {
+          "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+          "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "mismatch"
+        },
+        "C": {
+          "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+          "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "not attempted in this block"
+        },
+        "D": {
+          "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+          "task_id": "6b20be7dba1881919dae0774fc443287",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "ultra",
+          "corrected_bootstrap": true,
+          "settings_source": "actual saved before/after interactive verification",
+          "live_check": "matched"
+        }
+      }
+    }
+  ],
+  "settings": {
+    "id": "6b20b6163f78819187693dc87f51bfa6",
+    "model_before": "gpt-6.3-astra",
+    "model_after": "gpt-6.3-astra",
+    "effort_before": "ultra",
+    "effort_after": "ultra",
+    "nonprompt_unchanged": true,
+    "prompt_exact": true
+  },
+  "result": "LOCAL_MOCK_AND_LIVE_SETTINGS_PASS_ONLY",
+  "scheduled_verified": false
+}
