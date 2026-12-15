@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "role": "D",
+  "target": "他の研究workflowの依存・重複起動",
+  "source_inventory": "A-direct-89 plus D-prior-11",
+  "source_A": {
+    "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json",
+    "sha": "1ec399f6f978875a651d5d4436bf41433e858510"
+  },
+  "source_D_prior": {
+    "path": "research/coordination/reports/07/repair-runtime-v2-D-94b954e78e837184.json",
+    "sha": "fdb2b312dc8998374531dbd206f5d5633034449c"
+  },
+  "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+  "board_input_sha": "e690ebd37191c7029540cb161c3d9338a3ca011b",
+  "total": 100,
+  "verified_index": 100,
+  "live_workflows": 99,
+  "retired_workflows": [
+    ".github/workflows/research-03-04-pelvis-target-ik.yml"
+  ],
+  "direct_D_sha_spotchecks": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "expected": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "actual": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03c.yml",
+      "expected": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
+      "actual": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
+      "match": true,
+      "needs": []
+    }
+  ],
+  "workflow_call_edges": [],
+  "live_old_stage_references": [],
+  "source_verified": true,
+  "limitations": "E independent regression, live Actions run behavior, and exhaustive needs edges beyond recorded references not yet verified. A fetched 89 source files; these are not D's own 89 scheduled fetches.",
+  "result": "PARTIAL_DEPENDENCY_GRAPH"
+}
