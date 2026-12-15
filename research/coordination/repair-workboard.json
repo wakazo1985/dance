@@ -641,8 +641,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-autonomy-verified-settings-fef2139a76b09f27.json",
-        "sha": "bebebcc7353b09c438c107c22cc1488c231150f3"
+        "path": "research/coordination/reports/07/repair-00-autonomy-final-settings-d4fda797b9657edd.json",
+        "sha": "a063656b71a371f6e153fa4c7c5f68196ad8c038"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -650,8 +650,8 @@
       "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
       "previous_settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-autonomy-five-role-settings-7870455e484431af.json",
-        "sha": "c1d9dbc92c36e5d9b54add58e13ac2bd2f5f0d43"
+        "path": "research/coordination/reports/07/repair-00-autonomy-verified-settings-fef2139a76b09f27.json",
+        "sha": "bebebcc7353b09c438c107c22cc1488c231150f3"
       },
       "previous_manifest_path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
       "previous_manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb",
@@ -692,11 +692,11 @@
     "autonomy_role_validation": {
       "role_contract_path": "research/coordination/repair-00-autonomous-role-contract.md",
       "role_contract_sha": "7ba36f8b68b7fb18ad93d216c8995b890681319a",
-      "snapshot_path": "research/coordination/reports/07/repair-00-autonomy-verified-settings-fef2139a76b09f27.json",
-      "snapshot_sha": "bebebcc7353b09c438c107c22cc1488c231150f3",
-      "validation_path": "research/coordination/reports/07/repair-00-autonomy-execution-validation-fef2139a76b09f27.json",
-      "validation_sha": "35a8b4a17464fe17b7523bf7016ac77fa4609e83",
-      "result": "LOCAL_MOCK_PASS_REAL_SCHEDULE_UNVERIFIED"
+      "snapshot_path": "research/coordination/reports/07/repair-00-autonomy-final-settings-d4fda797b9657edd.json",
+      "snapshot_sha": "a063656b71a371f6e153fa4c7c5f68196ad8c038",
+      "validation_path": "research/coordination/reports/07/repair-00-autonomy-final-regression-d4fda797b9657edd.json",
+      "validation_sha": "d0bddbd0cf29f0c65d7ee5c928f275a1ff5e7d8d",
+      "result": "LOCAL_MOCK_PASS_NEW_SCHEDULED_PROOF_PENDING"
     }
   },
   "runtime_incidents": {
