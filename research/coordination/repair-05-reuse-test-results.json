@@ -1,0 +1,173 @@
+{
+  "base": "e436c1b60f81625ddb1177fa7247def95cc245bd",
+  "ddr": "25671b539cb06aad363d601ec3498509abfdaaea",
+  "ui": "b8d56f1be3d81f65689e96c388f1ee082a97b3b7",
+  "proto": "8b047c1555df7f924cfcc97f36c19d197fa37850",
+  "sourceBlobs": {
+    "index": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
+    "avatar": "7949e7015e05effa81d2389e40258622e0737e64",
+    "session": "f558900ac0f383e84166cf79f156382424dc3e76",
+    "adapter": "7f17de1849957986bdb1e9015306d8d29a48ff77",
+    "runtime": "0dd1d45ba40357de5909b5845dab3338585c72f5",
+    "eventConsumer": "8dc38f0784627e906df3db87573bfbebc3d17bc8",
+    "title": "29ac7814f425c6468ed70b33d8c44cb763716bc8",
+    "motion": "8c7ad2702bb1d9c6c28e0977811b1252f2f439ce",
+    "motionTest": "75d41c55139534cf641eb7a2f68bb1f7505cbfe9"
+  },
+  "ddrCrossInterface": {
+    "cases": [
+      {
+        "song": 0,
+        "difficulty": 0,
+        "notes": 48,
+        "window": 32,
+        "recovered": 48,
+        "pass": true
+      },
+      {
+        "song": 0,
+        "difficulty": 1,
+        "notes": 96,
+        "window": 32,
+        "recovered": 96,
+        "pass": true
+      },
+      {
+        "song": 0,
+        "difficulty": 2,
+        "notes": 120,
+        "window": 32,
+        "recovered": 120,
+        "pass": true
+      },
+      {
+        "song": 0,
+        "difficulty": 3,
+        "notes": 204,
+        "window": 32,
+        "recovered": 204,
+        "pass": true
+      },
+      {
+        "song": 0,
+        "difficulty": 4,
+        "notes": 264,
+        "window": 32,
+        "recovered": 264,
+        "pass": true
+      },
+      {
+        "song": 1,
+        "difficulty": 0,
+        "notes": 48,
+        "window": 32,
+        "recovered": 48,
+        "pass": true
+      },
+      {
+        "song": 1,
+        "difficulty": 1,
+        "notes": 96,
+        "window": 32,
+        "recovered": 96,
+        "pass": true
+      },
+      {
+        "song": 1,
+        "difficulty": 2,
+        "notes": 120,
+        "window": 32,
+        "recovered": 120,
+        "pass": true
+      },
+      {
+        "song": 1,
+        "difficulty": 3,
+        "notes": 204,
+        "window": 32,
+        "recovered": 204,
+        "pass": true
+      },
+      {
+        "song": 1,
+        "difficulty": 4,
+        "notes": 264,
+        "window": 32,
+        "recovered": 264,
+        "pass": true
+      },
+      {
+        "song": 2,
+        "difficulty": 0,
+        "notes": 48,
+        "window": 32,
+        "recovered": 48,
+        "pass": true
+      },
+      {
+        "song": 2,
+        "difficulty": 1,
+        "notes": 96,
+        "window": 32,
+        "recovered": 96,
+        "pass": true
+      },
+      {
+        "song": 2,
+        "difficulty": 2,
+        "notes": 120,
+        "window": 32,
+        "recovered": 120,
+        "pass": true
+      },
+      {
+        "song": 2,
+        "difficulty": 3,
+        "notes": 204,
+        "window": 32,
+        "recovered": 204,
+        "pass": true
+      },
+      {
+        "song": 2,
+        "difficulty": 4,
+        "notes": 264,
+        "window": 32,
+        "recovered": 264,
+        "pass": true
+      }
+    ],
+    "pass": 15,
+    "notes": 2196,
+    "scope": "V8 actual branch modules + actual main avatar consumer loop, simulated audio clock; burst recovery; no browser/VRM integration"
+  },
+  "uiCheck": {
+    "parse": true,
+    "controls": true,
+    "states": true,
+    "hasMain": true,
+    "stateBridge": true,
+    "mutationObserver": true,
+    "actualBrowser": "UNVERIFIED"
+  },
+  "prototypeMock": {
+    "assertions": 29,
+    "output": [
+      "PASS worker protocol state tests (mock worker), all six chord pairs, MISS priority and stale-result rejection"
+    ],
+    "scope": "Actual original test body with V8 assert substitute and mock worker; not Node CLI or real inference"
+  },
+  "crossComponentGap": {
+    "ddrHasNoteTime": false,
+    "motionFallbackUsesActualTime": true,
+    "differentHitTimesSplitChord": true,
+    "requiresWorker": "motionbricks/worker.js",
+    "workerExists": false
+  },
+  "previousBrowserMixed": {
+    "blob": "ea56e3b64a3ce1f907e674d8f495868e0905c931",
+    "pass": 15,
+    "fail": 0,
+    "nominalOrderPass": 14
+  }
+}
