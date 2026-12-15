@@ -684,9 +684,10 @@
     },
     "followups": {
       "C": {
-        "path": "research/coordination/reports/07/repair-00-C-followup-6eebcc1ae75efa4c.json",
-        "sha": "8817778053fd01a7b2dcc0365ea1b3bbe4cfb8d5",
-        "result": "SOURCE_RECHECK_ONLY"
+        "path": "research/coordination/reports/07/repair-00-C-live-regression-874527ee2aa1aa3c.json",
+        "sha": "b977f842c26430e1317a6d82edf5ae246c26faa1",
+        "result": "PASS_LIVE_REGRESSION",
+        "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
       },
       "B": {
         "path": "research/coordination/reports/07/repair-00-B-live-regression-6b0633ee5f4df4e9.json",
