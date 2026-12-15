@@ -1,0 +1,236 @@
+{
+  "reviewer": "E",
+  "result": "FAIL",
+  "board_sha": "c1ff91e68e34fa44ae457beb908d40ef5d55a5a7",
+  "reviews": {
+    "B": {
+      "result": "FAIL",
+      "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+      "instruction_match": true,
+      "receipt_match": false,
+      "evidence_sha": null,
+      "evidence_match": false,
+      "run": {
+        "message": "Found 1 automation.",
+        "details": [
+          {
+            "id": "6b20be5450f48191b03f2f9ab27ada4a",
+            "model": "gpt-6.3-astra",
+            "reasoning_effort": "ultra",
+            "run_details": {
+              "last_run": {
+                "id": "8644ef49-b610-8327-9cd3-c5a2eea7c310",
+                "recorded_status": "completed",
+                "scheduled_for": "2026-12-15T06:15:00Z",
+                "started_at": "2026-12-15T06:11:48.132675Z",
+                "completed_at": "2026-12-15T06:12:10.175639Z",
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+                }
+              },
+              "latest_result": {
+                "run_id": "8644ef49-b610-8327-9cd3-c5a2eea7c310",
+                "created_at": "2026-12-15T06:12:09.839482Z",
+                "scheduled_for": "2026-12-15T06:15:00Z",
+                "completed_at": "2026-12-15T06:12:10.175639Z",
+                "content_text": "修正00｜実行B\n\n- **実操作：** Aの正式指示を受領。指示SHA一致、固定入力3/3一致、作業所有権の取得・保存・再取得照合に成功。\n- **成果：** `stage-guard.yml` の旧03-03起動条件と現行工程01の不整合を特定。\n- **原因（証拠）：** workflowの既定値とCLI検査対象が旧03-03のまま残存。\n- **合否：** 未合格。\n- **残件：** YAML実修正、CLI実行試験、成果保存、Eへの検証証拠登録。未実施。\n\n[共有台帳の保存結果](https://github.com/wakazo1985/dance/blob/main/research/coordination/repair-workboard.json)",
+                "content_truncated": false,
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+                },
+                "is_unread": true,
+                "requires_user_action": false,
+                "is_failure_message": false
+              },
+              "run_history": {
+                "runs": [
+                  {
+                    "id": "8644ef49-b610-8327-9cd3-c5a2eea7c310",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T06:15:00Z",
+                    "started_at": "2026-12-15T06:11:48.132675Z",
+                    "completed_at": "2026-12-15T06:12:10.175639Z"
+                  },
+                  {
+                    "id": "70113077-b4e8-8330-b34b-a3ec8b462256",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T05:15:00Z",
+                    "started_at": "2026-12-15T05:13:38.059644Z",
+                    "completed_at": "2026-12-15T05:13:46.773151Z"
+                  },
+                  {
+                    "id": "d0f664d5-3038-8325-85c5-6e702e81a2de",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T04:15:00Z",
+                    "started_at": "2026-12-15T04:19:49.400706Z",
+                    "completed_at": "2026-12-15T04:19:53.076442Z"
+                  }
+                ],
+                "has_more": false
+              },
+              "delivery_status": "unknown"
+            }
+          }
+        ]
+      },
+      "reason": "No receipt",
+      "restart": "Execute current workflow instruction and save receipt"
+    },
+    "C": {
+      "result": "FAIL",
+      "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+      "instruction_match": true,
+      "receipt_match": true,
+      "evidence_sha": "d6131b973f9667beee5f860e314eaecc69e4bf01",
+      "evidence_match": true,
+      "run": {
+        "message": "Found 1 automation.",
+        "details": [
+          {
+            "id": "6b20be71f9a08191a8b77ffe303f1552",
+            "model": "gpt-6.3-astra",
+            "reasoning_effort": "ultra",
+            "run_details": {
+              "last_run": {
+                "id": "f3b2fa35-2924-8328-abd7-be6245d2ceeb",
+                "recorded_status": "completed",
+                "scheduled_for": "2026-12-15T06:30:00Z",
+                "started_at": "2026-12-15T06:25:21.215742Z",
+                "completed_at": "2026-12-15T06:25:57.364037Z",
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20cfb5-10f0-83ee-8d82-3f975638dc3b"
+                }
+              },
+              "latest_result": {
+                "run_id": "f3b2fa35-2924-8328-abd7-be6245d2ceeb",
+                "created_at": "2026-12-15T06:25:56.952614Z",
+                "scheduled_for": "2026-12-15T06:30:00Z",
+                "completed_at": "2026-12-15T06:25:57.364037Z",
+                "content_text": "**修正00・C担当：割当実作業完了、Eの独立判定待ち。**\n\n前回未受領だったAの正式指示を受領し、固定SHAを照合して実作業を実施しました。\n\n| 検査・実作業 | 結果 |\n|---|---|\n| Aの正式指示受領・SHA照合 | 合格 |\n| 指定入力ファイルの照合 | 3/3一致 |\n| 保護ファイルのSHA照合 | 7/7一致 |\n| 必要な依存ファイルの抽出 | 10件 |\n| 不具合箇所の特定 | 2件 |\n| 修正候補の作成・保存 | 完了 |\n| Eへの成果送達・再取得照合 | 完了 |\n| 17回制御 | 上限超過なし |\n\n**特定した問題**\n- workflowの起動対象が限定されておらず、管理文書の変更でも起動する設定。\n- workflowが旧工程03-03の実行を要求しており、現行ガードの工程01限定条件と不一致。\n\n必要な起動対象10ファイルと根拠となるコード行を抽出し、修正候補を保存しました。Bの担当ファイルには変更を加えていません。\n\n**保存成果**\n- [Cの実行・検査証拠](https://github.com/wakazo1985/dance/blob/3a90d21b9f970fe7c8db6c42012bf4e657d2f494/research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json)\n- [Eへの送達済み共有台帳](https://github.com/wakazo1985/dance/blob/f54d068f0e3b37e38b42bf208b86fd639afee25f/research/coordination/repair-workboard.json)\n\n**残件：** Bによるworkflow修正、Eの独立検査、外部artifactの内容検査、実run IDの照合。\n\n既存のPages合格状態を維持。Actions追加起動・追加課金なし。修正00全体は未合格です。",
+                "content_truncated": false,
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20cfb5-10f0-83ee-8d82-3f975638dc3b"
+                },
+                "is_unread": true,
+                "requires_user_action": false,
+                "is_failure_message": false
+              },
+              "run_history": {
+                "runs": [
+                  {
+                    "id": "f3b2fa35-2924-8328-abd7-be6245d2ceeb",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T06:30:00Z",
+                    "started_at": "2026-12-15T06:25:21.215742Z",
+                    "completed_at": "2026-12-15T06:25:57.364037Z"
+                  },
+                  {
+                    "id": "86125c77-61bc-8331-af95-13a600aaf1c5",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T05:30:00Z",
+                    "started_at": "2026-12-15T05:26:55.105769Z",
+                    "completed_at": "2026-12-15T05:27:16.606823Z"
+                  },
+                  {
+                    "id": "13d67277-3fb4-8326-a6a4-5ffa55b73e57",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T04:30:00Z",
+                    "started_at": "2026-12-15T04:28:36.520600Z",
+                    "completed_at": "2026-12-15T04:28:48.306300Z"
+                  }
+                ],
+                "has_more": false
+              },
+              "delivery_status": "unknown"
+            }
+          }
+        ]
+      },
+      "reason": "Scheduled provenance and full independent regression not established",
+      "restart": "Correlate actual scheduled run and replay input inventory"
+    },
+    "D": {
+      "result": "FAIL",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+      "instruction_match": true,
+      "receipt_match": false,
+      "evidence_sha": "6a1ec9656300d543dec395eb1520a0610fbf6588",
+      "evidence_match": true,
+      "run": {
+        "message": "Found 1 automation.",
+        "details": [
+          {
+            "id": "6b20be7dba1881919dae0774fc443287",
+            "model": "gpt-6.3-astra",
+            "reasoning_effort": "ultra",
+            "run_details": {
+              "last_run": {
+                "id": "034f4abd-df0c-8325-9415-9b1ab0ff4f7e",
+                "recorded_status": "completed",
+                "scheduled_for": "2026-12-15T06:45:00Z",
+                "started_at": "2026-12-15T06:49:36.834396Z",
+                "completed_at": "2026-12-15T06:49:50.387179Z",
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20c51e-a388-83ee-ab6b-e621b568054f"
+                }
+              },
+              "latest_result": {
+                "run_id": "034f4abd-df0c-8325-9415-9b1ab0ff4f7e",
+                "created_at": "2026-12-15T06:49:50.166793Z",
+                "scheduled_for": "2026-12-15T06:45:00Z",
+                "completed_at": "2026-12-15T06:49:50.387179Z",
+                "content_text": "**修正00｜D担当：未合格**\n\n| 項目 | 今回の実行結果 |\n|---|---|\n| Aの正式指示 | 受領成功 |\n| 指示SHA照合 | 一致 |\n| 調査対象一覧のSHA照合 | 一致 |\n| stage-guardのSHA照合 | 一致 |\n| 新規workflow解析 | 未実施 |\n| 新規成果保存・Eへの送達 | 未実施 |\n\n前回の正式指示未発行は解消されています。\n\n[受領したAの正式指示](https://github.com/wakazo1985/dance/blob/main/research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json)\n\n**残件：** 未解析95件の実定義調査、依存関係・重複起動の特定、成果保存、Eへの送達。今回の実作業が取得・照合で止まった原因は未特定です。",
+                "content_truncated": false,
+                "chat_ref": {
+                  "type": "chatgpt",
+                  "id": "6b20c51e-a388-83ee-ab6b-e621b568054f"
+                },
+                "is_unread": true,
+                "requires_user_action": false,
+                "is_failure_message": false
+              },
+              "run_history": {
+                "runs": [
+                  {
+                    "id": "034f4abd-df0c-8325-9415-9b1ab0ff4f7e",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T06:45:00Z",
+                    "started_at": "2026-12-15T06:49:36.834396Z",
+                    "completed_at": "2026-12-15T06:49:50.387179Z"
+                  },
+                  {
+                    "id": "ad227a6f-05c8-832e-a8b6-fa92ae657519",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T05:45:00Z",
+                    "started_at": "2026-12-15T05:48:17.974306Z",
+                    "completed_at": "2026-12-15T05:48:44.899975Z"
+                  },
+                  {
+                    "id": "18f6042c-fab8-8323-8e81-65f2e1d7bd21",
+                    "recorded_status": "completed",
+                    "scheduled_for": "2026-12-15T04:45:00Z",
+                    "started_at": "2026-12-15T04:41:57.235953Z",
+                    "completed_at": "2026-12-15T04:42:06.346683Z"
+                  }
+                ],
+                "has_more": false
+              },
+              "delivery_status": "unknown"
+            }
+          }
+        ]
+      },
+      "reason": "Receipt predates dispatch",
+      "restart": "Receive current instruction and resume inventory"
+    }
+  },
+  "regression": "UNVERIFIED",
+  "run_id": null,
+  "mode": "interactive",
+  "external_reads": 9
+}
