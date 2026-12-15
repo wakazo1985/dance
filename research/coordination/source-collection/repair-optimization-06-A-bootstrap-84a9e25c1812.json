@@ -1,0 +1,184 @@
+{
+  "scope": "A common startup local replay; real main inputs, memory-only writes; not independent or scheduled execution",
+  "input_shas": {
+    "AGENTS.md": "f3e15d766b8950d6d6b0f4f85e7a765d79a28331",
+    "research/coordination/production-roadmap-16.md": "4299ce330cbb231676a95faef10232b8f2a2cca8",
+    "research/coordination/repair-roadmap.md": "189853ca29b66063922ae1e0914b3cde8cdd62f9",
+    "research/coordination/repair-workboard.md": "91e691529ffa3919097f16322eac3e9ece78cf93",
+    "research/coordination/repair-workboard.json": "84a9e25c18122af111911affdab381c1a149fd48",
+    "research/coordination/repair-optimization.md": "db62b3f2f4ff634f69b2567094758293e98d8cf6"
+  },
+  "reason": "Observed main stale read after successful CAS commit 5ddd4783d4d71075fa65d328b48d92bb1409a07f; previous code declared claim_lost immediately. Avoid duplicate write and reduce full board output on non-claim branches.",
+  "sources": [
+    "https://www.anthropic.com/research/building-effective-agents",
+    "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+  ],
+  "results": [
+    {
+      "role": "A",
+      "scenario": "normal",
+      "expected": "no_ready_assignment",
+      "before": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 16558
+      },
+      "after": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 10151
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "normal",
+      "expected": "claimed",
+      "before": {
+        "state": "claimed",
+        "writes": 1,
+        "output_chars": 10365
+      },
+      "after": {
+        "state": "claimed",
+        "writes": 1,
+        "output_chars": 10365
+      },
+      "pass": true
+    },
+    {
+      "role": "C",
+      "scenario": "normal",
+      "expected": "no_ready_assignment",
+      "before": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 16558
+      },
+      "after": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 10151
+      },
+      "pass": true
+    },
+    {
+      "role": "D",
+      "scenario": "normal",
+      "expected": "claimed",
+      "before": {
+        "state": "claimed",
+        "writes": 1,
+        "output_chars": 10540
+      },
+      "after": {
+        "state": "claimed",
+        "writes": 1,
+        "output_chars": 10540
+      },
+      "pass": true
+    },
+    {
+      "role": "E",
+      "scenario": "normal",
+      "expected": "independent_review",
+      "before": {
+        "state": "independent_review",
+        "writes": 0,
+        "output_chars": 17374
+      },
+      "after": {
+        "state": "independent_review",
+        "writes": 0,
+        "output_chars": 10895
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "dep",
+      "expected": "no_ready_assignment",
+      "before": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 16581
+      },
+      "after": {
+        "state": "no_ready_assignment",
+        "writes": 0,
+        "output_chars": 10174
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "overlap",
+      "expected": "throw",
+      "before": {
+        "state": "throw",
+        "writes": 0,
+        "output_chars": 9244
+      },
+      "after": {
+        "state": "throw",
+        "writes": 0,
+        "output_chars": 9244
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "conflict",
+      "expected": "claimed",
+      "before": {
+        "state": "claimed",
+        "writes": 2,
+        "output_chars": 10353
+      },
+      "after": {
+        "state": "claimed",
+        "writes": 2,
+        "output_chars": 10353
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "stale_once",
+      "expected": "claimed",
+      "before": {
+        "state": "claim_lost",
+        "writes": 1,
+        "output_chars": 9333
+      },
+      "after": {
+        "state": "claimed",
+        "writes": 1,
+        "output_chars": 10365
+      },
+      "pass": true
+    },
+    {
+      "role": "B",
+      "scenario": "stale_persistent",
+      "expected": "claim_verification_pending",
+      "before": {
+        "state": "claim_lost",
+        "writes": 1,
+        "output_chars": 9333
+      },
+      "after": {
+        "state": "claim_verification_pending",
+        "writes": 1,
+        "output_chars": 9473
+      },
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "old_code_chars": 3142,
+  "new_code_chars": 3717,
+  "old_code": "async function beginRepair(role){\n  const repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:\"main\"})).result;\n  const [ag,prod,road,rules,first,opt]=await Promise.all([get(\"AGENTS.md\"),get(root+\"production-roadmap-16.md\"),get(root+\"repair-roadmap.md\"),get(root+\"repair-workboard.md\"),get(bp),get(root+\"repair-optimization.md\")]);\n  text({execution_contract:rules.content.split(\"## 初回操作の登録コード\")[0],optimization:opt.content,optimization_sha:opt.sha});\n  const rows=road.content.split(\"\\n\").filter(l=>/^\\|0[1-8]\\|/.test(l));\n  const row=rows.find(l=>{const s=l.split(\"|\")[5]||\"\";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});\n  const stage=row?.split(\"|\")[1]||\"complete\";\n  if(stage===\"complete\"){text({state:\"all_complete\",role,roadmap_sha:road.sha});return}\n  let f=first;\n  for(let attempt=0;attempt<3;attempt++){\n    const board=JSON.parse(f.content);\n    if(board.scope!==\"repair-only\"||board.stage!==stage){text({state:\"board_stage_mismatch\",role,stage,board_stage:board.stage,roadmap_sha:road.sha,board_sha:f.sha});return}\n    if(!board.task_ids[role])throw Error(\"unknown role\");\n    const items=board.items,used=new Set();\n    for(const x of items)for(const p of x.write_paths){if(used.has(p))throw Error(\"overlapping write ownership \"+p);used.add(p)}\n    if(role===\"E\"){\n      const x=items.find(x=>x.state===\"review\"&&x.owner!==\"E\");\n      text({state:x?\"independent_review\":\"independent_evidence_work\",role,stage,board_sha:f.sha,item:x||null,board,roadmap_row:row,rules_sha:rules.sha});return;\n    }\n    const x=items.find(x=>x.owner===role&&[\"ready\",\"needs_fix\"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state===\"verified\")));\n    if(!x){text({state:\"no_ready_assignment\",role,stage,board_sha:f.sha,board,roadmap_row:row,rules_sha:rules.sha});return}\n    x.attempt=(x.attempt||0)+1;x.claim=role+\"-\"+f.sha.slice(0,16)+\"-\"+x.attempt;x.state=\"working\";x.independent=null;\n    const content=JSON.stringify(board,null,2)+\"\\n\";\n    try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content,message:\"[skip ci] Claim repair \"+stage+\" \"+role+\" \"+x.claim})}\n    catch(e){const newer=await get(bp);if(newer.sha===f.sha){text({state:\"claim_error\",role,error:String(e),board_sha:f.sha});return}f=newer;continue}\n    const v=await get(bp),saved=JSON.parse(v.content).items.find(y=>y.target===x.target);\n    if(saved?.claim!==x.claim||saved.state!==\"working\"||saved.owner!==role){text({state:\"claim_lost\",role,board_sha:v.sha});return}\n    const sources=await Promise.all(x.write_paths.map(async path=>{try{const z=await get(path);return {path,sha:z.sha,content:z.content}}catch(e){return {path,error:String(e)}}}));\n    text({state:\"claimed\",role,stage,claim:x.claim,board_sha:v.sha,authority:{agents:ag.sha,production:prod.sha,roadmap:road.sha,rules:rules.sha},item:saved,sources,roadmap_row:row});return;\n  }\n  text({state:\"claim_conflict\",role,stage,reason:\"fresh board changed three times; re-read and resolve without stale overwrite\"});\n}",
+  "new_code": "async function beginRepair(role){\n  const repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:\"main\"})).result;\n  const [ag,prod,road,rules,first,opt]=await Promise.all([get(\"AGENTS.md\"),get(root+\"production-roadmap-16.md\"),get(root+\"repair-roadmap.md\"),get(root+\"repair-workboard.md\"),get(bp),get(root+\"repair-optimization.md\")]);\n  text({execution_contract:rules.content.split(\"## 初回操作の登録コード\")[0],optimization:opt.content,optimization_sha:opt.sha});\n  const rows=road.content.split(\"\\n\").filter(l=>/^\\|0[1-8]\\|/.test(l));\n  const row=rows.find(l=>{const s=l.split(\"|\")[5]||\"\";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});\n  const stage=row?.split(\"|\")[1]||\"complete\";\n  if(stage===\"complete\"){text({state:\"all_complete\",role,roadmap_sha:road.sha});return}\n  let f=first;\n  for(let attempt=0;attempt<3;attempt++){\n    const board=JSON.parse(f.content);\n    if(board.scope!==\"repair-only\"||board.stage!==stage){text({state:\"board_stage_mismatch\",role,stage,board_stage:board.stage,roadmap_sha:road.sha,board_sha:f.sha});return}\n    if(!board.task_ids[role])throw Error(\"unknown role\");\n    const items=board.items,used=new Set();\n    for(const x of items)for(const p of x.write_paths){if(used.has(p))throw Error(\"overlapping write ownership \"+p);used.add(p)}\n    if(role===\"E\"){\n      const x=items.find(x=>x.state===\"review\"&&x.owner!==\"E\");\n      text({state:x?\"independent_review\":\"independent_evidence_work\",role,stage,board_sha:f.sha,item:x||null,items:items.map(({target,owner,state,claim})=>({target,owner,state,claim})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return;\n    }\n    const x=items.find(x=>x.owner===role&&[\"ready\",\"needs_fix\"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state===\"verified\")));\n    if(!x){text({state:\"no_ready_assignment\",role,stage,board_sha:f.sha,items:items.map(({target,owner,state,claim,dependencies})=>({target,owner,state,claim,dependencies})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return}\n    x.attempt=(x.attempt||0)+1;x.claim=role+\"-\"+f.sha.slice(0,16)+\"-\"+x.attempt;x.state=\"working\";x.independent=null;\n    const content=JSON.stringify(board,null,2)+\"\\n\";\n    try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content,message:\"[skip ci] Claim repair \"+stage+\" \"+role+\" \"+x.claim})}\n    catch(e){const newer=await get(bp);if(newer.sha===f.sha){text({state:\"claim_error\",role,error:String(e),board_sha:f.sha});return}f=newer;continue}\n    let v=await get(bp);\n    // A successful write can be followed by a stale read. Never write twice on that basis.\n    for(let retry=0;v.sha===f.sha&&retry<2;retry++)v=await get(bp);\n    if(v.sha===f.sha){text({state:\"claim_verification_pending\",role,stage,claim:x.claim,board_sha:v.sha,next:\"Re-read main and verify this claim before editing; do not claim again.\"});return}\n    const saved=JSON.parse(v.content).items.find(y=>y.target===x.target);\n    if(saved?.claim!==x.claim||saved.state!==\"working\"||saved.owner!==role){text({state:\"claim_lost\",role,board_sha:v.sha});return}\n    const sources=await Promise.all(x.write_paths.map(async path=>{try{const z=await get(path);return {path,sha:z.sha,content:z.content}}catch(e){return {path,error:String(e)}}}));\n    text({state:\"claimed\",role,stage,claim:x.claim,board_sha:v.sha,authority:{agents:ag.sha,production:prod.sha,roadmap:road.sha,rules:rules.sha},item:saved,sources,roadmap_row:row});return;\n  }\n  text({state:\"claim_conflict\",role,stage,reason:\"fresh board changed three times; re-read and resolve without stale overwrite\"});\n}",
+  "limits": "No assertion that this explains B's 3.7s run. Independent E and timed execution pending."
+}
