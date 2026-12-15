@@ -1,0 +1,838 @@
+{
+  "role": "A",
+  "type": "fixed100_verified_sources_A_to_D",
+  "index_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
+  "prior": {
+    "path": "research/coordination/reports/07/repair-00-A-workflow-audit-batch-04.json",
+    "sha": "5b59c59818c1712eb1bc8e84624035203f37e860"
+  },
+  "batch": [
+    {
+      "path": ".github/workflows/research-03-03-pressure-release-reference.yml",
+      "sha": "e008d734f6397d6ef27a9d236aaa33cd942e6d79",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-pressure-release-reference.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 94,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 27,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 89,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - measured pressure release reference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-release-reference.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  reference:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          path: pressure",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          path: beat",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-robustness.yml",
+      "sha": "ee96e6c3ef37f3b0a8ab8a5a51b28436ef0b8cc2",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-pressure-robustness.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 101,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 95,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - contact direction and future context",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-robustness.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  compare:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: underpressure-sensor-reference",
+        "          run-id: 48793433533",
+        "          github-token: ${{ github.token }}",
+        "          path: sensor",
+        "      - name: Evaluate unchanged model on measured pressure labels",
+        "        run: |"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-audit.yml",
+      "sha": "7ece6b9a447a2eb79d969153a9c2d6312f61a52a",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-release-audit.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 89,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 83,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - fixed-input contact release audit",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-release-audit.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  release:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 8",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: paired-upstream-footlock",
+        "          run-id: 48810316025",
+        "          github-token: ${{ github.token }}",
+        "          repository: wakazo1985/dance",
+        "          path: fixed",
+        "      - name: Trace the original foot-lock release decisions"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-labels.yml",
+      "sha": "a265f3a534841697ae1a4a71ddbd315ed559d6e4",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-release-labels.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 124,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 37,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 118,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - fixed-input release contact labels",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-release-labels.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  labels:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: paired-upstream-footlock",
+        "          run-id: 48810316025",
+        "          github-token: ${{ github.token }}",
+        "          repository: wakazo1985/dance",
+        "          path: fixed",
+        "      - uses: actions/download-artifact@v4"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-source-contact-comparison.yml",
+      "sha": "4c8a2364d665986b0b9a7ce46dedf9e6df026b67",
+      "match": true,
+      "source_path": ".github/workflows/research-03-03-source-contact-comparison.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 129,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 29,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 123,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-03 - compare source and retargeted contact inference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-source-contact-comparison.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  compare:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:",
+        "          name: cmu-original-reference",
+        "          run-id: 48780942719",
+        "          github-token: ${{ github.token }}",
+        "          path: cmu",
+        "      - uses: actions/download-artifact@v4",
+        "        with:"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-04-pelvis-target-ik.yml",
+      "sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "match": true,
+      "source_path": "research/coordination/source-collection/retired-workflows/research-03-04-pelvis-target-ik.yml",
+      "retired": true,
+      "live_removed": true,
+      "lines": 159,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 11,
+          "code": "  stage-guard:"
+        },
+        {
+          "line": 12,
+          "code": "    uses: ./.github/workflows/stage-guard.yml"
+        },
+        {
+          "line": 15,
+          "code": "      action: work"
+        },
+        {
+          "line": 17,
+          "code": "    needs: stage-guard"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 26,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 29,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 36,
+          "code": "      - uses: actions/download-artifact@v4"
+        },
+        {
+          "line": 153,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-04 - actual pelvis target and bilateral native IK",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-04-pelvis-target-ik.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "  actions: read",
+        "jobs:",
+        "  stage-guard:",
+        "    uses: ./.github/workflows/stage-guard.yml",
+        "    with:",
+        "      stage: '03-04'",
+        "      action: work",
+        "  solve:",
+        "    needs: stage-guard",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 15",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - uses: actions/download-artifact@v4",
+        "        with:"
+      ],
+      "legacy_references": [
+        {
+          "line": 11,
+          "code": "  stage-guard:"
+        },
+        {
+          "line": 12,
+          "code": "    uses: ./.github/workflows/stage-guard.yml"
+        },
+        {
+          "line": 17,
+          "code": "    needs: stage-guard"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-animstudio-vrm.yml",
+      "sha": "8a3e44e3580d8fc01e865280bade88dae34b0129",
+      "match": true,
+      "source_path": ".github/workflows/research-03-animstudio-vrm.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 190,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 184,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - AnimStudio continuous VRM comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-animstudio-vrm.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  contact:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 20",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Sheggyb/AnimStudio",
+        "          ref: f61e3e08019a6223f10aceb5bc5df7fd9416c459",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Prepare official VRMA and original native footlock",
+        "        run: |",
+        "          mkdir -p contact-test/assets contact-test/evidence motionbricks/animation motionbricks/utils",
+        "          pip install numpy==2.4.3",
+        "          cd contact-test",
+        "          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-browser.yml",
+      "sha": "31eb7bac05fa14678e0e055e940563728520582c",
+      "match": true,
+      "source_path": ".github/workflows/research-03-browser.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 104,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 71,
+          "code": "      - uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 81,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 86,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - current avatar and browser AI",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-browser.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          cp avatar.js instrumented.js",
+        "          cat >> instrumented.js <<'JS'",
+        "          window.researchMeasure=()=>{",
+        "            const out={};let invalid=0;"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact-detector.yml",
+      "sha": "a262577b7d919305dac7ad0b34f5bbbe28628cf5",
+      "match": true,
+      "source_path": ".github/workflows/research-03-contact-detector.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 147,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - upstream contact detector comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact-detector.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  footlock:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Execute original Python footlock and NVIDIA IK on CPU",
+        "        run: |",
+        "          pip install 'numpy==2.4.3' 'scipy==1.17.1' 'warp-lang==1.20.0'",
+        "          mkdir -p beatbricks motionbricks/animation motionbricks/utils",
+        "          b=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          n=https://raw.githubusercontent.com/NVlabs/motionbricks/54fc563aeaaf819a753d72cc9fdc6713989cdd43",
+        "          for f in footlock.py posemath.py; do curl -fsSL --retry 2 \"$b/engine/beatbricks/$f\" -o \"beatbricks/$f\"; done",
+        "          for f in animation/ik.py animation/skeleton.py utils/pose_utils.py utils/time_utils.py; do curl -fsSL --retry 2 \"$n/motionbricks/$f\" -o \"motionbricks/$f\"; done",
+        "          curl -fsSL --retry 2 \"$b/web/skeleton.json\" -o skeleton.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.json\" -o moves.json",
+        "          curl -fsSL --retry 2 \"$b/web/moves.bin\" -o moves.bin",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/resources/generate_database.py -o original_contact.py",
+        "          python - <<'PY'",
+        "          import json,numpy as np,warp as wp"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact-support.yml",
+      "sha": "07c9a7a3f2768937a1e07f0e713e1577e0726ee3",
+      "match": true,
+      "source_path": ".github/workflows/research-03-contact-support.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 243,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 18,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 237,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - measured contact support adapter",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact-support.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        model: [vrm0, vrm1]",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          if [ \"${{ matrix.model }}\" = vrm0 ]; then"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact.yml",
+      "sha": "38fed8a001f9e15dc98b3b3a2e8f030914c204e6",
+      "match": true,
+      "source_path": ".github/workflows/research-03-contact.yml",
+      "retired": false,
+      "live_removed": false,
+      "lines": 150,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 92,
+          "code": "      - uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 102,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 107,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - contact proxy and WASM latency",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          cp avatar.js instrumented.js",
+        "          cat >> instrumented.js <<'JS'",
+        "          window.researchMeasure=()=>{",
+        "            const out={};let invalid=0;"
+      ],
+      "legacy_references": []
+    }
+  ],
+  "errors": [],
+  "remaining_after_batch": [
+    ".github/workflows/research-03-continuous-contact.yml",
+    ".github/workflows/research-03-cross-domain.yml",
+    ".github/workflows/research-03-ecctrl.yml",
+    ".github/workflows/research-03-engines.yml",
+    ".github/workflows/research-03-generated-contact.yml",
+    ".github/workflows/research-03-human-reference.yml",
+    ".github/workflows/research-03-kimodo-vrm.yml",
+    ".github/workflows/research-03-lock.yml",
+    ".github/workflows/research-03-model.yml",
+    ".github/workflows/research-03-motion-layers.yml",
+    ".github/workflows/research-03-native.yml",
+    ".github/workflows/research-03-original-balance.yml",
+    ".github/workflows/research-03-original-ik.yml",
+    ".github/workflows/research-03-release.yml",
+    ".github/workflows/research-03-remaining.yml",
+    ".github/workflows/research-03-sole.yml",
+    ".github/workflows/research-03-stance-cause.yml",
+    ".github/workflows/research-03-stance.yml",
+    ".github/workflows/research-03-step-release.yml",
+    ".github/workflows/research-03-stepfever-audio.yml",
+    ".github/workflows/research-03-tempo-retest.yml",
+    ".github/workflows/research-03-tempo.yml",
+    ".github/workflows/research-03-toe-contact.yml",
+    ".github/workflows/research-03-variable.yml",
+    ".github/workflows/research-03-vrm-balance.yml",
+    ".github/workflows/research-03-vrm-leg-solver.yml",
+    ".github/workflows/research-03-vrm-stance-multimodel.yml",
+    ".github/workflows/research-03-vrm-stance-sole.yml",
+    ".github/workflows/research-03-vrma.yml",
+    ".github/workflows/research-03.yml",
+    ".github/workflows/research-03b.yml",
+    ".github/workflows/research-03c.yml"
+  ],
+  "not_scheduled_D": true,
+  "result": "CHECKPOINT_PASS"
+}
