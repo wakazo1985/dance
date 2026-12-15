@@ -433,5 +433,15 @@
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637"
     }
   },
-  "runtime_incidents": {}
+  "runtime_incidents": {},
+  "retired_workflows": {
+    ".github/workflows/research-03-04-pelvis-target-ik.yml": {
+      "original_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "archive_path": "research/coordination/source-collection/retired-workflows/research-03-04-pelvis-target-ik.yml",
+      "archive_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "status": "prepared",
+      "reason": "Obsolete research 03-04 caller invokes current guard with unauthorized work stage. User ordered deletion of old operational conditions.",
+      "owner": "A"
+    }
+  }
 }
