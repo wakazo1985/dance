@@ -1,0 +1,46 @@
+{
+  "scope": "interactive repair control code",
+  "board_sha": "be2f5573f429a555e6f93b09b28c5f637939cc2d",
+  "old_rules_sha": "bb169ba852fcd5d95d87a50e14053aa6e25569c4",
+  "new_rules_sha": "81343d7a14241ca80c60d7b7da754881af8feff3",
+  "tests": [
+    {
+      "name": "actual B working claim exists",
+      "pass": true
+    },
+    {
+      "name": "actual E failure and pending gate",
+      "pass": true
+    },
+    {
+      "name": "B resume branch before old rejection",
+      "pass": true
+    },
+    {
+      "name": "E independent branch before old early return",
+      "pass": true
+    },
+    {
+      "name": "D real inventory called before old claim return",
+      "pass": true
+    },
+    {
+      "name": "D reserve 4",
+      "pass": true
+    },
+    {
+      "name": "A verifies E and live model/effort",
+      "pass": true
+    },
+    {
+      "name": "no auto pass",
+      "pass": true
+    },
+    {
+      "name": "canonical code readback",
+      "pass": true
+    }
+  ],
+  "result": "STATIC_CHECKS_PASS_ONLY",
+  "limitations": "Actual runtime mock regression and scheduled verification pending; no acceptance changes."
+}
