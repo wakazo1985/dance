@@ -198,23 +198,216 @@
       ],
       "callers": [],
       "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-source-contracts.yml",
+      "sha": "95d83f880819e7638fe09831671870f5e223cfb1",
+      "retired": false,
+      "name": "name: Research 03-01 - remaining source input contracts",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-source-contracts.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-stepmania-methods.yml",
+      "sha": "58597d87ee7151cd34a80618cb0a6b527b33f5cc",
+      "retired": false,
+      "name": "name: Research 03-01 - full upstream hold and character update methods",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-stepmania-methods.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-all-frame-views.yml",
+      "sha": "288f64274f7da3c334549ddda3727baf9676dabf",
+      "retired": false,
+      "name": "name: Research 03-02 - all-frame reference view coverage",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-all-frame-views.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-bvh.yml",
+      "sha": "06364ad6e9ce1fbd35b8609caf5235984831f9c0",
+      "retired": false,
+      "name": "name: Research 03-02 - original BVH conversion replay",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-bvh.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-c3d.yml",
+      "sha": "fd0f021883dda3ab1478e073ae93bf15bdae0f9c",
+      "retired": false,
+      "name": "name: Research 03-02 - CMU original C3D sensor audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-c3d.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure-sync.yml",
+      "sha": "833f80955963fa6e8e09f76556ab4620b7983118",
+      "retired": false,
+      "name": "name: Research 03-02 - dance raw sensor synchronization and four-region reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-dance-pressure-sync.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure.yml",
+      "sha": "3b1cc61b68e34f89d695f8eb34586ebd49d4b7c3",
+      "retired": false,
+      "name": "name: Research 03-02 - independent recorded dance pressure reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-dance-pressure.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-dance-labels.yml",
+      "sha": "c9bc2c0082fa2d9705ea523475030d064d98f0d9",
+      "retired": false,
+      "name": "name: Research 03-02 - expert annotated dance reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-expert-dance-labels.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-motion-sync.yml",
+      "sha": "8d653db51c37258202bd29edc5e1e7dd1a2a4604",
+      "retired": false,
+      "name": "name: Research 03-02 - synchronize expert intervals to original motion",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-expert-motion-sync.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-final-reference-audit.yml",
+      "sha": "51604ed95f986ca92656785639b4efa8673f76b8",
+      "retired": false,
+      "name": "name: Research 03-02 - final reference contract audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-final-reference-audit.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48828994812",
+        "48829837987",
+        "48793433533",
+        "48827839671",
+        "49187328054",
+        "49187745121"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-fixed-vertices.yml",
+      "sha": "85aefea955d45a20f18ab9f70805b94f267f8e3f",
+      "retired": false,
+      "name": "name: Research 03-02 - fixed mesh vertex tracks",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-fixed-vertices.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-candidates.yml",
+      "sha": "73114b7e2c4588da4c3ebe535ef23e194248149b",
+      "retired": false,
+      "name": "name: Research 03-02 - measured sole collision correction",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-floor-candidates.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49188212530"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-replay.yml",
+      "sha": "306a48998580105d869ff248f56e8378c40ac798",
+      "retired": false,
+      "name": "name: Research 03-02 - replay corrected real VRM sole geometry",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-floor-replay.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49190671372"
+      ]
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-01-source-contracts.yml",
-    ".github/workflows/research-03-01-stepmania-methods.yml",
-    ".github/workflows/research-03-02-all-frame-views.yml",
-    ".github/workflows/research-03-02-bvh.yml",
-    ".github/workflows/research-03-02-c3d.yml",
-    ".github/workflows/research-03-02-dance-pressure-sync.yml",
-    ".github/workflows/research-03-02-dance-pressure.yml",
-    ".github/workflows/research-03-02-expert-dance-labels.yml",
-    ".github/workflows/research-03-02-expert-motion-sync.yml",
-    ".github/workflows/research-03-02-final-reference-audit.yml",
-    ".github/workflows/research-03-02-fixed-vertices.yml",
-    ".github/workflows/research-03-02-floor-candidates.yml",
-    ".github/workflows/research-03-02-floor-replay.yml",
     ".github/workflows/research-03-02-fullbody-parallel.yml",
     ".github/workflows/research-03-02-fullbody.yml",
     ".github/workflows/research-03-02-indexed-vertices.yml",
