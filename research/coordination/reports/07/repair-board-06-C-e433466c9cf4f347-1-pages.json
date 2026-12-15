@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-15",
+  "claim": "C-e433466c9cf4f347-1",
+  "source": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
+  "before": "446f720ef4afea74c559dcf183fa10becdce9a7e",
+  "after": "5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f",
+  "commit": "cba9e9ae50603b3eecd9b4e8ff4297212cb94def",
+  "paths": [
+    "index.html",
+    "avatar.js",
+    "tests/browser.mjs",
+    ".github/workflows/pages.yml"
+  ],
+  "tests": [
+    {
+      "branch": "main",
+      "files": [
+        "research/coordination/repair-workboard.json"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "branch": "main",
+      "files": [
+        "AGENTS.md"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "branch": "main",
+      "files": [
+        "index.html"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "branch": "main",
+      "files": [
+        "avatar.js"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "branch": "main",
+      "files": [
+        "tests/browser.mjs"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "branch": "main",
+      "files": [
+        ".github/workflows/pages.yml"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "branch": "main",
+      "files": [
+        "research/a.md",
+        "avatar.js"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "branch": "other",
+      "files": [
+        "index.html"
+      ],
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "scope": "V8 literal path condition model; unchanged remaining workflow verified byte for byte. YAML parser and actual Actions execution not performed. Remote assets fetched by unchanged workflow; no local asset inputs.",
+  "remaining": "Independent E review, YAML syntax parser verification; actual run comparison in 08. GitHub path diff limits apply."
+}
