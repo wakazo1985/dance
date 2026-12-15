@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "role": "A",
+  "source": "interactive mock-only preflight of exact saved B/C JS runners on actual GitHub source blobs",
+  "board_input_sha": "185f877be80e30ae8f2c0e3264a3cb79f8b8de40",
+  "snapshot_sha": "95517ecf7ed01b526229abdaec09ddbcf5fc0c30",
+  "manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb",
+  "run_type": "not an automation run; all GitHub mutations during role-script replay replaced with in-memory mock tools; did not call B/C as scheduled agents",
+  "fetched_real_sources": [
+    "AGENTS.md",
+    "research/coordination/production-roadmap-16.md",
+    "research/coordination/repair-roadmap.md",
+    "research/coordination/repair-workboard.md",
+    "research/coordination/repair-optimization.md",
+    "research/coordination/repair-workboard.json",
+    "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+    "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+    ".github/workflows/stage-guard.yml",
+    "research/stage-guard.py",
+    "research/stage-evidence.json",
+    "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+    "research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json"
+  ],
+  "historical_blob": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+  "mock_results": {
+    "B": {
+      "result": "PASS_FIXED_INPUT_REGRESSION",
+      "errors": 0,
+      "mock_calls": 16,
+      "checks": {
+        "all_fixed_inputs_match": true,
+        "candidate_exact": true,
+        "previous_blob_read": true,
+        "required_paths_exact": true,
+        "unchanged_outside_authorized_regions": true,
+        "requested_stage_default": true,
+        "current_stage_command": true,
+        "all_rejection_cases": true,
+        "unexpected_exit_not_accepted": true,
+        "stage_metadata": true,
+        "prior_A_local_evidence": true
+      },
+      "evidence_creation_invoked": true,
+      "CAS_receipt_update_invoked": true
+    },
+    "C": {
+      "result": "PASS_TRIGGER_REGRESSION",
+      "errors": 0,
+      "mock_calls": 15,
+      "checks": {
+        "fixed_inputs": true,
+        "paths_exact": true,
+        "all_28_path_cases": true,
+        "previous_protected_sha_match": true,
+        "manual_trigger": true,
+        "reusable_trigger": true,
+        "artifact_identity": true,
+        "current_default": true
+      },
+      "evidence_creation_invoked": true,
+      "CAS_receipt_update_invoked": true
+    }
+  },
+  "actual_changes": {
+    "B": "20902 -> 7648 characters, role only runner",
+    "C": "19986 -> 7232 characters, role only runner",
+    "A": "Recovery accepts current role-specific runners; no old model rollback",
+    "contract_sha": "c8aa59c6096a3bf615e084ffd0d5ab98d7691843"
+  },
+  "global_pass": false,
+  "reason": "Mock source/execution validates branch logic only; it cannot prove scheduled assistant invoked tools, actual remote write permissions, E independence or recovery from live tool errors",
+  "next": "Observe B/C scheduled tasks running current saved runner; E independently validates fixed-SHA proof and required conditions. No old instructions or obsolete models."
+}
