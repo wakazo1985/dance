@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "type": "all-five-role-specific-authority",
+  "role": "A",
+  "dispatch": {
+    "B": {
+      "target": "00-B：A直接修正後の実定時・固定入力検証",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "target": "00-C：修正後の必須入力と起動条件の実検査",
+      "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "previous_manifest": {
+    "path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
+    "sha": "1307f5931bcf917a23d56164da9ce0df866118bb"
+  },
+  "role_checks": [
+    {
+      "role": "A",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "prior_chars": 9221,
+      "current_chars": 5737,
+      "role_only": true,
+      "compiled": true
+    },
+    {
+      "role": "B",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "prior_chars": 7648,
+      "current_chars": 7648,
+      "role_only": true,
+      "compiled": true
+    },
+    {
+      "role": "C",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "prior_chars": 7232,
+      "current_chars": 7232,
+      "role_only": true,
+      "compiled": true
+    },
+    {
+      "role": "D",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "prior_chars": 16524,
+      "current_chars": 8427,
+      "role_only": true,
+      "compiled": true
+    },
+    {
+      "role": "E",
+      "pass": true,
+      "nonprompt_unchanged": true,
+      "exact_prompt_match": true,
+      "prior_chars": 15955,
+      "current_chars": 5122,
+      "role_only": true,
+      "compiled": true
+    }
+  ],
+  "model": "gpt-6-sol",
+  "effort": "ultra",
+  "changes": "Prompt code only for A, D, E; B/C verified saved compact variants. No model/effort/cadence/title/id changes.",
+  "research": [
+    "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+    "https://learn.chatgpt.com/docs/automations",
+    "https://community.openai.com/t/persistent-chatgpt-scheduled-task-failure-zero-tool-calls-during-automatic-execution-but-run-now-works/1427393",
+    "https://community.openai.com/t/chatgpt-plus-scheduled-tasks-repeatedly-fail-to-perform-web-searches-while-potentially-consuming-paid-usage-quota/1420585",
+    "https://github.com/openai/codex/issues/68068"
+  ],
+  "known_limitation": "No published numeric scheduled prompt character maximum established. Prompt length is not a proven cause. No repaired scheduled run or E PASS claimed."
+}
