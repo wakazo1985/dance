@@ -1,0 +1,16 @@
+{
+  "role": "B",
+  "run_id": null,
+  "prior_sha": "8a38b6f65904651ab14546309a88f819a57d0d01",
+  "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
+  "workflow_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+  "checks": {
+    "input_sha_valid": true,
+    "stage_guard_execution_logic": true,
+    "stage01_default": true,
+    "reject_old_requested_stages": true
+  },
+  "cases": null,
+  "result": "PASS_LIVE_REGRESSION",
+  "remaining": "E independent same-condition regression and new Actions semantics remain unverified; escalate specific failed checks to A"
+}
