@@ -18,6 +18,9 @@ A：統括兼実行。現在の番号内の実作業、未解決対象・依存�
 ## 最適化の共通正本
 [修正と並行する継続最適化](repair-optimization.md)に従い、WEB調査に基づく制作手順・自動再生・重複指示の実改善と独立検査を行う。共通指示は正本へ集約する。全員が毎回取得し、作業を継続する。
 
+
+- 起動時のCAS保存直後に古い台帳を返す場合を区別する。旧SHAなら最大2回再取得し、なお旧SHAならclaim_verification_pendingとする。二重claim・未確認の実対象編集は禁止。同じclaimのmain再取得確認後に再開する。no_ready_assignmentとEの初回出力は必要な割当一覧・receipts・対象証拠に絞る。履歴・依存成果・詳細が必要な場合は固定SHAまたは最新mainの台帳実体を取得する。既存の全合格条件・独立検証・権限は維持する。
+
 ## 作業対象の境界
 最終目的はSTEP DRIVEのゲーム制作に必要な前段階を完成させ、実際に制作を継続できる体制を構築すること。修正01〜08の消化は手段であり、最終目的ではない。
 制作実行用のChat数・タスク数・役割・頻度・作業環境・情報共有・引継ぎ・制作ロードマップ・指示・技術選定について、旧ABCDと代替構成（単一実行担当、少人数構成、独立検証付き複数担当等）をWEB根拠・過去ログ・同条件の実行比較で評価し、必要最小限の構成を決定する。現在の修正5タスクも固定前提にしない。検証前に制作実行用タスクを新設・稼働しない。体制、指示、制作手順、権限、共有状態、再開、競合防止、実行環境、費用制約、独立検証、既存成果保全を実証した後、選定構成の制作実行用自動再生タスクを実際に構築し、保存設定・引継ぎ・実作業開始可能性を確認する。作成だけを合格にしない。新設に必要な権限・枠・設定が不足する場合は未完了として具体的な解消を続ける。旧停止タスクの再稼働は最適化の前提とせず、評価対象として扱う。
@@ -44,15 +47,19 @@ async function beginRepair(role){
     for(const x of items)for(const p of x.write_paths){if(used.has(p))throw Error("overlapping write ownership "+p);used.add(p)}
     if(role==="E"){
       const x=items.find(x=>x.state==="review"&&x.owner!=="E");
-      text({state:x?"independent_review":"independent_evidence_work",role,stage,board_sha:f.sha,item:x||null,board,roadmap_row:row,rules_sha:rules.sha});return;
+      text({state:x?"independent_review":"independent_evidence_work",role,stage,board_sha:f.sha,item:x||null,items:items.map(({target,owner,state,claim})=>({target,owner,state,claim})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return;
     }
     const x=items.find(x=>x.owner===role&&["ready","needs_fix"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state==="verified")));
-    if(!x){text({state:"no_ready_assignment",role,stage,board_sha:f.sha,board,roadmap_row:row,rules_sha:rules.sha});return}
+    if(!x){text({state:"no_ready_assignment",role,stage,board_sha:f.sha,items:items.map(({target,owner,state,claim,dependencies})=>({target,owner,state,claim,dependencies})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return}
     x.attempt=(x.attempt||0)+1;x.claim=role+"-"+f.sha.slice(0,16)+"-"+x.attempt;x.state="working";x.independent=null;
     const content=JSON.stringify(board,null,2)+"\n";
     try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content,message:"[skip ci] Claim repair "+stage+" "+role+" "+x.claim})}
     catch(e){const newer=await get(bp);if(newer.sha===f.sha){text({state:"claim_error",role,error:String(e),board_sha:f.sha});return}f=newer;continue}
-    const v=await get(bp),saved=JSON.parse(v.content).items.find(y=>y.target===x.target);
+    let v=await get(bp);
+    // A successful write can be followed by a stale read. Never write twice on that basis.
+    for(let retry=0;v.sha===f.sha&&retry<2;retry++)v=await get(bp);
+    if(v.sha===f.sha){text({state:"claim_verification_pending",role,stage,claim:x.claim,board_sha:v.sha,next:"Re-read main and verify this claim before editing; do not claim again."});return}
+    const saved=JSON.parse(v.content).items.find(y=>y.target===x.target);
     if(saved?.claim!==x.claim||saved.state!=="working"||saved.owner!==role){text({state:"claim_lost",role,board_sha:v.sha});return}
     const sources=await Promise.all(x.write_paths.map(async path=>{try{const z=await get(path);return {path,sha:z.sha,content:z.content}}catch(e){return {path,error:String(e)}}}));
     text({state:"claimed",role,stage,claim:x.claim,board_sha:v.sha,authority:{agents:ag.sha,production:prod.sha,roadmap:road.sha,rules:rules.sha},item:saved,sources,roadmap_row:row});return;
@@ -64,3 +71,5 @@ async function beginRepair(role){
 局所検査（V8、実台帳・正本を入力、書込はメモリ代替）：{"initialStage":true,"conflictPreserved":true,"oneClaimPerRole":true,"sameRoleOverlapRejected":true,"independentNoWrite":true,"distinctClaims":true,"dependencyBlocks":true,"overlapRejected":true}。実定時動作・GitHubの実CAS競合試験は未確認。
 
 追加局所試験（最適化正本の取得・実行契約の出力・従来claim/工程維持、メモリ代替）：{"optimizationRead":true,"actualRulesReturned":true,"actualOptimizationReturned":true,"claimPreserved":true,"stagePreserved":true}。
+
+2026-12-15 A起動処理改善の局所試験：[10ケースの比較証拠](source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json) (blob 39e8f4dd22bb91592664204a20bf361b429329d5)。旧SHA読取誤判定・競合・依存・所有・Eの非書込を試験。Eの独立検査と定時実行は未検証。
