@@ -324,6 +324,43 @@
       "C_mock_calls": 15,
       "scheduled_execution_verdict": "UNVERIFIED",
       "independent_verdict": "FAIL"
+    },
+    {
+      "event": "A_fixed_all_five_role_specific_runtime",
+      "prior_board_sha": "2e3ea838ea7435abd211e55a6a1cbcff474fb8bb",
+      "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
+      "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
+      "settings_path": "research/coordination/reports/07/repair-00-all-five-runtime-settings-2e3ea838ea7435ab.json",
+      "settings_sha": "1f9e00eaf807ca03c790f0a4a2c01b5184e270f8",
+      "models_changed": 0,
+      "efforts_changed": 0,
+      "comparison": [
+        {
+          "role": "A",
+          "from": 9221,
+          "to": 5737
+        },
+        {
+          "role": "B",
+          "from": 7648,
+          "to": 7648
+        },
+        {
+          "role": "C",
+          "from": 7232,
+          "to": 7232
+        },
+        {
+          "role": "D",
+          "from": 16524,
+          "to": 8427
+        },
+        {
+          "role": "E",
+          "from": 15955,
+          "to": 5122
+        }
+      ]
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -604,23 +641,23 @@
     },
     "dispatch_authority": {
       "role": "A",
-      "manifest_path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
-      "manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb",
+      "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
+      "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-BC-compact-runtime-settings-6523aa3de2deda55.json",
-        "sha": "95517ecf7ed01b526229abdaec09ddbcf5fc0c30"
+        "path": "research/coordination/reports/07/repair-00-all-five-runtime-settings-2e3ea838ea7435ab.json",
+        "sha": "1f9e00eaf807ca03c790f0a4a2c01b5184e270f8"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
-      "settings_live_check": "Actual A-E saved settings matched. A/B/C prompts corrected, all five user-selected gpt-6-sol/ultra and schedules preserved. Scheduled-run success not inferred.",
+      "settings_live_check": "Five role-specific prompts exact saved readback, compiled and nonprompt settings unchanged. Requires actual scheduled evidence and independent E PASS.",
       "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d",
       "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
       "previous_settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-BC-authority-1c13aff3c95daab5.json",
-        "sha": "485f2dd4116d93c947054287f1c1bd85380b5cbd"
+        "path": "research/coordination/reports/07/repair-00-BC-compact-runtime-settings-6523aa3de2deda55.json",
+        "sha": "95517ecf7ed01b526229abdaec09ddbcf5fc0c30"
       },
-      "previous_manifest_path": "research/coordination/source-collection/repair-00-BC-dispatch-1c13aff3c95daab5.json",
-      "previous_manifest_sha": "96f30c9ee04a9b4a761e5654223e175261d266e6"
+      "previous_manifest_path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
+      "previous_manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb"
     },
     "e_checkpoint": {
       "path": "research/coordination/reports/07/repair-runtime-v2-E-843d169659e70524.json",
