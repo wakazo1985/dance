@@ -47,10 +47,20 @@
       "action": "04の現行ガードに整合する既定01・01着手成功・旧03-03/03-04および未完了の完了拒否の検査へ修正。管理文書のみの不要起動を防止。既存の実測artifact照合・保護SHA・品質条件を維持。",
       "acceptance": "元YAMLとの差分と構文/起動条件/CLI拒否の局所実行試験。必要な保護対象の変更はAの明示割当なしに行わない。",
       "dependencies": [],
-      "state": "working",
+      "state": "review",
       "claim": "A-direct-B-905c3f358a90759e",
       "attempt": 1,
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+          "blob_sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+          "commit": "e595c9920fe2f5cce5d74c0013461d009bc6ce5a",
+          "result": "Direct A workflow repair; exact tested SHA read back; 36/36 local checks, 16/16 original unit tests",
+          "remaining": "E independent regression; B actual scheduled verification; required checks and actual artifact contents not yet verified",
+          "old_blob_sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+          "new_blob_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66"
+        }
+      ],
       "independent": null,
       "direct_transfer": {
         "previous": {
@@ -212,6 +222,16 @@
       "evidence_path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
       "evidence_sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
       "reason": "B's recorded run completed without editing; direct corrective authority"
+    },
+    {
+      "event": "A_direct_B_workflow_repaired",
+      "target": ".github/workflows/stage-guard.yml",
+      "claim": "A-direct-B-905c3f358a90759e",
+      "previous_blob": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+      "actual_blob": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "commit": "e595c9920fe2f5cce5d74c0013461d009bc6ce5a",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+      "evidence_sha": "da7b247369205ed3c506dc79ccba48c0627df56e"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -381,7 +401,7 @@
       "observed": "定時開始13:19:49、終了13:19:53、実修正・検査・保存なし",
       "prior_local_evidence": "research/coordination/source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json"
     },
-    "next": "B/C/D resume existing fixed SHA instructions; E independently verify actual scheduled work and regression. Prior FAIL retained.",
+    "next": "A corrected B workflow; A must publish revised fixed B scheduled regression instruction (old dispatch input preserved as history); E independent verification. Do not rerun stale B input or infer scheduled PASS.",
     "a_receipt": {
       "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
       "decision": "FAIL",
