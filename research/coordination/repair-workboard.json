@@ -555,24 +555,26 @@
         "run_id": null,
         "run_id_reason": "Only E can correlate scheduled run id",
         "receipt": "RECEIVED_EXECUTED_PARTIAL",
-        "operation": "A direct ownership-CAS repair of D full 99-live-workflow indexed references",
+        "operation": "D independently validated A's 100-source evidence, independently read fixed historical guard and two actual source files, built and saved graph",
         "checks": {
-          "index_100": true,
-          "sha_spotchecks": 6,
-          "spotcheck_all": true,
-          "live_guard_callers": 0,
-          "reference_count": 573,
-          "live_workflows": 99,
-          "needs_indexed": 0,
-          "trigger_indexed": 99
+          "source_index_exact": true,
+          "live_source_indexed": true,
+          "all_reference_entries_processed": true,
+          "historical_run_id": true,
+          "indexed_reference_count": 573,
+          "needs_edges": 0,
+          "trigger_entries": 99,
+          "spotchecks_retained": 6,
+          "new_raw_sha_verified": 1,
+          "live_guard_callers": 0
         },
         "evidence_path": "research/coordination/repair-06-workflow-dependencies.json",
-        "blob_sha": "2b32713515fc64b66d8cd8dd3be5da503b68f5e7",
+        "blob_sha": "cabbc35e2405ea77c09f3cfd787b90cdd64abd74",
         "result": "PARTIAL_DEPENDENCY_GRAPH",
-        "remaining": "All 573 indexed references across 99 live workflows checked. Source index does not prove every job-level needs or actual Actions runtime; E must independently recompute and verify raw YAML coverage. No new Actions run.",
+        "remaining": "Indexed 99 live files; raw SHA checked. E must verify unindexed needs and Actions runtime.",
         "prior_receipt": {
           "path": "research/coordination/repair-06-workflow-dependencies.json",
-          "sha": "1beee7e268e58bca7d91a2cb23b4ecbaac60916f"
+          "sha": "2b32713515fc64b66d8cd8dd3be5da503b68f5e7"
         }
       },
       "B": {
