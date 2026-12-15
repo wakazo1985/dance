@@ -686,10 +686,13 @@
     },
     "followups": {
       "C": {
-        "path": "research/coordination/reports/07/repair-00-C-live-regression-5bf089a91071ddac.json",
-        "sha": "b977f842c26430e1317a6d82edf5ae246c26faa1",
+        "path": "research/coordination/reports/07/repair-00-C-fresh-d30a572ce876d673.json",
+        "sha": "8e12955f9a3249b2fa0d7635009643528542338d",
         "result": "PASS_LIVE_REGRESSION",
-        "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+        "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122",
+        "source_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+        "prompt_updated_at": "2026-12-15T19:56:15.370686+00:00",
+        "needs_next": false
       },
       "B": {
         "path": "research/coordination/reports/07/repair-00-B-live-regression-6527e2429c41b08a.json",
