@@ -8,12 +8,12 @@
     "sha": "1ec399f6f978875a651d5d4436bf41433e858510"
   },
   "source_D_prior": {
-    "path": "research/coordination/reports/07/repair-runtime-v2-D-94b954e78e837184.json",
-    "sha": "fdb2b312dc8998374531dbd206f5d5633034449c"
+    "path": "research/coordination/repair-06-workflow-dependencies.json",
+    "sha": "85e9abd62ba57a2e57454ea5a0461b28330c954c"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "e690ebd37191c7029540cb161c3d9338a3ca011b",
+  "board_input_sha": "eb5dbd4084ab5c45aa8dab9abb9e28a795d8f4c4",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -32,6 +32,20 @@
       "path": ".github/workflows/research-03c.yml",
       "expected": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
       "actual": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "expected": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "actual": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "expected": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "actual": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
       "match": true,
       "needs": []
     }
