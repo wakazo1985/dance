@@ -1,0 +1,52 @@
+{
+  "role": "A",
+  "kind": "LIVE_MANUAL_SOURCE_VALIDATION_NOT_SCHEDULED_RUN",
+  "board_sha": "eabbaaa0d9a926e6d55f7f408cbd427d32c7d06f",
+  "independent_E_sha": "3ad5d491062a218a8a7d58171135dfbb41e94348",
+  "peers": [
+    {
+      "role": "B",
+      "run": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc",
+      "updated_at": "2026-12-15T19:56:12.750811+00:00",
+      "fail": [
+        "new_prompt_run"
+      ],
+      "last_status": "completed"
+    },
+    {
+      "role": "C",
+      "run": "205ada87-c224-832d-b443-06896b1844d1",
+      "updated_at": "2026-12-15T19:56:15.370686+00:00",
+      "fail": [
+        "new_prompt_run"
+      ],
+      "last_status": "completed"
+    },
+    {
+      "role": "D",
+      "run": "c7ff9634-ca70-832a-8b33-2accf1080827",
+      "updated_at": "2026-12-15T19:54:11.296898+00:00",
+      "fail": [
+        "test"
+      ],
+      "last_status": "completed"
+    }
+  ],
+  "checked": [
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "sha": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "needs": [],
+      "local_calls": [],
+      "lines_checked": 62
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "sha": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "needs": [],
+      "local_calls": [],
+      "lines_checked": 70
+    }
+  ],
+  "no_claimed_D_PASS": true
+}
