@@ -1,0 +1,10 @@
+{
+  "role": "A",
+  "issue": "D",
+  "input_sha": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+  "path": ".github/workflows/research-03-01-footskate-retry.yml",
+  "needs": [],
+  "reusable": [],
+  "result": "RAW_SOURCE_CHECK",
+  "remaining": "Full raw coverage and independent runtime acceptance"
+}
