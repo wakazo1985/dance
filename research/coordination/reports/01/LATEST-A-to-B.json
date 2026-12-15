@@ -2,11 +2,15 @@
   "schema": 1,
   "from": "A",
   "to": "B",
-  "report_path": "research/coordination/reports/01/20261215-0900-A-01-audio-to-B.md",
-  "report_blob_sha": "001e32d4ac9d7a36118182089e9f426ec440ce72",
   "stage": "01",
-  "kind": "existing_handoff_index",
-  "note": "修正01の旧直接入力指定撤廃に伴う参照整合のみ。正式割当・作業対象・残件は変更なし。新規送達・定時実行成果ではない。",
-  "previous_report_blob_sha": "36ed59e94e4f8568a76d1b3196581d53fe2f6539",
-  "previous_report_commit": "94111c8e21814a59885567e4f0779dfcf1c5f586"
+  "kind": "carryover",
+  "work_status": "UNVERIFIED",
+  "execution_type": "run_now_inline",
+  "run_id": null,
+  "run_id_note": "inline_run returned no run ID",
+  "report_path": "research/coordination/reports/01/20261215-A-repair02-inline-carryover-to-B.md",
+  "report_blob_sha": "7f85bea35bde497efebb648fc00f045b34f41b34",
+  "input_report_blob_sha": "12595be6083393e1873be8434327a9e2b275393b",
+  "previous_report_path": "research/coordination/reports/01/20261215-0900-A-01-audio-to-B.md",
+  "previous_report_blob_sha": "001e32d4ac9d7a36118182089e9f426ec440ce72"
 }
