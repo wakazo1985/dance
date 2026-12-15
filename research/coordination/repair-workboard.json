@@ -434,6 +434,22 @@
       ],
       "old_references": 0,
       "E_independent": false
+    },
+    {
+      "event": "A_corrects_archived_workflow_as_live",
+      "old": {
+        "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-0a5452bc2eb6.json",
+        "sha": "4a71d1c408c6c76c61d1fad1a6d91ecc9cf6fbae"
+      },
+      "corrected": {
+        "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json",
+        "sha": "1ec399f6f978875a651d5d4436bf41433e858510"
+      },
+      "live_guard_callers": [],
+      "archived_guard_callers": [
+        ".github/workflows/research-03-04-pelvis-target-ik.yml"
+      ],
+      "reason": "Retired archive must not be counted as active workflow."
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -845,9 +861,22 @@
       "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-0a5452bc2eb6.json",
       "sha": "4a71d1c408c6c76c61d1fad1a6d91ecc9cf6fbae",
       "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
-      "status": "PASS_SOURCE_INVENTORY",
+      "status": "SUPERSEDED_CLASSIFICATION_ERROR",
       "files": 100,
       "scheduled": false,
+      "E_independent": false,
+      "superseded_by": {
+        "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json",
+        "sha": "1ec399f6f978875a651d5d4436bf41433e858510"
+      }
+    },
+    {
+      "path": "research/coordination/reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json",
+      "sha": "1ec399f6f978875a651d5d4436bf41433e858510",
+      "status": "PASS_SOURCE_INVENTORY",
+      "unique": 100,
+      "active_guard_callers": 0,
+      "archived_guard_callers": 1,
       "E_independent": false
     }
   ]
