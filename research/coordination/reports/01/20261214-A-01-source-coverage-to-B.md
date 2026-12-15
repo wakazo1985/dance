@@ -1,6 +1,8 @@
-# A→B 正式作業割当：工程01 全機能の公開ソース確保
+> 履歴・証拠専用。旧指示本文は削除し、現行指示はmainの制作16工程に従う。削除前の固定版：https://github.com/wakazo1985/dance/blob/efd477f3c7eb26a52b2f10ea75d94c3d24699cbe/research/coordination/reports/01/20261214-A-01-source-coverage-to-B.md （blob a4fa301ea2a6cc23593ab2efd932867a98089d47）。
+
+# 工程01 公開ソース確保の既存対照・取得記録
 2026-12-14 JST、ユーザー指示による手動A実行。22:00定時枠の成功ではない。
-現行ロードマップ blob 47b4c7bb069f37cc02bcd2bc769f8e82c8b90ae6。旧指示流用禁止。B/C/Dの役割は同一。
+当時のロードマップ blob 47b4c7bb069f37cc02bcd2bc769f8e82c8b90ae6。
 正式D→A入力：research/coordination/reports/06/20261214-1915-D-P01-B-01-to-A.md blob 2e2223732bbd34372baf2c05506dc1781e3df6b7。旧作業指示は復活させず、150BPM最高難易度combo期待1/実2、理想比較14/15、独立未検証を技術証拠として維持。21:15 Dの新規送達は未確認。B/Cを直接入力にしない。
 22:00 A run 1c01a1f8-b988-832e-b813-b7be0b3daf66、22:02:16.895開始、22:02:29.536終了、必須成果未達。B/C/Dの前回結果も作業・送達未達。設定4本有効・Ultra。実行基盤の原因未特定。新たな無根拠設定変更なし。
 ## 01-01/07/08 要求対照・不足
@@ -209,7 +211,4 @@
 |ctbot000/rhythm-game|js/audio.js|939c49ba5ab32e0d0215dfe1604611874217d870|14883|research/coordination/source-collection/20261214-game-motion-snapshots.json|
 |orangeduck/Motion-Matching|controller.cpp|16a3a2e3acfe3ddae676bfd09cb7c8778668f0e3|90602|research/coordination/source-collection/20261214-game-motion-snapshots.json|
 保存JSON blob：af5b00f27a803c0c84668c9dee5ee17fe142dead / 1152bc5e69b2627bec531d047b23c4a4dd0ddf12。既存43資料照合 research/03-01-source-crosswalk.md と評価契約、03-02ゲートを引き継ぐ。独立真値・実素材不足を保持。
-## Bへ正式割当（次担当Bのみ）
-工程01-02/03/04/05/06/09/10/11。最初の実作業は09-02〜09-09/09-11（持込楽曲の譜面生成）の不足解消。PULSEGRIDの既存audio.jsを再利用し、chart.js、package.json/lockfile、LICENSE、元テストを上流固定commitから取得・照合。候補Rhythm-Forge/CaYaRhythmGameの正確な上流所在・版・権利をWEBで確認し、実装が公開されていなければ代替を追加調査。Essentia.js/Meyda等は既存機能の呼出しで検証し、独自アルゴリズムに切替えない。許可済みの研究資料・source-collectionおよび既存work/audioの隔離範囲で、権利が許すコード・依存を保存。再配布できないものは無断保存しない。元テストまたは実音源を用いた実行で、拍/BPM→譜面イベント、難易度、レーン、保存復元の対応を具体的なログと固定版で示す。試験環境がない場合は実際のエラー、必要環境、次の実行コマンドを固定しUNVERIFIED。URL一覧だけで終了不可。追加課金・Codex・Actions追加起動禁止。保護本体・既存試験・公開設定変更禁止。
-以降も同じ工程01の残件（DDRxVRM/AI、背景・カメラ、SE、UI、保存、計測、権利・独立参照）を実行する。C/DはBと同一の実行担当で、前担当の同じ未完了作業を継続。合格済みを反復しない。B→Cの保存先reports/07、実物取得先、入力/出力SHA、実行コマンド/終了コード/ログ、未解決、再開点を固定。保存後fetch_fileで再照合。
 工程01は未合格。01-01/07/08は初回対応表までで、各機能の採用候補・権利・取得・実行・互換性が揃うまで工程02へ進まない。新規作業割当の保存は製品実装合格ではない。
