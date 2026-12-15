@@ -3,14 +3,14 @@
   "from": "A",
   "to": "B",
   "stage": "01",
-  "kind": "progress",
+  "kind": "carryover",
   "work_status": "UNVERIFIED",
-  "execution_type": "run_now_inline",
   "run_id": null,
-  "run_id_note": "inline_run returned no run ID",
-  "report_path": "research/coordination/reports/01/20261215-A-repair02-inline-progress-to-B.md",
-  "report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24",
+  "report_path": "research/coordination/reports/01/handoff-A-8da429c235b4d21d-12595be6083393e1.md",
+  "report_blob_sha": "a1933812e73405889abbad6d0718276f6f59579f",
   "input_report_blob_sha": "12595be6083393e1873be8434327a9e2b275393b",
-  "previous_report_path": "research/coordination/reports/01/20261215-A-repair02-inline-carryover-to-B.md",
-  "previous_report_blob_sha": "7f85bea35bde497efebb648fc00f045b34f41b34"
+  "previous_report_path": "research/coordination/reports/01/20261215-A-repair02-inline-progress-to-B.md",
+  "previous_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24",
+  "work_report_path": "research/coordination/reports/01/20261215-A-repair02-inline-progress-to-B.md",
+  "work_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24"
 }
