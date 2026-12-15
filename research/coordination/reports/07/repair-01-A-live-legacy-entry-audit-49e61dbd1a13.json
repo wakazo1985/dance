@@ -1082,23 +1082,205 @@
       ],
       "callers": [],
       "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact-detector.yml",
+      "sha": "a262577b7d919305dac7ad0b34f5bbbe28628cf5",
+      "retired": false,
+      "name": "name: Research 03 - upstream contact detector comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact-detector.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact-support.yml",
+      "sha": "07c9a7a3f2768937a1e07f0e713e1577e0726ee3",
+      "retired": false,
+      "name": "name: Research 03 - measured contact support adapter",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact-support.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-contact.yml",
+      "sha": "38fed8a001f9e15dc98b3b3a2e8f030914c204e6",
+      "retired": false,
+      "name": "name: Research 03 - contact proxy and WASM latency",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-continuous-contact.yml",
+      "sha": "f249d044e19860ba7fe5bc6cc85229765c5433fb",
+      "retired": false,
+      "name": "name: Research 03 - continuous VRM contact",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-continuous-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-cross-domain.yml",
+      "sha": "0862478df0e9d4088061e034f33c0b46d8291d69",
+      "retired": false,
+      "name": "name: Research 03 - cross-domain contact algorithms",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-cross-domain.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-ecctrl.yml",
+      "sha": "ee52c940e938430af48d3dae724af6fd21d09a91",
+      "retired": false,
+      "name": "name: Research 03 - ecctrl original IK variant",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-ecctrl.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-engines.yml",
+      "sha": "0d425d4401f01ab447af3be744051462c25a05d9",
+      "retired": false,
+      "name": "name: Research 03 - Godot and Unity source behavior",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-engines.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-generated-contact.yml",
+      "sha": "6e733c2ebd12b510afe07f3f897e2f44165ddc2e",
+      "retired": false,
+      "name": "name: Research 03 - generated motion contact comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-generated-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-human-reference.yml",
+      "sha": "2b0519131daa4c3a63fb0245d23a0fb463863d53",
+      "retired": false,
+      "name": "name: Research 03 - human motion reference baseline",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-human-reference.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-kimodo-vrm.yml",
+      "sha": "9b06f664828b678ce9a742c58b8def32b027f6f4",
+      "retired": false,
+      "name": "name: Research 03 - Kimodo original correction on VRM",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-kimodo-vrm.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-lock.yml",
+      "sha": "0e4f4e977226b2f066fddcf6a6e1dd60af8e56ef",
+      "retired": false,
+      "name": "name: Research 03 - original foot-lock comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-lock.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-model.yml",
+      "sha": "467991eae58247a159c68c10f11a5bbf1942d5ec",
+      "retired": false,
+      "name": "name: Research 03 - model and reference execution",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-model.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-motion-layers.yml",
+      "sha": "5af3f81aa7b96f66d2efd51f8896c7ad7acf61c0",
+      "retired": false,
+      "name": "name: Research 03 - original motion layers",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-motion-layers.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-contact-detector.yml",
-    ".github/workflows/research-03-contact-support.yml",
-    ".github/workflows/research-03-contact.yml",
-    ".github/workflows/research-03-continuous-contact.yml",
-    ".github/workflows/research-03-cross-domain.yml",
-    ".github/workflows/research-03-ecctrl.yml",
-    ".github/workflows/research-03-engines.yml",
-    ".github/workflows/research-03-generated-contact.yml",
-    ".github/workflows/research-03-human-reference.yml",
-    ".github/workflows/research-03-kimodo-vrm.yml",
-    ".github/workflows/research-03-lock.yml",
-    ".github/workflows/research-03-model.yml",
-    ".github/workflows/research-03-motion-layers.yml",
     ".github/workflows/research-03-native.yml",
     ".github/workflows/research-03-original-balance.yml",
     ".github/workflows/research-03-original-ik.yml",
