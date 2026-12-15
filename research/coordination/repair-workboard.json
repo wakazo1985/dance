@@ -40,7 +40,7 @@
     },
     {
       "target": ".github/workflows/stage-guard.yml",
-      "owner": "B",
+      "owner": "A",
       "write_paths": [
         ".github/workflows/stage-guard.yml"
       ],
@@ -48,10 +48,27 @@
       "acceptance": "元YAMLとの差分と構文/起動条件/CLI拒否の局所実行試験。必要な保護対象の変更はAの明示割当なしに行わない。",
       "dependencies": [],
       "state": "working",
-      "claim": "B-41726160c3c4c166-1",
+      "claim": "A-direct-B-905c3f358a90759e",
       "attempt": 1,
       "evidence": [],
-      "independent": null
+      "independent": null,
+      "direct_transfer": {
+        "previous": {
+          "owner": "B",
+          "state": "working",
+          "claim": "B-41726160c3c4c166-1",
+          "attempt": 1,
+          "dispatch": {
+            "target": ".github/workflows/stage-guard.yml",
+            "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
+            "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+          }
+        },
+        "previous_run": "6095677d-d6d0-8332-b325-aceb2ad5e5d6",
+        "previous_run_completed_at": "2026-12-15T07:14:23.779807Z",
+        "preflight_path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+        "preflight_sha": "da7b247369205ed3c506dc79ccba48c0627df56e"
+      }
     },
     {
       "target": ".github/workflows/pages.yml",
@@ -175,6 +192,26 @@
       "previous_result": "実修正0件、検索4件0件、証拠保存未完了",
       "action": "release to needs_fix, retain attempt and all existing evidence, replace unsuccessful search route with fixed inventory direct retrieval",
       "input_board_sha": "8331e93e3092431a4e1ed9a3dc0484144c776cdc"
+    },
+    {
+      "event": "A_direct_B_workflow_transfer",
+      "prior_board_sha": "905c3f358a90759efdb4efb6c31ddb64d206a87f",
+      "target": ".github/workflows/stage-guard.yml",
+      "previous": {
+        "owner": "B",
+        "state": "working",
+        "claim": "B-41726160c3c4c166-1",
+        "attempt": 1,
+        "dispatch": {
+          "target": ".github/workflows/stage-guard.yml",
+          "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
+          "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+        }
+      },
+      "claim": "A-direct-B-905c3f358a90759e",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+      "evidence_sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+      "reason": "B's recorded run completed without editing; direct corrective authority"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
