@@ -241,6 +241,16 @@
       "manifest_sha": "2929cecc98f34a8c1bbb4481be2c9b9bbf58b1f5",
       "A_workflow_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
       "actual_settings_unchanged": true
+    },
+    {
+      "event": "A_removes_obsolete_workflow",
+      "target": ".github/workflows/research-03-04-pelvis-target-ik.yml",
+      "original_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "archive_path": "research/coordination/source-collection/retired-workflows/research-03-04-pelvis-target-ik.yml",
+      "archive_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "delete_commit": "fc752ff20b33fc9556d00895b4d83730dfa5c2b8",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-legacy-03-04-removal-c5752b8ca559.json",
+      "evidence_sha": "84804971a6a44e2c704b13a07abd71a7f0e0881d"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -439,9 +449,12 @@
       "original_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
       "archive_path": "research/coordination/source-collection/retired-workflows/research-03-04-pelvis-target-ik.yml",
       "archive_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
-      "status": "prepared",
+      "status": "removed",
       "reason": "Obsolete research 03-04 caller invokes current guard with unauthorized work stage. User ordered deletion of old operational conditions.",
-      "owner": "A"
+      "owner": "A",
+      "delete_commit": "fc752ff20b33fc9556d00895b4d83730dfa5c2b8",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-legacy-03-04-removal-c5752b8ca559.json",
+      "evidence_sha": "84804971a6a44e2c704b13a07abd71a7f0e0881d"
     }
   }
 }
