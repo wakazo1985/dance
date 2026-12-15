@@ -11,6 +11,10 @@
 - D: 6b20be7dba1881919dae0774fc443287 / model=gpt-6.3-astra / reasoning_effort=ultra
 - E: 6b20be89a97c8191b286f48fde3c31c0 / model=gpt-6.3-astra / reasoning_effort=ultra
 
+## 外部ツール呼び出し17回制御（全担当共通・ユーザー指定）
+【17回制御】1回のfunctions.exec内の外部ツール操作は最大17回（並列・再試行・失敗も各1回）。登録コードのmakeToolBudgetを全外部操作に使用する。作業と検査・証拠保存・再取得・CAS登録を合計して事前配分し、証拠保存が必要な処理では原則4回を確保する。大きな対象は保存済みSHAと未処理一覧で区切り、利用可能な次のコード実行で継続する。上限到達時は未実行を成功扱いせず、既存保存を再取得して重複書込を防ぐ。検査・品質条件を省略せず、モデル・思考量は変更しない。
+局所試験：17回許可・18回目拒否、並列22要求、失敗回数算入、実行単位の独立性の4/4合格。定時実行結果は別途実証する。
+
 ## 役割
 A：統括兼実行。現在の番号内の実作業、未解決対象・依存関係・ファイル所有の決定、証拠照合、工程判定。Aの作業もEが独立検査。B/C/D：同じ権限と責務を持つ実行担当。毎回その時点の割当の実物を取得、修正、実行、検査、保存する。Aは負荷・依存に応じて割当を変更できる。特定文字に技術分野を永久固定しない。E：独立検証・再現・失敗条件の特定・再検査。実際に対象コード/ログを実行・照合し、自己の検証用新規証拠のみ編集する。実装を自分で修正した成果を自己承認しない。A/B/C/Dの結果を独立に判定し、FAILなら元担当の具体的再開点に戻す。
 
@@ -65,8 +69,17 @@ Aの定時run 92ac8e93-d8e8-8325-a76e-6a039fc45143 はGitHub正本取得後、�
 以下を各担当の beginRepair("A"〜"E") と同一functions.execに連結。仕様確認だけの呼出しは禁止。取得・最新SHA条件付きclaim・実対象取得までを一回で行う。Eは独立検証対象を取得する。no_ready_assignmentはAの割当・依存・実行中断の解消、または非競合の実証作業に使用し、報告だけにしない。
 
 ```js
+function makeToolBudget(toolset,limit=17){
+ let used=0;
+ return {get used(){return used;},get remaining(){return limit-used;},async call(name,args){
+  if(used>=limit)throw new Error("TOOL_BUDGET_17: checkpoint and resume; no additional call issued");
+  used++;
+  return await toolset[name](args);
+ }};
+}
+const budget=makeToolBudget(tools,17);
 async function beginRepair(role){
-  const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:"main"})).result;
+  const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await budget.call("mcp__GitHub__fetch_file",{repository_full_name:repo,path,ref:"main"})).result;
   const [ag,prod,road,rules,first,opt]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp),get(root+"repair-optimization.md")]);
   text({execution_contract:rules.content.split("## 初回操作の登録コード")[0],optimization:opt.content,optimization_sha:opt.sha});
   const rows=road.content.split("\n").filter(l=>/^\|0[1-8]\|/.test(l));
@@ -110,7 +123,7 @@ async function beginRepair(role){
     if(!x){text({state:"no_ready_assignment",role,stage,board_sha:f.sha,items:items.map(({target,owner,state,claim,dependencies})=>({target,owner,state,claim,dependencies})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return}
     x.attempt=(x.attempt||0)+1;x.claim=role+"-"+f.sha.slice(0,16)+"-"+x.attempt;x.state="working";x.independent=null;
     const content=JSON.stringify(board,null,2)+"\n";
-    try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content,message:"[skip ci] Claim repair "+stage+" "+role+" "+x.claim})}
+    try{await budget.call("mcp__GitHub__update_file",{repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content,message:"[skip ci] Claim repair "+stage+" "+role+" "+x.claim})}
     catch(e){const newer=await get(bp);if(newer.sha===f.sha){text({state:"claim_error",role,error:String(e),board_sha:f.sha});return}f=newer;continue}
     let v=await get(bp);
     // A successful write can be followed by a stale read. Never write twice on that basis.
