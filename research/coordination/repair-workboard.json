@@ -4,7 +4,7 @@
   "stage": "06",
   "task_ids": {
     "A": "6b20b6163f78819187693dc87f51bfa6",
-    "B": "6b20b6256b0c8191ac4a257e973d8048",
+    "B": "6b20be5450f48191b03f2f9ab27ada4a",
     "C": "6b20b627a7048191b795bece120d61b5",
     "D": "6b20b62a751881919c610159a01d2b74",
     "E": "6b20b62ce0e08191a13ff11de2d9ab43"
@@ -123,6 +123,15 @@
       "previous_board_blob": "6dc350a8a66ded98acaf2fe2e2fe330884a3d80b",
       "conversation_id": "6b1fb7d1-db30-83ec-97a4-dd7adba02398",
       "note": "Preserve all existing claims, reviews, evidence and receipts; previous scheduled runs retain original IDs and must not be represented as runs of replacement tasks."
+    },
+    {
+      "event": "repair_task_chat_migration",
+      "role": "B",
+      "previous_task_id": "6b20b6256b0c8191ac4a257e973d8048",
+      "current_task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+      "conversation_id": "6b20bc1c-15bc-83ee-899a-4f213fd9970b",
+      "previous_board_blob": "3849b3346fe1bffe507c5e7d274d31fa08234ec1",
+      "note": "Existing claims and evidence retained; prior runs belong to old task ID."
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。"
