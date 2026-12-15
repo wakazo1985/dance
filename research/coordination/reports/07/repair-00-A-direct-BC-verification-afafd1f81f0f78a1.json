@@ -1,0 +1,348 @@
+{
+  "role": "A",
+  "type": "direct_interactive_BC_source_and_local_logic_inspection",
+  "not": "B/C scheduled execution or E independent acceptance",
+  "board_sha": "afafd1f81f0f78a1827694449cae9d751009c85d",
+  "instructions": {
+    "B": {
+      "path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    }
+  },
+  "fixed_inputs": [
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "expected_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "actual_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "match": true
+    },
+    {
+      "path": "research/stage-guard.py",
+      "expected_sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+      "actual_sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+      "match": true
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "expected_sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+      "actual_sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+      "match": true
+    },
+    {
+      "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+      "expected_sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+      "actual_sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+      "match": true
+    }
+  ],
+  "historical_workflow_blob_sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+  "B": {
+    "result": "PASS_DIRECT_LOCAL_COMPARISON",
+    "checks": {
+      "all_fixed_inputs_match": true,
+      "candidate_exact": true,
+      "previous_blob_read": true,
+      "required_paths_exact": true,
+      "unchanged_outside_authorized_regions": true,
+      "requested_stage_default": true,
+      "current_stage_command": true,
+      "all_rejection_cases": true,
+      "unexpected_exit_not_accepted": true,
+      "stage_metadata": true,
+      "prior_A_local_evidence": true
+    },
+    "passed": 11,
+    "total": 11
+  },
+  "C": {
+    "result": "PASS_DIRECT_LOCAL_COMPARISON",
+    "checks": {
+      "fixed_inputs": true,
+      "paths_exact": true,
+      "all_28_path_cases": true,
+      "previous_protected_sha_match": true,
+      "manual_trigger": true,
+      "reusable_trigger": true,
+      "artifact_identity": true,
+      "current_default": true
+    },
+    "passed": 8,
+    "total": 8,
+    "trigger_cases": [
+      {
+        "ev": "push",
+        "files": [
+          "ROADMAP.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/03-roadmap.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/03-01-quality-gate.py"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/03-01-evaluation-contract.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "AGENTS.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "index.html"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "avatar.js"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/stage-guard.py"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/stage-evidence.json"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          ".github/workflows/stage-guard.yml"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/coordination/repair-workboard.json"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/coordination/repair-workboard.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/coordination/repair-roadmap.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "push",
+        "files": [
+          "research/coordination/repair-workboard.json",
+          "index.html"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "ROADMAP.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/03-roadmap.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/03-01-quality-gate.py"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/03-01-evaluation-contract.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "AGENTS.md"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "index.html"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "avatar.js"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/stage-guard.py"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/stage-evidence.json"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          ".github/workflows/stage-guard.yml"
+        ],
+        "expected": true,
+        "actual": true
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/coordination/repair-workboard.json"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/coordination/repair-workboard.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/coordination/repair-roadmap.md"
+        ],
+        "expected": false,
+        "actual": false
+      },
+      {
+        "ev": "pull_request",
+        "files": [
+          "research/coordination/repair-workboard.json",
+          "index.html"
+        ],
+        "expected": true,
+        "actual": true
+      }
+    ]
+  },
+  "runs": {
+    "B": {
+      "last_run": {
+        "id": "ef2e3038-f86c-8329-8894-a672c8953d7e",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T08:15:00Z",
+        "started_at": "2026-12-15T08:15:33.053637Z",
+        "completed_at": "2026-12-15T08:15:39.586104Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+        }
+      },
+      "task_updated_at": "2026-12-15T08:24:02.476867+00:00",
+      "updated_after_last_run": true,
+      "prompt_length": 7731,
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra"
+    },
+    "C": {
+      "last_run": {
+        "id": "2d8d340c-f784-832a-8e10-d3c8e3492ac9",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T08:30:00Z",
+        "started_at": "2026-12-15T08:27:16.394702Z",
+        "completed_at": "2026-12-15T08:27:22.521386Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cfb5-10f0-83ee-8d82-3f975638dc3b"
+        }
+      },
+      "task_updated_at": "2026-12-15T08:27:47.304602+00:00",
+      "updated_after_last_run": true,
+      "prompt_length": 7315,
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra"
+    }
+  },
+  "limitations": [
+    "A direct source comparison, not the scheduled B/C run.",
+    "Prior C protected hashes are reused historical input and not new remote 7-file verification.",
+    "No independent E regression or overall gate approval.",
+    "B/C were updated after their most recently reported runs; latest scheduled failure does not test these saved prompts."
+  ]
+}
