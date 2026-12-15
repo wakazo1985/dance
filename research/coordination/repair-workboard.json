@@ -200,6 +200,21 @@
         "evidence_path": "research/coordination/reports/07/repair-board-00-C-c45c8b43535c-dispatch-blocker.json",
         "blob_sha": "4be837a7cbb6b4a291742eee9f0a4c169edb8a24",
         "remaining": "A must issue a nonduplicative fixed-SHA pilot; E independently review this failure; no product edit authorized"
+      },
+      "D": {
+        "instruction_sha": null,
+        "run_id": null,
+        "receipt": "FAIL_NOT_RECEIVED",
+        "operation": "Candidate and inventory SHA check; five actual workflow definitions inspected",
+        "checks": {
+          "dispatch_missing": true,
+          "candidate_sha_matches": true,
+          "inventory_sha_matches": true,
+          "all_five_match": true
+        },
+        "evidence_path": "research/coordination/reports/07/repair-board-00-D-36a8b6469974-candidate-preflight.json",
+        "blob_sha": "6a1ec9656300d543dec395eb1520a0610fbf6588",
+        "remaining": "A must publish; 95 definitions not inspected; preflight only, not authorized pilot receipt or full dependency graph."
       }
     },
     "independent": null,
