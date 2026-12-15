@@ -1,0 +1,28 @@
+{
+  "rules_sha": "b03d00444cee03a64fa66776088a2a3403291f25",
+  "previous_rules_sha": "81343d7a14241ca80c60d7b7da754881af8feff3",
+  "board_sha": "be2f5573f429a555e6f93b09b28c5f637939cc2d",
+  "actual_fixed_blob": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+  "actual_new_workflow_samples": [
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "sha": "f90c213d5a974d577ac77982cc56eec0714a2d85"
+    },
+    {
+      "path": ".github/workflows/research-03-01-ik-test.yml",
+      "sha": "d6b0c3f65679aee6ba5aab5e29008a3d4d9cfbb6"
+    },
+    {
+      "path": ".github/workflows/research-03-01-inertial-retry.yml",
+      "sha": "82d01238468441036b5386c068c03418a90c7b79"
+    }
+  ],
+  "test": "mock main guard unavailable; use real immutable historical blob",
+  "pass": true,
+  "calls": 17,
+  "blobCalls": 1,
+  "mainGuardReads": 0,
+  "new_files": 3,
+  "matching_total": 8,
+  "actual_scheduled_test": false
+}
