@@ -54,10 +54,18 @@
       "action": "現行Pagesの実際の配布入力・既存tests/browser.mjs・workflow変更を起動対象に保ち、管理文書のみのpushを除外。公開先・手動起動・検査・権限・配布内容は変更しない。",
       "acceptance": "管理文書のみの変更は起動対象外、実製品・配布入力・検査/Workflow変更は従来の検査・配布対象。構文と条件の局所検査。Actionsを追加起動しない。",
       "dependencies": [],
-      "state": "working",
+      "state": "review",
       "claim": "C-e433466c9cf4f347-1",
       "attempt": 1,
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "research/coordination/reports/07/repair-board-06-C-e433466c9cf4f347-1-pages.json",
+          "blob_sha": "d8841a18ef36c3cc3b6598c91339336703e5da12",
+          "commit": "cba9e9ae50603b3eecd9b4e8ff4297212cb94def",
+          "result": "8/8 condition model; independent review pending",
+          "remaining": "Independent E review, YAML syntax parser verification; actual run comparison in 08. GitHub path diff limits apply."
+        }
+      ],
       "independent": null
     },
     {
