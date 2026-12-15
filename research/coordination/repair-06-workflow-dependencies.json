@@ -613,6 +613,268 @@
     "created_at": "2026-12-15T00:04:51Z"
   },
   "source_verified": true,
-  "limitations": "Indexed 99 live files; raw SHA checked. E must verify unindexed needs and Actions runtime.",
-  "result": "PARTIAL_DEPENDENCY_GRAPH"
+  "limitations": "Raw coverage 6/99; next unverified paths saved",
+  "result": "PARTIAL_DEPENDENCY_GRAPH",
+  "raw_source_checks": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "sha": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "sha": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "sha": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "sha": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "sha": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "sha": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+      "needs": [],
+      "local_calls": [],
+      "triggers": [
+        {
+          "line": 3,
+          "source": "push:"
+        },
+        {
+          "line": 6,
+          "source": "workflow_dispatch:"
+        }
+      ]
+    }
+  ],
+  "raw_total": 99,
+  "raw_verified_count": 6,
+  "raw_unchecked_paths": [
+    ".github/workflows/research-03-01-ik-test.yml",
+    ".github/workflows/research-03-01-inertial-retry.yml",
+    ".github/workflows/research-03-01-native-remaining.yml",
+    ".github/workflows/research-03-01-original-renderers.yml",
+    ".github/workflows/research-03-01-quality-gate.yml",
+    ".github/workflows/research-03-01-remaining-upstream.yml",
+    ".github/workflows/research-03-01-renderer-retry.yml",
+    ".github/workflows/research-03-01-source-contracts.yml",
+    ".github/workflows/research-03-01-stepmania-methods.yml",
+    ".github/workflows/research-03-02-all-frame-views.yml",
+    ".github/workflows/research-03-02-bvh.yml",
+    ".github/workflows/research-03-02-c3d.yml",
+    ".github/workflows/research-03-02-dance-pressure-sync.yml",
+    ".github/workflows/research-03-02-dance-pressure.yml",
+    ".github/workflows/research-03-02-expert-dance-labels.yml",
+    ".github/workflows/research-03-02-expert-motion-sync.yml",
+    ".github/workflows/research-03-02-final-reference-audit.yml",
+    ".github/workflows/research-03-02-fixed-vertices.yml",
+    ".github/workflows/research-03-02-floor-candidates.yml",
+    ".github/workflows/research-03-02-floor-replay.yml",
+    ".github/workflows/research-03-02-fullbody-parallel.yml",
+    ".github/workflows/research-03-02-fullbody.yml",
+    ".github/workflows/research-03-02-indexed-vertices.yml",
+    ".github/workflows/research-03-02-labelled-motion.yml",
+    ".github/workflows/research-03-02-markers.yml",
+    ".github/workflows/research-03-02-matched-reference.yml",
+    ".github/workflows/research-03-02-native-time.yml",
+    ".github/workflows/research-03-02-prescribed-dance.yml",
+    ".github/workflows/research-03-02-pressure.yml",
+    ".github/workflows/research-03-02-reference-images.yml",
+    ".github/workflows/research-03-02-reference.yml",
+    ".github/workflows/research-03-02-sole-ik.yml",
+    ".github/workflows/research-03-02-support-evidence.yml",
+    ".github/workflows/research-03-02-vrm-material-audit.yml",
+    ".github/workflows/research-03-03-animstudio-contact.yml",
+    ".github/workflows/research-03-03-annotated-contact.yml",
+    ".github/workflows/research-03-03-authored-reference.yml",
+    ".github/workflows/research-03-03-authored-release.yml",
+    ".github/workflows/research-03-03-contact-comparison.yml",
+    ".github/workflows/research-03-03-contact-fit.yml",
+    ".github/workflows/research-03-03-contact-policy.yml",
+    ".github/workflows/research-03-03-context-audit.yml",
+    ".github/workflows/research-03-03-dance-contact.yml",
+    ".github/workflows/research-03-03-fixed-candidate.yml",
+    ".github/workflows/research-03-03-generated-signals.yml",
+    ".github/workflows/research-03-03-geometry-contact.yml",
+    ".github/workflows/research-03-03-independent-contact-gate.yml",
+    ".github/workflows/research-03-03-native-landmarks.yml",
+    ".github/workflows/research-03-03-paired-footlock.yml",
+    ".github/workflows/research-03-03-pressure-adapter.yml",
+    ".github/workflows/research-03-03-pressure-regions.yml",
+    ".github/workflows/research-03-03-pressure-release-reference.yml",
+    ".github/workflows/research-03-03-pressure-robustness.yml",
+    ".github/workflows/research-03-03-release-audit.yml",
+    ".github/workflows/research-03-03-release-labels.yml",
+    ".github/workflows/research-03-03-source-contact-comparison.yml",
+    ".github/workflows/research-03-animstudio-vrm.yml",
+    ".github/workflows/research-03-browser.yml",
+    ".github/workflows/research-03-contact-detector.yml",
+    ".github/workflows/research-03-contact-support.yml",
+    ".github/workflows/research-03-contact.yml",
+    ".github/workflows/research-03-continuous-contact.yml",
+    ".github/workflows/research-03-cross-domain.yml",
+    ".github/workflows/research-03-ecctrl.yml",
+    ".github/workflows/research-03-engines.yml",
+    ".github/workflows/research-03-generated-contact.yml",
+    ".github/workflows/research-03-human-reference.yml",
+    ".github/workflows/research-03-kimodo-vrm.yml",
+    ".github/workflows/research-03-lock.yml",
+    ".github/workflows/research-03-model.yml",
+    ".github/workflows/research-03-motion-layers.yml",
+    ".github/workflows/research-03-native.yml",
+    ".github/workflows/research-03-original-balance.yml",
+    ".github/workflows/research-03-original-ik.yml",
+    ".github/workflows/research-03-release.yml",
+    ".github/workflows/research-03-remaining.yml",
+    ".github/workflows/research-03-sole.yml",
+    ".github/workflows/research-03-stance-cause.yml",
+    ".github/workflows/research-03-stance.yml",
+    ".github/workflows/research-03-step-release.yml",
+    ".github/workflows/research-03-stepfever-audio.yml",
+    ".github/workflows/research-03-tempo-retest.yml",
+    ".github/workflows/research-03-tempo.yml",
+    ".github/workflows/research-03-toe-contact.yml",
+    ".github/workflows/research-03-variable.yml",
+    ".github/workflows/research-03-vrm-balance.yml",
+    ".github/workflows/research-03-vrm-leg-solver.yml",
+    ".github/workflows/research-03-vrm-stance-multimodel.yml",
+    ".github/workflows/research-03-vrm-stance-sole.yml",
+    ".github/workflows/research-03-vrma.yml",
+    ".github/workflows/research-03.yml",
+    ".github/workflows/research-03b.yml",
+    ".github/workflows/research-03c.yml"
+  ],
+  "raw_needs": [],
+  "raw_local_calls": [],
+  "raw_triggers": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-01.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "line": 3,
+      "source": "push:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "line": 6,
+      "source": "workflow_dispatch:"
+    }
+  ],
+  "raw_coverage_verified": false,
+  "last_new_raw": 6,
+  "last_board_sha": "fb9bc4189e0b900ee880c899b319f3a90325875b"
 }
