@@ -404,23 +404,225 @@
       "run_ids": [
         "49190671372"
       ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody-parallel.yml",
+      "sha": "b0d66e499192d06decd3471e662f4e027dbf20aa",
+      "retired": false,
+      "name": "name: Research 03-02 - parallel full-body reference frames",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-fullbody-parallel.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody.yml",
+      "sha": "52ae9b73586ec3f20206c01702893d11e9a5227b",
+      "retired": false,
+      "name": "name: Research 03-02 - full-body reference view coverage",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-fullbody.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-indexed-vertices.yml",
+      "sha": "3247bb45d32c3f14db765ca19e9fbf9ca5c7d296",
+      "retired": false,
+      "name": "name: Research 03-02 - indexed rendered mesh reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-indexed-vertices.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-labelled-motion.yml",
+      "sha": "c8a28bfd58be6153126e58465da9b588234bac0a",
+      "retired": false,
+      "name": "name: Research 03-02 - labelled real dance movement reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-labelled-motion.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-markers.yml",
+      "sha": "12dd8cb900ca1305c6e9c5ac136a27418003786d",
+      "retired": false,
+      "name": "name: Research 03-02 - original marker geometry",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-markers.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48799620502",
+        "48795360580",
+        "48780942719"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-matched-reference.yml",
+      "sha": "7356e04775f59f258e7cea4938200086b7acf9f0",
+      "retired": false,
+      "name": "name: Research 03-02 - assemble existing verified reference and test inputs",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-matched-reference.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49196195377",
+        "48802096144",
+        "48828193231",
+        "49188212530",
+        "48827839671",
+        "49187328054",
+        "48793433533",
+        "49195834744"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-native-time.yml",
+      "sha": "3cc086628aa7a9701c8c4f401502085e59f29368",
+      "retired": false,
+      "name": "name: Research 03-02 - CMU native recording time reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-native-time.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-prescribed-dance.yml",
+      "sha": "1164ff647c2ea8a926be8198d8dac894e1a16646",
+      "retired": false,
+      "name": "name: Research 03-02 - measured prescribed dance and intentional foot travel",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-prescribed-dance.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49187328054"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-pressure.yml",
+      "sha": "f0b7c5de69025da9b6c1d73e71f827cd86b9e399",
+      "retired": false,
+      "name": "name: Research 03-02 - UnderPressure sensor ground truth",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-pressure.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference-images.yml",
+      "sha": "435ca1ec7f285e43310eb96417d05b45f3f75c16",
+      "retired": false,
+      "name": "name: Research 03-02 - corrected reference images",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-reference-images.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference.yml",
+      "sha": "87942cdd8f18aea862c8141f969e06440ede319d",
+      "retired": false,
+      "name": "name: Research 03-02 - reference and foot mesh acquisition",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-reference.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-sole-ik.yml",
+      "sha": "0d983f2e21d6f13a0787981738c8f81c157ae72b",
+      "retired": false,
+      "name": "name: Research 03-02 - per-leg original two-bone sole collision correction",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-sole-ik.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49190671372"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-support-evidence.yml",
+      "sha": "5d52793a2612dfe20529adbfe05f0a6603a2c5b6",
+      "retired": false,
+      "name": "name: Research 03-02 - independent pressure support and prescribed movement",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-support-evidence.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48827159991",
+        "48827839671"
+      ]
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-02-fullbody-parallel.yml",
-    ".github/workflows/research-03-02-fullbody.yml",
-    ".github/workflows/research-03-02-indexed-vertices.yml",
-    ".github/workflows/research-03-02-labelled-motion.yml",
-    ".github/workflows/research-03-02-markers.yml",
-    ".github/workflows/research-03-02-matched-reference.yml",
-    ".github/workflows/research-03-02-native-time.yml",
-    ".github/workflows/research-03-02-prescribed-dance.yml",
-    ".github/workflows/research-03-02-pressure.yml",
-    ".github/workflows/research-03-02-reference-images.yml",
-    ".github/workflows/research-03-02-reference.yml",
-    ".github/workflows/research-03-02-sole-ik.yml",
-    ".github/workflows/research-03-02-support-evidence.yml",
     ".github/workflows/research-03-02-vrm-material-audit.yml",
     ".github/workflows/research-03-03-animstudio-contact.yml",
     ".github/workflows/research-03-03-annotated-contact.yml",
