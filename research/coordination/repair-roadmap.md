@@ -75,6 +75,11 @@
 - 再取得した現在の正式出力：A 7303ae94458696264f1fe674005698e588c92c24 / run_id=未取得、D 12595be6083393e1873be8434327a9e2b275393b / run_id=未取得、C 77092846c385f2a57ccdd8a027f1d0b095171eb1 / run_id=未取得、B aee2fca95e0e043d1e706cb16c754b55600c6357 / run_id=未取得。報告SHA照合4/4一致。手動一周の成果を保持している。新しい定時runと送達・受信SHAの対応は未達。
 - 類似する途中終了の公開報告： https://community.openai.com/t/chatgpt-scheduled-tasks-with-mcp-connectors-fail-to-complete-and-support-rejects-required-har-file/1424098 、https://github.com/openai/codex/issues/67513 。当該アカウントの根本原因を確定する証拠ではない。初回処理の実行効果は実runの出力で判定する。修正02は未完了。合格条件変更なし。
 
+### 修正02 全担当分岐・連鎖検査（11:32以降）
+- 登録済み初回処理のコードをGitHubから取得（blob eea12a939f0a8a7bd4b52995d58215f544fb106d）。現行4タスクとコード一致4/4。
+- 現行の実報告・索引を初期データとして読み取り、書き込みAPIのみをメモリ上の検査用代替にして、登録済み関数そのものをB→C→D→A→Bの順で実行。5回の関数完了、4経路の受信SHA連鎖、Aの既承認作業参照維持、run ID不明時のnull保持、改変SHAの受信拒否（書込0）を確認。全検査PASS。本検査で正式索引の書換なし。実際のGitHub書込機構は先行のB→C検査で実証済み。
+- Cの取得可能な最新run：1080ae79-815c-8326-8f38-8b1cdef0edf2、予定時刻 2026-12-15T01:30:00Z、状態 completed。設定最終更新 2026-12-15T02:31:28.089711+00:00。C→D正式出力 77092846c385f2a57ccdd8a027f1d0b095171eb1、run_id=未取得。定時の新規送達・受信run対応は確認できず、修正02総合未合格。合格条件・実行時刻・担当・正式入力の変更なし。
+
 ## 監査証拠
 - 旧指示撤廃：main 4bf33016f46d25de49957dafbdf93586fd59ca9b、管理文書3件と旧指示報告15件の更新・照合。
 - 引継ぎ：reports/01/LATEST-A-to-B.json、reports/07/LATEST-B-to-C.json、LATEST-C-to-D.json、LATEST-D-to-A.json。監査時は既存報告（09:00、00:15、03:25、05:46）を参照。
