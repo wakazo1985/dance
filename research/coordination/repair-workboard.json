@@ -361,6 +361,13 @@
           "to": 5122
         }
       ]
+    },
+    {
+      "event": "A_five_role_preflight_real_readback",
+      "board_sha": "1d101005459ed0091eec3d8d812a1ecc4d627bf8",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-five-role-live-readback-1d101005459ed009.json",
+      "evidence_sha": "57e3889ecfa292a311361f7b7d99e76b2df6825c",
+      "overall": "NOT_PASSED"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
