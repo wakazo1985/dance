@@ -1,0 +1,82 @@
+{
+  "role": "A",
+  "source": "interactive direct correction; not B scheduled execution",
+  "board_sha": "905c3f358a90759efdb4efb6c31ddb64d206a87f",
+  "prior_B_claim": "B-41726160c3c4c166-1",
+  "prior_B_run": {
+    "id": "6095677d-d6d0-8332-b325-aceb2ad5e5d6",
+    "recorded_status": "completed",
+    "scheduled_for": "2026-12-15T07:15:00Z",
+    "started_at": "2026-12-15T07:14:18.705162Z",
+    "completed_at": "2026-12-15T07:14:23.779807Z",
+    "chat_ref": {
+      "type": "chatgpt",
+      "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+    }
+  },
+  "old_sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+  "candidate_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+  "guard_sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+  "data_sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+  "C_evidence_sha": "d6131b973f9667beee5f860e314eaecc69e4bf01",
+  "candidate": "name: Roadmap stage guard\non:\n  push:\n    paths:\n      - 'ROADMAP.md'\n      - 'research/03-roadmap.md'\n      - 'research/03-01-quality-gate.py'\n      - 'research/03-01-evaluation-contract.md'\n      - 'AGENTS.md'\n      - 'index.html'\n      - 'avatar.js'\n      - 'research/stage-guard.py'\n      - 'research/stage-evidence.json'\n      - '.github/workflows/stage-guard.yml'\n  pull_request:\n    paths:\n      - 'ROADMAP.md'\n      - 'research/03-roadmap.md'\n      - 'research/03-01-quality-gate.py'\n      - 'research/03-01-evaluation-contract.md'\n      - 'AGENTS.md'\n      - 'index.html'\n      - 'avatar.js'\n      - 'research/stage-guard.py'\n      - 'research/stage-evidence.json'\n      - '.github/workflows/stage-guard.yml'\n  workflow_dispatch:\n    inputs:\n      stage:\n        description: Stage identifier\n        required: true\n        default: '01'\n        type: string\n      action:\n        description: Requested operation\n        required: true\n        default: audit\n        type: choice\n        options: [audit, work, complete]\n  workflow_call:\n    inputs:\n      stage:\n        required: true\n        type: string\n      action:\n        required: true\n        type: string\npermissions:\n  contents: read\n  actions: read\njobs:\n  guard:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/download-artifact@v4\n        with:\n          name: matched-dance-contact\n          run-id: 49198001517\n          github-token: ${{ github.token }}\n          path: /tmp/roadmap-contact-reference\n      - name: Verify independent measured contact matrix against original saved predictions\n        run: |\n          python3 -m pip install numpy==1.26.4\n          python3 - <<'PY'\n          import json,numpy as np\n          d=np.load('/tmp/roadmap-contact-reference/dance-contact.npz',allow_pickle=False)\n          g=d['observed_pressure'];p=d['UnderPressure'].astype(bool)\n          assert p.shape==g.shape==(20027,4)\n          assert np.isin(g,[-1,0,1]).all()\n          v=g>=0;y=g==1\n          rows={}\n          for i,r in enumerate(('LH','LF','RH','RF')):\n              a=p[:,i];b=y[:,i];k=v[:,i]\n              rows[r]=dict(tp=int((a&b&k).sum()),fp=int((a&~b&k).sum()),fn=int((~a&b&k).sum()),tn=int((~a&~b&k).sum()))\n          saved=json.load(open('research/stage-evidence.json'))\n          assert saved['contact_evidence']['run_id']==49198001517 and saved['contact_evidence']['artifact']=='matched-dance-contact'\n          assert rows==saved['contact_confusion'], 'saved contact matrix differs from original artifact'\n          print('CONTACT_EVIDENCE_VERIFIED',json.dumps(rows))\n          PY\n      - name: Verify guard decision logic\n        run: python3 research/stage-guard.py test\n      - name: Check protected files and report actual acceptance\n        run: python3 research/stage-guard.py audit\n      - name: Verify live rejection of unfinished stage and premature advancement\n        if: github.event_name == 'push' || github.event_name == 'pull_request'\n        run: |\n          python3 research/stage-guard.py work 01\n          for request in \"complete 01\" \"work 03-03\" \"complete 03-03\" \"work 03-04\" \"complete 03-04\"; do\n            read -r action stage <<< \"$request\"\n            if python3 research/stage-guard.py \"$action\" \"$stage\"; then\n              echo \"ERROR: unauthorized operation was allowed: $request\"\n              exit 1\n            else\n              rc=$?\n              if [ \"$rc\" -ne 1 ]; then\n                echo \"ERROR: guard failed unexpectedly ($rc): $request\"\n                exit \"$rc\"\n              fi\n              echo \"Blocked: $request\"\n            fi\n          done\n      - name: Enforce requested operation\n        if: inputs.action != ''\n        env:\n          REQUEST_ACTION: ${{ inputs.action }}\n          REQUEST_STAGE: ${{ inputs.stage }}\n        run: python3 research/stage-guard.py \"$REQUEST_ACTION\" \"$REQUEST_STAGE\"\n",
+  "actual_local_tests": {
+    "environment": "Python and PyYAML BaseLoader 6.0.3; source reconstructed locally and exact Git blob SHA verified",
+    "unit_test_count": 16,
+    "unit_tests_passed": 16,
+    "check_count": 36,
+    "checks_passed": 36,
+    "trigger_cases": {
+      "push": {
+        "required": 10,
+        "excluded": 3,
+        "mixed": 1
+      },
+      "pull_request": {
+        "required": 10,
+        "excluded": 3,
+        "mixed": 1
+      }
+    },
+    "bash_syntax": {
+      "before": 0,
+      "after": 0
+    },
+    "before": {
+      "exit": 1,
+      "reason": "no authorization beyond production 01; reference 03-02 incomplete"
+    },
+    "after": {
+      "exit": 0,
+      "allowed": [
+        "work 01"
+      ],
+      "rejected": [
+        "complete 01",
+        "work 03-03",
+        "complete 03-03",
+        "work 03-04",
+        "complete 03-04"
+      ]
+    },
+    "missing_local_protection_exit": 1,
+    "changed_protected_veto": true,
+    "unchanged_structure": "All parsed properties except specified path triggers, default stage and live rejection shell identical"
+  },
+  "protected_remote_sha_check": "7/7 fetched and matched independently in this interactive operation",
+  "limitations": [
+    "Local split CLI harness supplied the separately checked remote integrity result, not a full repository checkout; real integrity code remains unchanged",
+    "actionlint unavailable; BaseLoader syntax and Bash parsing are not full Actions semantic lint",
+    "artifact contents not downloaded",
+    "required-status-check configuration not available; path-filter pending risk requires E/08 verification",
+    "No Actions initiated; local checks not independent E PASS"
+  ],
+  "references": [
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+    "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs",
+    "https://github.com/rhysd/actionlint/blob/main/docs/checks.md",
+    "https://github.com/newsboat/newsboat/issues/3399",
+    "https://github.com/orgs/community/discussions/44490"
+  ],
+  "decision": "A direct repair after B run completed; preserve B's actual scheduled execution requirement."
+}
