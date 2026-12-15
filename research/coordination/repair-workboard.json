@@ -396,6 +396,15 @@
       ],
       "source_snapshot": "1f9e00eaf807ca03c790f0a4a2c01b5184e270f8",
       "new_snapshot": "bed90608888d6086c9480a697d3459156146711e"
+    },
+    {
+      "event": "A_direct_BC_verification",
+      "board_sha": "afafd1f81f0f78a1827694449cae9d751009c85d",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-direct-BC-verification-afafd1f81f0f78a1.json",
+      "evidence_sha": "1f7f422488a84359dbed1e13f8e3c6fdd5cc6e2c",
+      "verified_locally": true,
+      "scheduled": false,
+      "independent": false
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -739,5 +748,16 @@
     "retired_verified": 1,
     "technical_workflows_preserved": 99,
     "independent_review": "pending"
-  }
+  },
+  "a_direct_verifications": [
+    {
+      "path": "research/coordination/reports/07/repair-00-A-direct-BC-verification-afafd1f81f0f78a1.json",
+      "sha": "1f7f422488a84359dbed1e13f8e3c6fdd5cc6e2c",
+      "board_sha": "afafd1f81f0f78a1827694449cae9d751009c85d",
+      "B": "PASS_DIRECT_LOCAL_COMPARISON",
+      "C": "PASS_DIRECT_LOCAL_COMPARISON",
+      "scheduled": false,
+      "E_independent": false
+    }
+  ]
 }
