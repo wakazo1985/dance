@@ -19,3 +19,9 @@ Aは実務と最適化の優先順位・依存・指示一元化・旧制作へ�
 - NeurIPS 2025 Why Do Multi-Agent LLM Systems Fail?: https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html — 設計、担当間認識、検証の失敗分類を原因分析に利用。
 - DORA Working in small batches: https://dora.dev/capabilities/working-in-small-batches/ — 小さな実成果をバージョン管理に保存し、無駄と待ちを減らす。品質ゲートの省略には使わない。
 資料は一般的根拠であり、STEP DRIVEの改善効果は実試験で別途判定する。
+
+## 調査・改善情報の累積（毎回の実務に組み込む）
+- 初期の[WEB根拠・測定基準](source-collection/repair-optimization-20261215-web-baseline.json)（blob ba8bbd8724447dd719353f974ec01ca5984ab4ce）。新規資料・既存資料の相違を把握してから、制作手順、自動再生タスク、ロードマップの依存・重複、失効・不要指示の実問題をWEBで調べる。公式・論文・公開コード・Issues・開発者事例を使い分ける。調査済み内容の再収集だけで終えない。
+- 各担当は既存 source-collection/ の repair-optimization-* と実務報告を再利用し、新しい調査・改善だけを固有名 repair-optimization-<工程>-<担当>-<claim>-<識別>.json または.mdへ蓄積する。記録項目は対象問題、検索語/日付/URL/情報源種別、確認内容、既存との差、採用/不採用/保留と理由、具体的な変更対象・前後SHA、実行コマンド・出力、比較指標・分母、独立検証、残件・次の行為。未測定はnull/UNVERIFIED。調査と実成果を別に記録する。台帳の既存evidenceに固定path/SHAを添える。別の共有台帳を毎回作らない。
+- Aは蓄積結果を確認し、同じ結論・命令の繰り返しを現行指示から削除し、必要条件・権限・品質を保持する。ロードマップ最適化は各工程の入出力/依存/試験の対応表から、既存の合格証拠で代替できる重複、不要な待ち、二重保存、旧命令との競合を除去する。合格条件・製品要求・工程順は無断変更しない。保護された制作正本に対する適用候補は具体的な差分と回帰検査を残し、実適用は権限・保護SHA整合を確認して行う。Eは削除前後の必要条件保持と実動作を独立検証する。
+- 毎回の主作業を止めて調査だけの回にしない。現在の障害を解決する情報を優先し、待ちが発生する場合に非競合の最適化を実行する。08では蓄積した前後比較と実定時証拠を総括する。
