@@ -36,6 +36,15 @@
 - 10:45 D定時run b435fbea-aeec-8324-a7f5-69d0cc1ed1c3（10:44:53.778開始、10:45:04.684終了、10.91秒）は修正後の最初に確認できた実行。C→Dの報告blob 1ae4581a76c347649269fa794aa02e4995bc9ec9 を取得・照合したと報告。旧割当へ戻った記載なし。ただし現行main規則の実取得は証明されず、D→A新規保存0件。D→A索引は依然 research/coordination/reports/07/20261215-0546-D-01-audio-to-A.md（b8b2f5e895a53d5c9d1b0d445fa76f43e06ab2c8）を参照。旧索引を新規送達と認定しない。
 - 判定：修正01の文書・保存設定の検査は適合。全担当の定時実行での現行指示使用は未検証。Dで確認した保存未達は修正02/03の実行問題として区別して記録する。新たな工程、担当割当、製品合格の宣言は行わない。
 
+### 修正01 最終の参照順修正と手動実行検査
+- 現行正本より先に引継ぎを解釈する手順を撤廃。制作ロードマップ更新 commit ebae86cc9545733d16cf05df43fa1b69ca26ffe0。最新mainのAGENTS.mdと制作ロードマップを取得してから入力索引を読む。両blob SHAを正式報告へ記録する。4タスクの保存本文も更新・再取得照合4/4、時刻・Ultra維持。
+- 現行4タスクのヘッダーから入力を抽出し、各担当の順で実際にmain規則2件→入力索引→報告本文を取得・検査した（この会話からの手動検査、定時実行の代用ではない）。
+  - D: AGENTS f3e15d766b8950d6d6b0f4f85e7a765d79a28331 / 制作正本 4299ce330cbb231676a95faef10232b8f2a2cca8 / C→D research/coordination/reports/07/20261215-0325-C-01-audio-to-D.md / 1ae4581a76c347649269fa794aa02e4995bc9ec9 / PASS
+  - C: AGENTS f3e15d766b8950d6d6b0f4f85e7a765d79a28331 / 制作正本 4299ce330cbb231676a95faef10232b8f2a2cca8 / B→C research/coordination/reports/07/20261215-0015-B-01-audio-to-C.md / 386b395626e0d95872c1d432621a310f688c1dcd / PASS
+  - B: AGENTS f3e15d766b8950d6d6b0f4f85e7a765d79a28331 / 制作正本 4299ce330cbb231676a95faef10232b8f2a2cca8 / A→B research/coordination/reports/01/20261215-0900-A-01-audio-to-B.md / 36ed59e94e4f8568a76d1b3196581d53fe2f6539 / PASS
+  - A: AGENTS f3e15d766b8950d6d6b0f4f85e7a765d79a28331 / 制作正本 4299ce330cbb231676a95faef10232b8f2a2cca8 / D→A research/coordination/reports/07/20261215-0546-D-01-audio-to-A.md / b8b2f5e895a53d5c9d1b0d445fa76f43e06ab2c8 / PASS
+- 判定：参照経路の実取得検査 4/4。旧指示撤廃の文書・設定・現在の入力経路は適合。修正後の定時runでの両正本SHA記録・旧指示不使用は未検証。既存の合格条件は変更しない。引継ぎ保存・早期終了の問題は修正02/03の対象。実行を捏造せず、全4担当の定時実行確認まで修正01総合は未完了と記録する。
+
 ## 監査証拠
 - 旧指示撤廃：main 4bf33016f46d25de49957dafbdf93586fd59ca9b、管理文書3件と旧指示報告15件の更新・照合。
 - 引継ぎ：reports/01/LATEST-A-to-B.json、reports/07/LATEST-B-to-C.json、LATEST-C-to-D.json、LATEST-D-to-A.json。監査時は既存報告（09:00、00:15、03:25、05:46）を参照。
