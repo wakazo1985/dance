@@ -564,17 +564,17 @@
           "indexed_reference_count": 573,
           "needs_edges": 0,
           "trigger_entries": 99,
-          "spotchecks_retained": 8,
+          "spotchecks_retained": 9,
           "new_raw_sha_verified": 1,
           "live_guard_callers": 0
         },
         "evidence_path": "research/coordination/repair-06-workflow-dependencies.json",
-        "blob_sha": "770dd8e9e3e85f9b29f068a49922ba0c55f018e4",
+        "blob_sha": "251f0eb3c07974eae653cc7f675cc72f7803c203",
         "result": "PARTIAL_DEPENDENCY_GRAPH",
         "remaining": "Indexed 99 live files; raw SHA checked. E must verify unindexed needs and Actions runtime.",
         "prior_receipt": {
           "path": "research/coordination/repair-06-workflow-dependencies.json",
-          "sha": "b63ecb8e248ba92c61607c8084568aa7d316ad86"
+          "sha": "770dd8e9e3e85f9b29f068a49922ba0c55f018e4"
         }
       },
       "B": {
