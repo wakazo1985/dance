@@ -90,6 +90,74 @@ function makeToolBudget(toolset,limit=17){
  }};
 }
 const budget=makeToolBudget(tools,17);
+
+/* repair-runtime-v2: checkpoint real work before returning, without changing acceptance. */
+async function saveRuntimeCheckpoint(role,board,f,gate,evidence,slot,get,bp,repo){
+ if(budget.remaining<4)throw Error("Insufficient reserved checkpoint operations");
+ const path="research/coordination/reports/07/repair-runtime-v2-"+role+"-"+f.sha.slice(0,16)+".json";
+ await budget.call("mcp__GitHub__create_file",{repository_full_name:repo,path,branch:"main",content:JSON.stringify(evidence,null,2)+"\n",message:"[skip ci] "+role+" repair runtime checkpoint"});
+ const saved=await get(path);
+ if(JSON.stringify(JSON.parse(saved.content))!==JSON.stringify(evidence))throw Error("Checkpoint content mismatch");
+ if(slot==="D"){
+  const prior=gate.receipts.D??null;
+  gate.receipts.D={instruction_sha:evidence.instruction_sha,task_id:board.task_ids.D,run_id:null,run_id_reason:"Current execution ID not exposed; E must independently correlate scheduled run",receipt:"RECEIVED_EXECUTED_PARTIAL",operation:"Actual fixed workflow definitions fetched and analyzed",checks:{fixed_inputs_match:true,new_files:evidence.current_batch.length,matching_total:evidence.results.length,expected_total:evidence.total},evidence_path:path,blob_sha:saved.sha,result:"PARTIAL_INPUT_INVENTORY",remaining:evidence.remaining,prior_evidence:prior?{instruction_sha:prior.instruction_sha,path:prior.evidence_path,blob_sha:prior.blob_sha}:null};
+ }else gate.e_checkpoint={path,blob_sha:saved.sha,receipt_signature:evidence.receipt_signature,result:"PARTIAL_INDEPENDENT_CHECK",remaining:evidence.remaining};
+ await budget.call("mcp__GitHub__update_file",{repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content:JSON.stringify(board,null,2)+"\n",message:"[skip ci] "+role+" registers verified runtime checkpoint"});
+ const after=await get(bp),g=JSON.parse(after.content).instruction_gate;
+ if((slot==="D"?g.receipts.D?.blob_sha:g.e_checkpoint?.blob_sha)!==saved.sha)throw Error("Checkpoint registration not verified");
+ text({state:role==="D"?"actual_inventory_checkpoint":"actual_independent_checkpoint",role,path,blob_sha:saved.sha,board_sha:after.sha,new_files:evidence.current_batch?.length,matching_total:evidence.results?.length,remaining:evidence.remaining,next:"Continue the specific unfinished checks; checkpoint is not PASS."});
+}
+async function runDInventory(board,f,gate,pilot,instruction,get,bp,repo){
+ const i=JSON.parse(instruction.content);
+ if(i.role!=="D"||i.task_id!==board.task_ids.D||i.target!==pilot.target||!board.items.some(x=>x.owner==="D"&&x.target===i.target&&["ready","needs_fix","working"].includes(x.state)))throw Error("D ownership mismatch");
+ const inventory=await get(i.inputs[0].path),guard=await get(i.inputs[1].path);
+ if(inventory.sha!==i.inputs[0].sha||guard.sha!==i.inputs[1].sha)throw Error("D fixed input mismatch: request A correction");
+ const entries=JSON.parse(inventory.content).entries;
+ if(!Array.isArray(entries)||entries.length!==100||new Set(entries.map(e=>e.path)).size!==100)throw Error("Unexpected inventory shape");
+ const prior=gate.receipts.D,existing=new Map();
+ if(prior?.evidence_path&&prior.blob_sha){
+  const p=await get(prior.evidence_path);
+  if(p.sha!==prior.blob_sha)throw Error("D prior evidence SHA mismatch");
+  const prev=JSON.parse(p.content);
+  for(const x of prev.results??[]){const e=entries.find(e=>e.path===x.path);if(e&&x.match===true&&x.actual===e.sha)existing.set(x.path,x);}
+ }
+ const remainingBefore=entries.filter(e=>!existing.has(e.path));
+ const current_batch=[],errors=[];
+ for(const e of remainingBefore.slice(0,Math.max(0,budget.remaining-4))){
+  try{
+   const src=await get(e.path);
+   if(src.sha!==e.sha){errors.push({path:e.path,expected:e.sha,actual:src.sha,error:"SHA mismatch"});continue;}
+   const lines=src.content.split("\n");
+   const item={path:e.path,expected:e.sha,actual:src.sha,match:true,trigger:lines.slice(0,25),references:lines.flatMap((s,n)=>/workflow_call|workflow_dispatch|workflow_run|stage-guard|uses:|paths:|paths-ignore:/.test(s)?[{line:n+1,s}]:[])};
+   existing.set(e.path,item);current_batch.push(item);
+  }catch(err){errors.push({path:e.path,error:String(err)});}
+ }
+ if(!current_batch.length&&!errors.length){text({state:"D_inventory_inputs_complete",count:existing.size,next:"Build dependency graph, validate before/after triggers and save assigned deliverable; not PASS."});return;}
+ const evidence={role:"D",board_sha:f.sha,instruction_sha:instruction.sha,inventory_sha:inventory.sha,guard_sha:guard.sha,total:entries.length,results:[...existing.values()],current_batch,errors,remaining:entries.filter(e=>!existing.has(e.path)).map(e=>e.path),result:"PARTIAL_INPUT_INVENTORY",run_id:null,run_id_reason:"Current run identity unavailable; E must correlate. Prior preflight reused as historical input evidence only."};
+ await saveRuntimeCheckpoint("D",board,f,gate,evidence,"D",get,bp,repo);
+}
+async function runECheckpoint(board,f,gate,get,bp,repo){
+ const sig=JSON.stringify(["B","C","D"].map(role=>[role,gate.dispatch?.[role]?.instruction_sha??null,gate.receipts?.[role]?.blob_sha??null]));
+ if(gate.e_checkpoint?.receipt_signature===sig){
+  const p=await get(gate.e_checkpoint.path);
+  if(p.sha!==gate.e_checkpoint.blob_sha)throw Error("E prior checkpoint mismatch");
+  const runs={};
+  for(const role of ["B","C","D"]){
+   try{const a=await budget.call("mcp__Automations__peek",{jawbone_id:board.task_ids[role],include_recent_runs:true});const t=a.automations?.[0];runs[role]={status:a.status??null,model:t?.model,reasoning_effort:t?.reasoning_effort,run:t?.run_details?.last_run,latest_result:t?.run_details?.latest_result};}catch(err){runs[role]={error:String(err)};}
+  }
+  text({state:"E_continue_independent_regression",checkpoint:JSON.parse(p.content),runs,next:"Correlate run IDs and fixed evidence; execute independent regression, then save verdict and CAS independent. Do not repeat receipt audit or report PASS from this checkpoint."});return;
+ }
+ const checks={};
+ for(const role of ["B","C","D"]){
+  const d=gate.dispatch?.[role],r=gate.receipts?.[role];let i=null,p=null,errors=[];
+  try{if(d?.instruction_path)i=await get(d.instruction_path);}catch(err){errors.push(String(err))}
+  try{if(r?.evidence_path)p=await get(r.evidence_path);}catch(err){errors.push(String(err))}
+  checks[role]={instruction_sha:i?.sha??null,instruction_match:!!i&&i.sha===d?.instruction_sha,receipt_match:!!r&&r.instruction_sha===d?.instruction_sha,evidence_sha:p?.sha??null,evidence_match:!!p&&p.sha===r?.blob_sha,errors};
+ }
+ const evidence={role:"E",board_sha:f.sha,receipt_signature:sig,checks,result:"PARTIAL_INDEPENDENT_CHECK",remaining:"Actual scheduled run provenance, independent regression and final A return. No PASS inferred."};
+ await saveRuntimeCheckpoint("E",board,f,gate,evidence,"E",get,bp,repo);
+}
+
 async function beginRepair(role){
   const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await budget.call("mcp__GitHub__fetch_file",{repository_full_name:repo,path,ref:"main"})).result;
   const [ag,prod,road,rules,first,opt]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp),get(root+"repair-optimization.md")]);
@@ -109,6 +177,7 @@ async function beginRepair(role){
     if(gateOpen&&!gatePending){
       text({state:role==="A"?"close_gate_00":"gate_await_A_receipt",role,stage:"00",underlying_stage:board.stage,board_sha:f.sha,gate,roadmap_row:row00});return;
     }
+    if(gatePending&&role==="E"&&Object.keys(gate?.dispatch??{}).length){await runECheckpoint(board,f,gate,get,bp,repo);return;}
     if(gatePending&&(!pilot||!pilot.target||!pilot.instruction_path||!pilot.instruction_sha)){
       text({state:"priority_gate_00",role,stage:"00",underlying_stage:board.stage,board_sha:f.sha,gate:gate||null,items:board.items.map(({target,owner,state,claim})=>({target,owner,state,claim})),roadmap_row:row00});return;
     }
@@ -128,6 +197,17 @@ async function beginRepair(role){
       const instruction=await get(pilot.instruction_path);
       if(instruction.sha!==pilot.instruction_sha){text({state:"gate_instruction_mismatch",role,stage:"00",path:pilot.instruction_path,expected:pilot.instruction_sha,actual:instruction.sha});return}
       text({state:"gate_pilot_instruction",role,stage:"00",instruction_path:pilot.instruction_path,instruction_sha:instruction.sha,instruction:instruction.content});
+      if(role==="D"){await runDInventory(board,f,gate,pilot,instruction,get,bp,repo);return;}
+      if(role==="C"&&gate.receipts?.C?.instruction_sha===instruction.sha&&gate.receipts.C.result==="PASS_INPUT_INVENTORY"){
+        const saved=await get(gate.receipts.C.evidence_path);
+        if(saved.sha!==gate.receipts.C.blob_sha)throw Error("C saved evidence mismatch");
+        text({state:"C_existing_evidence_verified",role,blob_sha:saved.sha,next:"Do not repeat completed inventory. Address specific E findings or other authorized nonconflicting work; not overall PASS."});return;
+      }
+      const resumed=items.find(x=>x.owner===role&&x.target===pilot.target&&x.state==="working"&&x.claim&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state==="verified")));
+      if(resumed){
+        const sources=await Promise.all(resumed.write_paths.map(async path=>{const z=await get(path);return {path,sha:z.sha,content:z.content}}));
+        text({state:"resumed_claim",role,stage,claim:resumed.claim,board_sha:f.sha,item:resumed,sources,next:"Use existing claim. Perform actual authorized edit and local tests; save evidence, no duplicate claim."});return;
+      }
       if(!items.some(x=>x.owner===role&&x.target===pilot.target&&["ready","needs_fix"].includes(x.state))){
         text({state:"gate_pilot_nonconflicting",role,stage:"00",gate:gate,board_sha:f.sha,next:"Execute only the A-authorized nonconflicting pilot instruction and save real evidence; do not change existing assigned files."});return;
       }
@@ -158,3 +238,39 @@ async function beginRepair(role){
 2026-12-15 A起動処理改善の局所試験：[10ケースの比較証拠](source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json) (blob 39e8f4dd22bb91592664204a20bf361b429329d5)。旧SHA読取誤判定・競合・依存・所有・Eの非書込を試験。Eの独立検査と定時実行は未検証。
 
 修正00の閉ループ局所試験11/11（メモリ代替・定時未検証）：[証拠](source-collection/repair-optimization-00-A-closed-loop-84a9e25c1812.json) blob 267dc0e7ed5fb13155e6629030ccaccac71ac9e3。
+
+
+## 修正00の実行再開補助コード（A、repair-runtime-v2）
+EのFAIL受領・実設定照合・再発行の実操作。既存の初回未発行処理を維持し、既発行のpending時のみ呼び出す。B/C/D/Eの独立合格条件・所有権・モデル・思考量・費用条件を変更しない。Dの部分調査・Eの部分照合は合格ではない。保存済み証拠から実作業を続ける。
+
+```js
+/* repair-runtime-v2: A consumes E FAIL and reopens only after real corrected settings verification. */
+async function recoverPublished00(b,g,f,get,repo,bp){
+ if(g.state!=="pending"||g.independent?.result!=="FAIL"||Object.keys(g.dispatch??{}).length!==3)return false;
+ const independent=await get(g.independent.path);
+ if(independent.sha!==g.independent.blob_sha||JSON.parse(independent.content).result!=="FAIL")throw Error("E failure evidence mismatch");
+ const checks={};
+ for(const role of ["B","C","D"]){
+  const d=g.dispatch[role],v=await get(d.instruction_path),i=JSON.parse(v.content);
+  if(v.sha!==d.instruction_sha||i.role!==role||i.task_id!==b.task_ids[role]||i.target!==d.target)throw Error("A instruction mismatch "+role);
+  if(i.write_paths.length&&!b.items.some(x=>x.owner===role&&x.target===i.target&&["ready","needs_fix","working"].includes(x.state)&&i.write_paths.every(p=>x.write_paths.includes(p))&&x.dependencies.every(k=>b.items.some(y=>y.target===k&&y.state==="verified"))))throw Error("A ownership mismatch "+role);
+  const response=await budget.call("mcp__Automations__peek",{jawbone_id:b.task_ids[role]});
+  const t=response.automations?.find(x=>x.id===b.task_ids[role]);
+  if(!t||!t.is_enabled||t.model!=="gpt-6.3-astra"||t.reasoning_effort!=="ultra"||!t.prompt.includes("repair-runtime-v2")||!t.prompt.includes('await beginRepair("'+role+'");'))throw Error("Corrected live setting not verified "+role);
+  checks[role]={instruction_sha:v.sha,task_id:t.id,model:t.model,reasoning_effort:t.reasoning_effort,corrected_bootstrap:true};
+ }
+ if(budget.remaining<4)throw Error("A checkpoint reserve missing");
+ const evidence={role:"A",board_sha:f.sha,evidence_sha:independent.sha,decision:"FAIL",checks,correction:"Existing fixed instructions reopened after actual corrected execution settings check; preserve all historical receipts and E FAIL; not approval.",remaining:"Actual scheduled B/C/D execution, E independent regression, A final receipt"};
+ const path="research/coordination/reports/07/repair-runtime-v2-A-"+f.sha.slice(0,16)+".json";
+ await budget.call("mcp__GitHub__create_file",{repository_full_name:repo,path,branch:"main",content:JSON.stringify(evidence,null,2)+"\n",message:"[skip ci] A receives E FAIL and verifies corrected execution settings"});
+ const saved=await get(path);
+ if(JSON.stringify(JSON.parse(saved.content))!==JSON.stringify(evidence))throw Error("A evidence readback mismatch");
+ g.a_receipt={evidence_sha:independent.sha,decision:"FAIL",next:evidence.remaining,path,blob_sha:saved.sha};
+ g.state="pilot";
+ g.next="B/C/D: resume current fixed instructions under corrected execution settings; E: independent verification. Prior FAIL retained.";
+ await budget.call("mcp__GitHub__update_file",{repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content:JSON.stringify(b,null,2)+"\n",message:"[skip ci] A reopens fixed repair instructions after correcting execution settings"});
+ const z=await get(bp),g2=JSON.parse(z.content).instruction_gate;
+ if(g2.state!=="pilot"||g2.a_receipt?.blob_sha!==saved.sha||g2.independent?.blob_sha!==independent.sha)throw Error("A reissue readback mismatch");
+ text({state:"A_reissued_after_E_FAIL",path,blob_sha:saved.sha,board_sha:z.sha,result:"NOT_PASSED",remaining:evidence.remaining});return true;
+}
+```
