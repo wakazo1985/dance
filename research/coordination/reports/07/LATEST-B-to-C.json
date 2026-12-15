@@ -2,9 +2,15 @@
   "schema": 1,
   "from": "B",
   "to": "C",
-  "report_path": "research/coordination/reports/07/20261215-0015-B-01-audio-to-C.md",
-  "report_blob_sha": "386b395626e0d95872c1d432621a310f688c1dcd",
   "stage": "01",
-  "kind": "existing_handoff_index",
-  "note": "既存正式引継ぎの参照を固定した移行用索引。新規作業・新規送達・定時実行の成果を宣言しない。次回から送信元のみが新規正式引継ぎの保存・照合後に更新する。"
+  "kind": "carryover",
+  "work_status": "UNVERIFIED",
+  "execution_type": "run_now_inline",
+  "run_id": null,
+  "run_id_note": "run_now returned inline_run without run ID",
+  "report_path": "research/coordination/reports/07/20261215-B-repair02-inline-carryover-to-C.md",
+  "report_blob_sha": "720515f859093faf5557c6266459c0cb13b3be31",
+  "input_report_blob_sha": "001e32d4ac9d7a36118182089e9f426ec440ce72",
+  "previous_report_path": "research/coordination/reports/07/20261215-0015-B-01-audio-to-C.md",
+  "previous_report_blob_sha": "386b395626e0d95872c1d432621a310f688c1dcd"
 }
