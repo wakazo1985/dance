@@ -1,3 +1,5 @@
+> 履歴・証拠専用。旧作業指示の再利用禁止。現行指示はmainの[制作16工程](../../production-roadmap-16.md)。旧指示削除前の証拠は [固定版](https://github.com/wakazo1985/dance/blob/9f19309147567b94f44205e521dc81b4702a121b/research/coordination/reports/01/20261214-1820-automation-root-cause-audit.md)（blob 38e8b365e44f9096861f389fba5c380ab14149ab）。
+
 # A/01 STEP DRIVE 自動再開タスク根本原因調査 (2026-12-14 JST 18時台)
 
 ## 結論・確度
@@ -27,10 +29,3 @@
 4. **通知/Chat切替（可能性のみ）**：公式ヘルプではタスク結果は Scheduled で確認、チャットが長さ上限に達すると報告先が新Chatへ移る。4件の現行 run.chat_ref は元の各Chat IDを指すため、今回の記録に実際のChat切替を裏付ける証拠なし。通知有無と実行成否は独立。
 5. **その他の未確認事項**：バックエンド dispatcher のtrigger_type・job enqueue・provider error、各task runのツール実行トレースは現状の取得用APIで参照不可。どれが根本障害か特定するにはOpenAIサポート/運用側の実トリガーログが必要。
 
-## 是正と検証の実施方針（仕様・品質・課金は変更しない）
-- 再登録済み定時の次回実行：A18:30 B18:45 C19:00 D19:15 JST。**手動 run_now を定時検証の代替にしない**。同時間帯の自動run識別には Scheduled の Previous runs とサポート側の trigger metadata が必要。公開APIでそれが取れないならUNVERIFIED。
-- 自動開始と進捗の二重判定：起動証拠が取れなければ自動起動UNVERIFIED、コード/データ/テスト結果が実体として保存されない限り作業進捗ゼロ。毎回同じ報告で終わるのを合格扱いしない。
-- 障害報告する場合は上記タスクIDとrun_id、JST/UTC、公式 status incident を提示し「スケジュール開始なのか手動run_nowなのか」「queued/failed、通知先、コンテキスト/実行時間制限」を確認する。
-- Aはロードマップ・13役割・許可ファイル・独立検証・課金なしの条件を守る。作業IDと固定成果/未完了箇所は従来どおりA→B→C→D→Aで渡す。新タスク作成、Action起動、製品mainへの無断統合はしない。
-
-参照: OpenAI Help https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt ; 障害 https://status.openai.com/incidents/01M9RNR3B60NGC52DM88NQ673R
