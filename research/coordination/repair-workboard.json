@@ -184,7 +184,24 @@
     "owner": "A",
     "reviewer": "E",
     "dispatch": {},
-    "receipts": {},
+    "receipts": {
+      "C": {
+        "instruction_sha": null,
+        "run_id": null,
+        "receipt": "FAIL_NOT_RECEIVED",
+        "operation": "Read board, current Pages and independent evidence; compare fixed blobs",
+        "checks": {
+          "dispatch_missing": true,
+          "gate_pending": true,
+          "prior_verified": true,
+          "current_pages_matches_review": true,
+          "prior_review_blob_matches": true
+        },
+        "evidence_path": "research/coordination/reports/07/repair-board-00-C-c45c8b43535c-dispatch-blocker.json",
+        "blob_sha": "4be837a7cbb6b4a291742eee9f0a4c169edb8a24",
+        "remaining": "A must issue a nonduplicative fixed-SHA pilot; E independently review this failure; no product edit authorized"
+      }
+    },
     "independent": null,
     "baseline": {
       "board_sha": "84a9e25c18122af111911affdab381c1a149fd48",
