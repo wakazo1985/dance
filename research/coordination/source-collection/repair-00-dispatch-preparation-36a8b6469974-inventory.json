@@ -1,0 +1,406 @@
+{
+  "source": "GitHub Contents API .github/workflows?ref=main",
+  "scope": "D read-only input list",
+  "entries": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "sha": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4"
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "sha": "c377bade9cc1345e633e021deaf758cdf484535a"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "sha": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "sha": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "sha": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58"
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "sha": "f90c213d5a974d577ac77982cc56eec0714a2d85"
+    },
+    {
+      "path": ".github/workflows/research-03-01-ik-test.yml",
+      "sha": "d6b0c3f65679aee6ba5aab5e29008a3d4d9cfbb6"
+    },
+    {
+      "path": ".github/workflows/research-03-01-inertial-retry.yml",
+      "sha": "82d01238468441036b5386c068c03418a90c7b79"
+    },
+    {
+      "path": ".github/workflows/research-03-01-native-remaining.yml",
+      "sha": "bfaa953be4668ef8f58c9823b7341bac1c324b89"
+    },
+    {
+      "path": ".github/workflows/research-03-01-original-renderers.yml",
+      "sha": "d0ffd50bfc9d0e26e8b6de11f7e5d537a08b0ce8"
+    },
+    {
+      "path": ".github/workflows/research-03-01-quality-gate.yml",
+      "sha": "deda4a540f68549be4580b76eafa64ebc54ccfb3"
+    },
+    {
+      "path": ".github/workflows/research-03-01-remaining-upstream.yml",
+      "sha": "cdb1f5075e75aad2c2ba2c21d4b86c1d9cd4579b"
+    },
+    {
+      "path": ".github/workflows/research-03-01-renderer-retry.yml",
+      "sha": "c22a43d813de11e2f6a3d4780043c9f4b43aaba7"
+    },
+    {
+      "path": ".github/workflows/research-03-01-source-contracts.yml",
+      "sha": "95d83f880819e7638fe09831671870f5e223cfb1"
+    },
+    {
+      "path": ".github/workflows/research-03-01-stepmania-methods.yml",
+      "sha": "58597d87ee7151cd34a80618cb0a6b527b33f5cc"
+    },
+    {
+      "path": ".github/workflows/research-03-02-all-frame-views.yml",
+      "sha": "288f64274f7da3c334549ddda3727baf9676dabf"
+    },
+    {
+      "path": ".github/workflows/research-03-02-bvh.yml",
+      "sha": "06364ad6e9ce1fbd35b8609caf5235984831f9c0"
+    },
+    {
+      "path": ".github/workflows/research-03-02-c3d.yml",
+      "sha": "fd0f021883dda3ab1478e073ae93bf15bdae0f9c"
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure-sync.yml",
+      "sha": "833f80955963fa6e8e09f76556ab4620b7983118"
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure.yml",
+      "sha": "3b1cc61b68e34f89d695f8eb34586ebd49d4b7c3"
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-dance-labels.yml",
+      "sha": "c9bc2c0082fa2d9705ea523475030d064d98f0d9"
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-motion-sync.yml",
+      "sha": "8d653db51c37258202bd29edc5e1e7dd1a2a4604"
+    },
+    {
+      "path": ".github/workflows/research-03-02-final-reference-audit.yml",
+      "sha": "51604ed95f986ca92656785639b4efa8673f76b8"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fixed-vertices.yml",
+      "sha": "85aefea955d45a20f18ab9f70805b94f267f8e3f"
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-candidates.yml",
+      "sha": "73114b7e2c4588da4c3ebe535ef23e194248149b"
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-replay.yml",
+      "sha": "306a48998580105d869ff248f56e8378c40ac798"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody-parallel.yml",
+      "sha": "b0d66e499192d06decd3471e662f4e027dbf20aa"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody.yml",
+      "sha": "52ae9b73586ec3f20206c01702893d11e9a5227b"
+    },
+    {
+      "path": ".github/workflows/research-03-02-indexed-vertices.yml",
+      "sha": "3247bb45d32c3f14db765ca19e9fbf9ca5c7d296"
+    },
+    {
+      "path": ".github/workflows/research-03-02-labelled-motion.yml",
+      "sha": "c8a28bfd58be6153126e58465da9b588234bac0a"
+    },
+    {
+      "path": ".github/workflows/research-03-02-markers.yml",
+      "sha": "12dd8cb900ca1305c6e9c5ac136a27418003786d"
+    },
+    {
+      "path": ".github/workflows/research-03-02-matched-reference.yml",
+      "sha": "7356e04775f59f258e7cea4938200086b7acf9f0"
+    },
+    {
+      "path": ".github/workflows/research-03-02-native-time.yml",
+      "sha": "3cc086628aa7a9701c8c4f401502085e59f29368"
+    },
+    {
+      "path": ".github/workflows/research-03-02-prescribed-dance.yml",
+      "sha": "1164ff647c2ea8a926be8198d8dac894e1a16646"
+    },
+    {
+      "path": ".github/workflows/research-03-02-pressure.yml",
+      "sha": "f0b7c5de69025da9b6c1d73e71f827cd86b9e399"
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference-images.yml",
+      "sha": "435ca1ec7f285e43310eb96417d05b45f3f75c16"
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference.yml",
+      "sha": "87942cdd8f18aea862c8141f969e06440ede319d"
+    },
+    {
+      "path": ".github/workflows/research-03-02-sole-ik.yml",
+      "sha": "0d983f2e21d6f13a0787981738c8f81c157ae72b"
+    },
+    {
+      "path": ".github/workflows/research-03-02-support-evidence.yml",
+      "sha": "5d52793a2612dfe20529adbfe05f0a6603a2c5b6"
+    },
+    {
+      "path": ".github/workflows/research-03-02-vrm-material-audit.yml",
+      "sha": "c78065c053c85a1d7ade9b7d1b9922b02c5ed327"
+    },
+    {
+      "path": ".github/workflows/research-03-03-animstudio-contact.yml",
+      "sha": "4caf691ee8783453fe835c6cb56d5d962a58f693"
+    },
+    {
+      "path": ".github/workflows/research-03-03-annotated-contact.yml",
+      "sha": "a6f4e394971b90a48b4947409ef6c7b82bf819e3"
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-reference.yml",
+      "sha": "f08c82b059c7749f856c2cac471d2409f4505bda"
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-release.yml",
+      "sha": "4c0186b152fd08d4065cd79d059ca9710c74e00e"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-comparison.yml",
+      "sha": "b322d89d17b15274f62fe98b1e70ea44679b6e5c"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-fit.yml",
+      "sha": "62b076af0ea9c823c1d878566783ebb82a9573a5"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-policy.yml",
+      "sha": "9a179a47b77b5785b981be745a367db02a0592e1"
+    },
+    {
+      "path": ".github/workflows/research-03-03-context-audit.yml",
+      "sha": "6940a0e6827ff31e120f03a6f5a763aca03d82a0"
+    },
+    {
+      "path": ".github/workflows/research-03-03-dance-contact.yml",
+      "sha": "567de48c0c4a5f2c2a603447a39131d6c905a4ae"
+    },
+    {
+      "path": ".github/workflows/research-03-03-fixed-candidate.yml",
+      "sha": "a8da4b57c0b965ba36691f3eee50cd8342abe798"
+    },
+    {
+      "path": ".github/workflows/research-03-03-generated-signals.yml",
+      "sha": "9b17f74bb9ccd7d487f005c3aabe297136a6c200"
+    },
+    {
+      "path": ".github/workflows/research-03-03-geometry-contact.yml",
+      "sha": "a6981ddc4a9e2cfded21487bb62c35cd29f771b8"
+    },
+    {
+      "path": ".github/workflows/research-03-03-independent-contact-gate.yml",
+      "sha": "b0a8e141030a19f35434f513e7848a9e717a9779"
+    },
+    {
+      "path": ".github/workflows/research-03-03-native-landmarks.yml",
+      "sha": "a2122f7c416cec247be8673b27f9f322c06ef233"
+    },
+    {
+      "path": ".github/workflows/research-03-03-paired-footlock.yml",
+      "sha": "0480411e85c3a5e8b4f2593cb6d96dce78da86f3"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-adapter.yml",
+      "sha": "6ac09972fd054cd9b8b3912883b999c1ba8514c9"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-regions.yml",
+      "sha": "693687ab9f9a0ffc65f579892eb7f182ab35b72d"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-release-reference.yml",
+      "sha": "e008d734f6397d6ef27a9d236aaa33cd942e6d79"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-robustness.yml",
+      "sha": "ee96e6c3ef37f3b0a8ab8a5a51b28436ef0b8cc2"
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-audit.yml",
+      "sha": "7ece6b9a447a2eb79d969153a9c2d6312f61a52a"
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-labels.yml",
+      "sha": "a265f3a534841697ae1a4a71ddbd315ed559d6e4"
+    },
+    {
+      "path": ".github/workflows/research-03-03-source-contact-comparison.yml",
+      "sha": "4c8a2364d665986b0b9a7ce46dedf9e6df026b67"
+    },
+    {
+      "path": ".github/workflows/research-03-04-pelvis-target-ik.yml",
+      "sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c"
+    },
+    {
+      "path": ".github/workflows/research-03-animstudio-vrm.yml",
+      "sha": "8a3e44e3580d8fc01e865280bade88dae34b0129"
+    },
+    {
+      "path": ".github/workflows/research-03-browser.yml",
+      "sha": "31eb7bac05fa14678e0e055e940563728520582c"
+    },
+    {
+      "path": ".github/workflows/research-03-contact-detector.yml",
+      "sha": "a262577b7d919305dac7ad0b34f5bbbe28628cf5"
+    },
+    {
+      "path": ".github/workflows/research-03-contact-support.yml",
+      "sha": "07c9a7a3f2768937a1e07f0e713e1577e0726ee3"
+    },
+    {
+      "path": ".github/workflows/research-03-contact.yml",
+      "sha": "38fed8a001f9e15dc98b3b3a2e8f030914c204e6"
+    },
+    {
+      "path": ".github/workflows/research-03-continuous-contact.yml",
+      "sha": "f249d044e19860ba7fe5bc6cc85229765c5433fb"
+    },
+    {
+      "path": ".github/workflows/research-03-cross-domain.yml",
+      "sha": "0862478df0e9d4088061e034f33c0b46d8291d69"
+    },
+    {
+      "path": ".github/workflows/research-03-ecctrl.yml",
+      "sha": "ee52c940e938430af48d3dae724af6fd21d09a91"
+    },
+    {
+      "path": ".github/workflows/research-03-engines.yml",
+      "sha": "0d425d4401f01ab447af3be744051462c25a05d9"
+    },
+    {
+      "path": ".github/workflows/research-03-generated-contact.yml",
+      "sha": "6e733c2ebd12b510afe07f3f897e2f44165ddc2e"
+    },
+    {
+      "path": ".github/workflows/research-03-human-reference.yml",
+      "sha": "2b0519131daa4c3a63fb0245d23a0fb463863d53"
+    },
+    {
+      "path": ".github/workflows/research-03-kimodo-vrm.yml",
+      "sha": "9b06f664828b678ce9a742c58b8def32b027f6f4"
+    },
+    {
+      "path": ".github/workflows/research-03-lock.yml",
+      "sha": "0e4f4e977226b2f066fddcf6a6e1dd60af8e56ef"
+    },
+    {
+      "path": ".github/workflows/research-03-model.yml",
+      "sha": "467991eae58247a159c68c10f11a5bbf1942d5ec"
+    },
+    {
+      "path": ".github/workflows/research-03-motion-layers.yml",
+      "sha": "5af3f81aa7b96f66d2efd51f8896c7ad7acf61c0"
+    },
+    {
+      "path": ".github/workflows/research-03-native.yml",
+      "sha": "be21cd814233ea839f62d16b21809849e4d8826b"
+    },
+    {
+      "path": ".github/workflows/research-03-original-balance.yml",
+      "sha": "399edbdda8508270cde51ec413f4d4d854d6b04e"
+    },
+    {
+      "path": ".github/workflows/research-03-original-ik.yml",
+      "sha": "df6bb059e2463a0eda73555d0136a4529ec7e282"
+    },
+    {
+      "path": ".github/workflows/research-03-release.yml",
+      "sha": "76c0bca7f1c6f0d1ed03ce25f7485bad02d96369"
+    },
+    {
+      "path": ".github/workflows/research-03-remaining.yml",
+      "sha": "8c9ca4db2d2bc5d4ca28142a70b07063014c3239"
+    },
+    {
+      "path": ".github/workflows/research-03-sole.yml",
+      "sha": "9f1e589aa71d4cdc003858d2971474fbb248cc1d"
+    },
+    {
+      "path": ".github/workflows/research-03-stance-cause.yml",
+      "sha": "30dd974acfad0f752fc784e1e782ee035bf78887"
+    },
+    {
+      "path": ".github/workflows/research-03-stance.yml",
+      "sha": "805c50974f1653a30633fd48326fd09e83b429f1"
+    },
+    {
+      "path": ".github/workflows/research-03-step-release.yml",
+      "sha": "78c84a195ee4b935c37a90c9fcc473cddede0783"
+    },
+    {
+      "path": ".github/workflows/research-03-stepfever-audio.yml",
+      "sha": "42a62311c240723a5f2b96ce4dccbcc37c2f8445"
+    },
+    {
+      "path": ".github/workflows/research-03-tempo-retest.yml",
+      "sha": "5d4e75ccdc612149463f0dac9ce3981546c1e06a"
+    },
+    {
+      "path": ".github/workflows/research-03-tempo.yml",
+      "sha": "c56b64773c3234dbc9b21c1f20e84b04c854b5fc"
+    },
+    {
+      "path": ".github/workflows/research-03-toe-contact.yml",
+      "sha": "2c34bf861f186dc3a9ecf8aeb11fa20989711547"
+    },
+    {
+      "path": ".github/workflows/research-03-variable.yml",
+      "sha": "e1f003706e281cd2c2bee344a5d8d046807252f9"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-balance.yml",
+      "sha": "78e87da4e37d62cee91db869a703bb6432f42b04"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-leg-solver.yml",
+      "sha": "fb9629c6515ad824b8ea642c7fb22fc41b286b2b"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-multimodel.yml",
+      "sha": "488a70af08dbfb6b57f08fa44c984bf7c201aa6d"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-sole.yml",
+      "sha": "dff61f01209ef14d988b7760a468c4b29993b726"
+    },
+    {
+      "path": ".github/workflows/research-03-vrma.yml",
+      "sha": "a179bb78395d57240da7866becca15db83c59254"
+    },
+    {
+      "path": ".github/workflows/research-03.yml",
+      "sha": "c191efbfee5e5cec6923f62956ded3be9151c334"
+    },
+    {
+      "path": ".github/workflows/research-03b.yml",
+      "sha": "6784d3aad5c9a8e3e60ad0e9b1297d35b8b04754"
+    },
+    {
+      "path": ".github/workflows/research-03c.yml",
+      "sha": "f5cbf42993e662d3af1d9fdee1082b8771fceff0"
+    }
+  ]
+}
