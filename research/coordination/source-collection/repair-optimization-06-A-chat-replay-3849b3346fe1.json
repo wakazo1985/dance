@@ -1,0 +1,193 @@
+{
+  "scope": "bootstrap replay only; GitHub reads real, writes mocked, no real scheduled run or task edits",
+  "input_board_blob": "3849b3346fe1bffe507c5e7d274d31fa08234ec1",
+  "optimization_blob": "db62b3f2f4ff634f69b2567094758293e98d8cf6",
+  "source": "Actual saved beginRepair function for each active role",
+  "variants": [
+    "current",
+    "single shared chat",
+    "new individual chat",
+    "no chat id"
+  ],
+  "results": [
+    {
+      "role": "A",
+      "source_chars": 3166,
+      "runs": [
+        {
+          "chat": "6b20bc1c-15bc-83ee-899a-4f213fd9970b",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "shared-chat",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "fresh-chat-A",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": null,
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "role": "B",
+      "source_chars": 3166,
+      "runs": [
+        {
+          "chat": "6b1fb7d1-db30-83ec-97a4-dd7adba02398",
+          "result": "claimed",
+          "target": ".github/workflows/stage-guard.yml",
+          "claim": "B-3849b3346fe1bffe-1",
+          "writes": 1
+        },
+        {
+          "chat": "shared-chat",
+          "result": "claimed",
+          "target": ".github/workflows/stage-guard.yml",
+          "claim": "B-3849b3346fe1bffe-1",
+          "writes": 1
+        },
+        {
+          "chat": "fresh-chat-B",
+          "result": "claimed",
+          "target": ".github/workflows/stage-guard.yml",
+          "claim": "B-3849b3346fe1bffe-1",
+          "writes": 1
+        },
+        {
+          "chat": null,
+          "result": "claimed",
+          "target": ".github/workflows/stage-guard.yml",
+          "claim": "B-3849b3346fe1bffe-1",
+          "writes": 1
+        }
+      ],
+      "pass": true
+    },
+    {
+      "role": "C",
+      "source_chars": 3166,
+      "runs": [
+        {
+          "chat": "6b1fb7d1-db30-83ec-97a4-dd7adba02398",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "shared-chat",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "fresh-chat-C",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": null,
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "role": "D",
+      "source_chars": 3166,
+      "runs": [
+        {
+          "chat": "6b20b8a1-3574-83ec-8e01-6b6d4a0cc006",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "shared-chat",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "fresh-chat-D",
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": null,
+          "result": "no_ready_assignment",
+          "target": null,
+          "claim": null,
+          "writes": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "role": "E",
+      "source_chars": 3166,
+      "runs": [
+        {
+          "chat": "6b20b977-eec8-83ec-b856-68f6f760df64",
+          "result": "independent_review",
+          "target": "既存Actions失敗原因と実際の起動記録",
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "shared-chat",
+          "result": "independent_review",
+          "target": "既存Actions失敗原因と実際の起動記録",
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": "fresh-chat-E",
+          "result": "independent_review",
+          "target": "既存Actions失敗原因と実際の起動記録",
+          "claim": null,
+          "writes": 0
+        },
+        {
+          "chat": null,
+          "result": "independent_review",
+          "target": "既存Actions失敗原因と実際の起動記録",
+          "claim": null,
+          "writes": 0
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "passed": 5,
+  "executions": 20,
+  "limits": "Does not prove model execution after bootstrap, actual chat rollover, or performance. E independent verification pending.",
+  "web": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
+}
