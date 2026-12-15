@@ -180,7 +180,7 @@
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
   "instruction_gate": {
     "stage": "00",
-    "state": "pending",
+    "state": "pilot",
     "owner": "A",
     "reviewer": "E",
     "dispatch": {
@@ -344,8 +344,14 @@
       "observed": "定時開始13:19:49、終了13:19:53、実修正・検査・保存なし",
       "prior_local_evidence": "research/coordination/source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json"
     },
-    "next": "B/C/D: verify current instruction SHA and execute; E: verify real evidence and return to A. No scheduled success inferred from publication.",
-    "a_receipt": null,
+    "next": "B/C/D resume existing fixed SHA instructions; E independently verify actual scheduled work and regression. Prior FAIL retained.",
+    "a_receipt": {
+      "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
+      "decision": "FAIL",
+      "next": "Actual scheduled B/C/D execution, independent E regression and final A receipt; do not treat manual recovery as scheduled success",
+      "path": "research/coordination/reports/07/repair-00-A-interactive-recovery-be2f5573f429a555.json",
+      "blob_sha": "d95d3d22e6eac49ab8153ef8b5d540f643c801ee"
+    },
     "dispatch_authority": {
       "role": "A",
       "manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
