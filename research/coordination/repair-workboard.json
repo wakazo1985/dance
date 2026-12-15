@@ -686,7 +686,7 @@
     },
     "followups": {
       "C": {
-        "path": "research/coordination/reports/07/repair-00-C-live-regression-e76d822704dc98f0.json",
+        "path": "research/coordination/reports/07/repair-00-C-live-regression-3dc6a0f95b803658.json",
         "sha": "b977f842c26430e1317a6d82edf5ae246c26faa1",
         "result": "PASS_LIVE_REGRESSION",
         "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
