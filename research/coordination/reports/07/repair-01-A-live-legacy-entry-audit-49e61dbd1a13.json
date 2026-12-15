@@ -619,23 +619,235 @@
         "48827159991",
         "48827839671"
       ]
+    },
+    {
+      "path": ".github/workflows/research-03-02-vrm-material-audit.yml",
+      "sha": "c78065c053c85a1d7ade9b7d1b9922b02c5ed327",
+      "retired": false,
+      "name": "name: Research 03-02 - reference mesh material audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-vrm-material-audit.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-animstudio-contact.yml",
+      "sha": "4caf691ee8783453fe835c6cb56d5d962a58f693",
+      "retired": false,
+      "name": "name: Research 03-03 - AnimStudio independent contact comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-animstudio-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48827839671",
+        "49198001517",
+        "49204706421"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-annotated-contact.yml",
+      "sha": "a6f4e394971b90a48b4947409ef6c7b82bf819e3",
+      "retired": false,
+      "name": "name: Research 03-03 - original independent annotated contact detector",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-annotated-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-reference.yml",
+      "sha": "f08c82b059c7749f856c2cac471d2409f4505bda",
+      "retired": false,
+      "name": "name: Research 03-03 - separate authored reference and blind prediction",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-authored-reference.yml'",
+        "      - 'research/03-03-authored-reference.py'",
+        "      - 'research/03-03-geometry-contact.py'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49188212530"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-release.yml",
+      "sha": "4c0186b152fd08d4065cd79d059ca9710c74e00e",
+      "retired": false,
+      "name": "name: Research 03-03 - preserve original authored swing intent at generated targets",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-authored-release.yml'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48810316025"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-comparison.yml",
+      "sha": "b322d89d17b15274f62fe98b1e70ea44679b6e5c",
+      "retired": false,
+      "name": "name: Research 03-03 - compare original contact detectors",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-contact-comparison.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-fit.yml",
+      "sha": "62b076af0ea9c823c1d878566783ebb82a9573a5",
+      "retired": false,
+      "name": "name: Research 03-03 - held-out dance classifier improvement",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-contact-fit.yml'",
+        "      - 'research/03-03-contact-fit.py'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48827839671",
+        "49198001517"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-policy.yml",
+      "sha": "9a179a47b77b5785b981be745a367db02a0592e1",
+      "retired": false,
+      "name": "name: Research 03-03 - explicit support and intent adapter tests",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-contact-policy.yml'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49188212530"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-context-audit.yml",
+      "sha": "6940a0e6827ff31e120f03a6f5a763aca03d82a0",
+      "retired": false,
+      "name": "name: Research 03-03 - paired contact context audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-context-audit.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-dance-contact.yml",
+      "sha": "567de48c0c4a5f2c2a603447a39131d6c905a4ae",
+      "retired": false,
+      "name": "name: Research 03-03 - independent dance pressure and four-region contact decisions",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-dance-contact.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49197242309",
+        "49196195377"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-fixed-candidate.yml",
+      "sha": "a8da4b57c0b965ba36691f3eee50cd8342abe798",
+      "retired": false,
+      "name": "name: Research 03-03 - fixed-input release candidate comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-fixed-candidate.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48810316025"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-generated-signals.yml",
+      "sha": "9b17f74bb9ccd7d487f005c3aabe297136a6c200",
+      "retired": false,
+      "name": "name: Research 03-03 - generated contact signal audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-generated-signals.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-geometry-contact.yml",
+      "sha": "a6981ddc4a9e2cfded21487bb62c35cd29f771b8",
+      "retired": false,
+      "name": "name: Research 03-03 - independent mesh contact and fixed vertex tests",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-geometry-contact.yml'",
+        "      - 'research/03-03-geometry-contact.py'",
+        "      - 'research/03-03-contact-policy.py'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "49188212530"
+      ]
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-02-vrm-material-audit.yml",
-    ".github/workflows/research-03-03-animstudio-contact.yml",
-    ".github/workflows/research-03-03-annotated-contact.yml",
-    ".github/workflows/research-03-03-authored-reference.yml",
-    ".github/workflows/research-03-03-authored-release.yml",
-    ".github/workflows/research-03-03-contact-comparison.yml",
-    ".github/workflows/research-03-03-contact-fit.yml",
-    ".github/workflows/research-03-03-contact-policy.yml",
-    ".github/workflows/research-03-03-context-audit.yml",
-    ".github/workflows/research-03-03-dance-contact.yml",
-    ".github/workflows/research-03-03-fixed-candidate.yml",
-    ".github/workflows/research-03-03-generated-signals.yml",
-    ".github/workflows/research-03-03-geometry-contact.yml",
     ".github/workflows/research-03-03-independent-contact-gate.yml",
     ".github/workflows/research-03-03-native-landmarks.yml",
     ".github/workflows/research-03-03-paired-footlock.yml",
