@@ -9,11 +9,11 @@
   },
   "source_D_prior": {
     "path": "research/coordination/repair-06-workflow-dependencies.json",
-    "sha": "2b32713515fc64b66d8cd8dd3be5da503b68f5e7"
+    "sha": "cabbc35e2405ea77c09f3cfd787b90cdd64abd74"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "c18cc30b423eadc5dc06bafc9c88ea025388dbef",
+  "board_input_sha": "5a024e897351db0c3aa98c9625c3b80528c9d639",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -67,6 +67,13 @@
       "path": ".github/workflows/research-03-01-footskate-retry.yml",
       "expected": "f90c213d5a974d577ac77982cc56eec0714a2d85",
       "actual": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-ik-test.yml",
+      "expected": "d6b0c3f65679aee6ba5aab5e29008a3d4d9cfbb6",
+      "actual": "d6b0c3f65679aee6ba5aab5e29008a3d4d9cfbb6",
       "match": true,
       "needs": []
     }
