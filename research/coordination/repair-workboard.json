@@ -24,9 +24,9 @@
       "action": "既存runと現在のworkflowを突合し、管理文書pushによる起動と品質拒否を分離。B/C/Dの成果を利用し、未解決の修正箇所を所有範囲内で実修正または新たに割当。",
       "acceptance": "過去run ID・対象commit・起動原因・修正箇所・局所試験の証拠。根拠なくPASSにしない。",
       "dependencies": [],
-      "state": "ready",
-      "claim": null,
-      "attempt": 0,
+      "state": "working",
+      "claim": "A-9497634c2443cdc8-1",
+      "attempt": 1,
       "evidence": [],
       "independent": null
     },
