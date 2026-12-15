@@ -659,6 +659,13 @@
       "path": "research/coordination/reports/07/repair-00-A-spotcheck-5f7a45c2d35f460c.json",
       "blob_sha": "3fb51fd8fc350c1e0426a512ed36976d3f0b66c8",
       "result": "PARTIAL_NOT_E_PASS"
+    },
+    "followups": {
+      "C": {
+        "path": "research/coordination/reports/07/repair-00-C-followup-6eebcc1ae75efa4c.json",
+        "sha": "8817778053fd01a7b2dcc0365ea1b3bbe4cfb8d5",
+        "result": "SOURCE_RECHECK_ONLY"
+      }
     }
   },
   "runtime_incidents": {
