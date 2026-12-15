@@ -1,0 +1,230 @@
+{
+  "role": "C",
+  "task_id": "6b20be71f9a08191a8b77ffe303f1552",
+  "run_id": null,
+  "run_id_reason": "No actual run identifier exposed in current invocation",
+  "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+  "board_input_sha": "9e2e316774be96f4a1dcc7e3259b41a21adf1266",
+  "inputs": [
+    {
+      "path": "research/stage-guard.py",
+      "sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0"
+    },
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610"
+    }
+  ],
+  "required_paths": [
+    {
+      "path": "ROADMAP.md",
+      "expected_sha": "958e604622bca53f3d17345d78e44491556e4b7d",
+      "line": 19,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "research/03-roadmap.md",
+      "expected_sha": "a7f56b6ec713fb1e76f8616cf5181fee85f889a2",
+      "line": 20,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "research/03-01-quality-gate.py",
+      "expected_sha": "dd796b55c70d1f39adbfe09045117636b5642b15",
+      "line": 21,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "research/03-01-evaluation-contract.md",
+      "expected_sha": "e7144fcb81c8cc4672db199cb796cf0c71519d41",
+      "line": 22,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "AGENTS.md",
+      "expected_sha": "f3e15d766b8950d6d6b0f4f85e7a765d79a28331",
+      "line": 23,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "index.html",
+      "expected_sha": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
+      "line": 24,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "avatar.js",
+      "expected_sha": "7949e7015e05effa81d2389e40258622e0737e64",
+      "line": 25,
+      "reason": "integrity() reads bytes and compares git blob SHA"
+    },
+    {
+      "path": "research/stage-guard.py",
+      "expected_sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+      "line": 62,
+      "reason": "workflow executes guard"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "expected_sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+      "line": 195,
+      "reason": "guard and workflow read JSON"
+    },
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "expected_sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+      "line": 1,
+      "reason": "workflow definition itself"
+    }
+  ],
+  "protected_actual": [
+    {
+      "path": "ROADMAP.md",
+      "expected_sha": "958e604622bca53f3d17345d78e44491556e4b7d",
+      "actual_sha": "958e604622bca53f3d17345d78e44491556e4b7d"
+    },
+    {
+      "path": "research/03-roadmap.md",
+      "expected_sha": "a7f56b6ec713fb1e76f8616cf5181fee85f889a2",
+      "actual_sha": "a7f56b6ec713fb1e76f8616cf5181fee85f889a2"
+    },
+    {
+      "path": "research/03-01-quality-gate.py",
+      "expected_sha": "dd796b55c70d1f39adbfe09045117636b5642b15",
+      "actual_sha": "dd796b55c70d1f39adbfe09045117636b5642b15"
+    },
+    {
+      "path": "research/03-01-evaluation-contract.md",
+      "expected_sha": "e7144fcb81c8cc4672db199cb796cf0c71519d41",
+      "actual_sha": "e7144fcb81c8cc4672db199cb796cf0c71519d41"
+    },
+    {
+      "path": "AGENTS.md",
+      "expected_sha": "f3e15d766b8950d6d6b0f4f85e7a765d79a28331",
+      "actual_sha": "f3e15d766b8950d6d6b0f4f85e7a765d79a28331"
+    },
+    {
+      "path": "index.html",
+      "expected_sha": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
+      "actual_sha": "9c0c5d6de1b8126b52717c70cac5c448ef231446"
+    },
+    {
+      "path": "avatar.js",
+      "expected_sha": "7949e7015e05effa81d2389e40258622e0737e64",
+      "actual_sha": "7949e7015e05effa81d2389e40258622e0737e64"
+    }
+  ],
+  "checks": {
+    "instruction_sha_match": true,
+    "three_fixed_inputs_match": true,
+    "protected_count": 7,
+    "protected_all_match": true,
+    "guard_reads": [
+      {
+        "line": 39,
+        "code": "if not (root / p).is_file() or blob_sha((root / p).read_bytes()) != h]"
+      },
+      {
+        "line": 195,
+        "code": "data=json.loads((ROOT/\"research/stage-evidence.json\").read_text(encoding=\"utf-8\"))"
+      }
+    ],
+    "workflow_reads": [
+      {
+        "line": 36,
+        "code": "- uses: actions/download-artifact@v4"
+      },
+      {
+        "line": 39,
+        "code": "run-id: 49198001517"
+      },
+      {
+        "line": 44,
+        "code": "python3 -m pip install numpy==1.26.4"
+      },
+      {
+        "line": 47,
+        "code": "d=np.load('/tmp/roadmap-contact-reference/dance-contact.npz',allow_pickle=False)"
+      },
+      {
+        "line": 56,
+        "code": "saved=json.load(open('research/stage-evidence.json'))"
+      },
+      {
+        "line": 62,
+        "code": "run: python3 research/stage-guard.py test"
+      },
+      {
+        "line": 64,
+        "code": "run: python3 research/stage-guard.py audit"
+      },
+      {
+        "line": 68,
+        "code": "python3 research/stage-guard.py work 03-03"
+      },
+      {
+        "line": 69,
+        "code": "if python3 research/stage-guard.py complete 03-03; then"
+      },
+      {
+        "line": 70,
+        "code": "python3 research/stage-guard.py work 03-04"
+      },
+      {
+        "line": 73,
+        "code": "if python3 research/stage-guard.py work 03-04; then"
+      },
+      {
+        "line": 83,
+        "code": "run: python3 research/stage-guard.py \"$REQUEST_ACTION\" \"$REQUEST_STAGE\""
+      }
+    ],
+    "artifact_identity_matches": true,
+    "unfiltered_push_pr": true,
+    "legacy_work_command_present": true,
+    "current_guard_production_only": true
+  },
+  "external_artifact": {
+    "run_id": 49198001517,
+    "name": "matched-dance-contact",
+    "file": "dance-contact.npz",
+    "not_downloaded": true
+  },
+  "candidate": {
+    "push": {
+      "paths": [
+        "ROADMAP.md",
+        "research/03-roadmap.md",
+        "research/03-01-quality-gate.py",
+        "research/03-01-evaluation-contract.md",
+        "AGENTS.md",
+        "index.html",
+        "avatar.js",
+        "research/stage-guard.py",
+        "research/stage-evidence.json",
+        ".github/workflows/stage-guard.yml"
+      ]
+    },
+    "pull_request": {
+      "paths": [
+        "ROADMAP.md",
+        "research/03-roadmap.md",
+        "research/03-01-quality-gate.py",
+        "research/03-01-evaluation-contract.md",
+        "AGENTS.md",
+        "index.html",
+        "avatar.js",
+        "research/stage-guard.py",
+        "research/stage-evidence.json",
+        ".github/workflows/stage-guard.yml"
+      ]
+    },
+    "note": "Candidate for B/A only; preserve manual and workflow_call, artifact verification and protected integrity. Required-check and server path-filter behavior require separate validation."
+  },
+  "remaining": "E independent review; B owns workflow change; no Actions started. External artifact contents not tested in this input dependency audit.",
+  "result": "PASS_INPUT_INVENTORY"
+}
