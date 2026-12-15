@@ -713,11 +713,43 @@
       ],
       "last": {
         "role": "A",
-        "correction": "E_CURRENT_RUN_PROVENANCE_AND_BC_UNCHANGED_PROOF_RETENTION",
-        "proof_path": "research/coordination/reports/07/repair-00-A-E-provenance-regression-fix-02ea498a45e1248b.json",
-        "proof_sha": "e8f2dcc57442be020a0ec5f70b6300ef1331d2d3",
-        "independent": "E scheduled retest required"
-      }
+        "correction": "NEW_RAW_SOURCE_COVERAGE",
+        "proof_path": "research/coordination/reports/07/repair-00-A-raw-advancement-91e90bf64df0a91d.json",
+        "proof_sha": "33d4f6f873cc6a854702a8c3188ba002b5653643",
+        "failures": [
+          {
+            "role": "B",
+            "fail": [
+              "new_prompt_run"
+            ],
+            "run": "ba6234fa-4bc4-832c-89c0-589b5e5c3fbc"
+          },
+          {
+            "role": "C",
+            "fail": [
+              "new_prompt_run"
+            ],
+            "run": "205ada87-c224-832d-b443-06896b1844d1"
+          },
+          {
+            "role": "D",
+            "fail": [
+              "test"
+            ],
+            "run": "c7ff9634-ca70-832a-8b33-2accf1080827"
+          }
+        ]
+      },
+      "a_raw_progress": [
+        {
+          "path": ".github/workflows/research-01.yml",
+          "sha": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4"
+        },
+        {
+          "path": ".github/workflows/research-03-01-canvas-lean.yml",
+          "sha": "c377bade9cc1345e633e021deaf758cdf484535a"
+        }
+      ]
     },
     "e_raw_progress": {
       "path": "research/coordination/reports/07/repair-00-E-independent-raw-2f0410105f8ea881.json",
