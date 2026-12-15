@@ -9,11 +9,11 @@
   },
   "source_D_prior": {
     "path": "research/coordination/repair-06-workflow-dependencies.json",
-    "sha": "1beee7e268e58bca7d91a2cb23b4ecbaac60916f"
+    "sha": "2b32713515fc64b66d8cd8dd3be5da503b68f5e7"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "192e48477c6b65b78400ce3646d27bb42d38ebea",
+  "board_input_sha": "c18cc30b423eadc5dc06bafc9c88ea025388dbef",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -62,15 +62,17 @@
       "actual": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
       "match": true,
       "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "expected": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+      "actual": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+      "match": true,
+      "needs": []
     }
   ],
   "workflow_call_edges": [],
-  "live_old_stage_references": [],
-  "source_verified": true,
-  "limitations": "All 573 indexed references across 99 live workflows checked. Source index does not prove every job-level needs or actual Actions runtime; E must independently recompute and verify raw YAML coverage. No new Actions run.",
-  "result": "PARTIAL_DEPENDENCY_GRAPH",
   "needs_edges_from_index": [],
-  "indexed_reference_count": 573,
   "trigger_index": [
     {
       "path": ".github/workflows/research-01.yml",
@@ -574,17 +576,22 @@
     "workflow_dispatch:": 99,
     "workflow_call:": 0
   },
-  "full_index_checks": {
-    "source_sha": "1ec399f6f978875a651d5d4436bf41433e858510",
-    "expected_100": 100,
-    "live_count": 99,
-    "reference_count": 573,
-    "needs_entries": 0,
-    "workflow_calls": 0,
-    "old_stage_refs": 0,
-    "excluded_retired": [
-      ".github/workflows/research-03-04-pelvis-target-ik.yml"
-    ],
-    "method": "All reference entries in existing fixed-SHA rollup; not full raw YAML semantics."
-  }
+  "indexed_reference_count": 573,
+  "graph_checks": {
+    "source_index_exact": true,
+    "live_source_indexed": true,
+    "all_reference_entries_processed": true,
+    "historical_run_id": true
+  },
+  "historical_actions_run": {
+    "id": 49425629975,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "head_sha": "1871f29dfdba5fee0068b7878f7e9ffa3472aafd",
+    "created_at": "2026-12-15T00:04:51Z"
+  },
+  "source_verified": true,
+  "limitations": "Indexed 99 live files; raw SHA checked. E must verify unindexed needs and Actions runtime.",
+  "result": "PARTIAL_DEPENDENCY_GRAPH"
 }
