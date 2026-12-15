@@ -27,7 +27,8 @@ A：統括兼実行。現在の番号内の実作業、未解決対象・依存�
 ```js
 async function beginRepair(role){
   const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:"main"})).result;
-  const [ag,prod,road,rules,first]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp)]);
+  const [ag,prod,road,rules,first,opt]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp),get(root+"repair-optimization.md")]);
+  text({execution_contract:rules.content.split("## 初回操作の登録コード")[0],optimization:opt.content,optimization_sha:opt.sha});
   const rows=road.content.split("\n").filter(l=>/^\|0[1-8]\|/.test(l));
   const row=rows.find(l=>{const s=l.split("|")[5]||"";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});
   const stage=row?.split("|")[1]||"complete";
@@ -59,3 +60,5 @@ async function beginRepair(role){
 ```
 
 局所検査（V8、実台帳・正本を入力、書込はメモリ代替）：{"initialStage":true,"conflictPreserved":true,"oneClaimPerRole":true,"sameRoleOverlapRejected":true,"independentNoWrite":true,"distinctClaims":true,"dependencyBlocks":true,"overlapRejected":true}。実定時動作・GitHubの実CAS競合試験は未確認。
+
+追加局所試験（最適化正本の取得・実行契約の出力・従来claim/工程維持、メモリ代替）：{"optimizationRead":true,"actualRulesReturned":true,"actualOptimizationReturned":true,"claimPreserved":true,"stagePreserved":true}。
