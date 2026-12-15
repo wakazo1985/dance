@@ -6,7 +6,7 @@
     "A": "6b20b6163f78819187693dc87f51bfa6",
     "B": "6b20be5450f48191b03f2f9ab27ada4a",
     "C": "6b20be71f9a08191a8b77ffe303f1552",
-    "D": "6b20b62a751881919c610159a01d2b74",
+    "D": "6b20be7dba1881919dae0774fc443287",
     "E": "6b20b62ce0e08191a13ff11de2d9ab43"
   },
   "stage_order": [
@@ -140,6 +140,15 @@
       "current_task_id": "6b20be71f9a08191a8b77ffe303f1552",
       "conversation_id": "6b20bc1c-15bc-83ee-899a-4f213fd9970b",
       "previous_board_blob": "8a8a74ebf5df015c8d31652469d17cec1f56288b",
+      "note": "Existing claims and evidence retained; prior runs belong to old task ID."
+    },
+    {
+      "event": "repair_task_chat_migration",
+      "role": "D",
+      "previous_task_id": "6b20b62a751881919c610159a01d2b74",
+      "current_task_id": "6b20be7dba1881919dae0774fc443287",
+      "conversation_id": "6b20bc1c-15bc-83ee-899a-4f213fd9970b",
+      "previous_board_blob": "ada9f2e139381f91d49e31c661752294644442c7",
       "note": "Existing claims and evidence retained; prior runs belong to old task ID."
     }
   ],
