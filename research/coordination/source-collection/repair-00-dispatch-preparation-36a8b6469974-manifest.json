@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "origin": "prepared by interactive repair; A scheduled run must publish; no synthetic receipt",
+  "input_board_sha": "36a8b6469974df7ba9f4726a300efc559f40085f",
+  "task_ids": {
+    "A": "6b20b6163f78819187693dc87f51bfa6",
+    "B": "6b20be5450f48191b03f2f9ab27ada4a",
+    "C": "6b20be71f9a08191a8b77ffe303f1552",
+    "D": "6b20be7dba1881919dae0774fc443287",
+    "E": "6b20be89a97c8191b286f48fde3c31c0"
+  },
+  "dispatch": {
+    "B": {
+      "target": ".github/workflows/stage-guard.yml",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
+      "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+    },
+    "C": {
+      "target": "00-C：工程ガードの入力依存実測（06のPages合格を維持）",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-C.json",
+      "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "settings": {
+    "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-settings.json",
+    "sha": "c2723124c890e0c2d8e6d601a1334ab0344036d5"
+  },
+  "sources": [
+    "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+    "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.html",
+    "https://docs.github.com/en/rest/repos/contents"
+  ],
+  "diagnosis": {
+    "A_run": "92ac8e93-d8e8-8325-a76e-6a039fc45143",
+    "reported_error": "404: Action not found",
+    "observed_board": "dispatch empty",
+    "scope": "reported 404 and observed missing dispatch; underlying platform cause not proven"
+  }
+}
