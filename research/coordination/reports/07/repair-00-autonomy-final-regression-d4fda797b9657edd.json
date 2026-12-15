@@ -1,0 +1,93 @@
+{
+  "type": "repair-00-autonomy-followup-validation",
+  "mode": "Current GitHub reads plus in-memory writes; does not change product or trigger Actions",
+  "scripts": {
+    "A": {
+      "prompt_chars": 7999,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "B": {
+      "prompt_chars": 3801,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "C": {
+      "prompt_chars": 4102,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "D": {
+      "prompt_chars": 7940,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "E": {
+      "prompt_chars": 7968,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    }
+  },
+  "executions": {
+    "A": {
+      "ops": 17,
+      "mock_pass": true,
+      "synthetic_E_PASS_ops": 15,
+      "roadmap_status_cell_check": true
+    },
+    "B": {
+      "ops": 15,
+      "mock_pass": true
+    },
+    "C": {
+      "ops": 14,
+      "mock_pass": true
+    },
+    "D": {
+      "ops": 17,
+      "mock_pass": true
+    },
+    "E": {
+      "ops": 17,
+      "mock_pass": true,
+      "after_fix_fail_codes": {
+        "B": [
+          "new_prompt_run"
+        ],
+        "C": [
+          "new_prompt_run"
+        ],
+        "D": [
+          "run",
+          "test"
+        ]
+      }
+    }
+  },
+  "new_evidence_checks": [
+    "E C trigger split newline repaired and same 28 cases pass on live source",
+    "E does not accept old B/C scheduled run after prompt revision",
+    "A closes roadmap 00 only on synthetic independent E PASS and with A receipt"
+  ],
+  "limits": [
+    "These are mocked local writes; BCD fresh scheduled runs, D exhaustive runtime, E independent verdict are still unverified"
+  ],
+  "source_board_sha": "d4fda797b9657edd6993e0783a47dc34337999b1",
+  "snapshot_prior_sha": "bebebcc7353b09c438c107c22cc1488c231150f3",
+  "gate_before": "FAIL"
+}
