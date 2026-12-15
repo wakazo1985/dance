@@ -1472,18 +1472,165 @@
       ],
       "callers": [],
       "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-variable.yml",
+      "sha": "e1f003706e281cd2c2bee344a5d8d046807252f9",
+      "retired": false,
+      "name": "name: Research 03 - variable tempo model retiming",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-variable.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-balance.yml",
+      "sha": "78e87da4e37d62cee91db869a703bb6432f42b04",
+      "retired": false,
+      "name": "name: Research 03 - upstream centre of mass verification",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-balance.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-leg-solver.yml",
+      "sha": "fb9629c6515ad824b8ea642c7fb22fc41b286b2b",
+      "retired": false,
+      "name": "name: Research 03 - real VRM upstream leg solver comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-leg-solver.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-multimodel.yml",
+      "sha": "488a70af08dbfb6b57f08fa44c984bf7c201aa6d",
+      "retired": false,
+      "name": "name: Research 03 - two VRM versions stance verification",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-stance-multimodel.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-sole.yml",
+      "sha": "dff61f01209ef14d988b7760a468c4b29993b726",
+      "retired": false,
+      "name": "name: Research 03 - VRM stance sole mesh evidence",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-stance-sole.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrma.yml",
+      "sha": "a179bb78395d57240da7866becca15db83c59254",
+      "retired": false,
+      "name": "name: Research 03 - VRMA retarget measurement",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrma.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03.yml",
+      "sha": "c191efbfee5e5cec6923f62956ded3be9151c334",
+      "retired": false,
+      "name": "name: Research 03 - upstream execution comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03b.yml",
+      "sha": "6784d3aad5c9a8e3e60ad0e9b1297d35b8b04754",
+      "retired": false,
+      "name": "name: Research 03B - upstream inference and avatar tests",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03b.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03c.yml",
+      "sha": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
+      "retired": false,
+      "name": "name: Research 03C - real VRM dance and original game playback",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03c.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
     }
   ],
   "errors": [],
-  "remaining": [
-    ".github/workflows/research-03-variable.yml",
-    ".github/workflows/research-03-vrm-balance.yml",
-    ".github/workflows/research-03-vrm-leg-solver.yml",
-    ".github/workflows/research-03-vrm-stance-multimodel.yml",
-    ".github/workflows/research-03-vrm-stance-sole.yml",
-    ".github/workflows/research-03-vrma.yml",
-    ".github/workflows/research-03.yml",
-    ".github/workflows/research-03b.yml",
-    ".github/workflows/research-03c.yml"
-  ]
+  "remaining": [],
+  "final": {
+    "count": 100,
+    "live_count": 99,
+    "all_current_sha_match": true,
+    "retired_absent": true,
+    "current_nonresearch": [
+      {
+        "path": ".github/workflows/pages.yml",
+        "sha": "5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f"
+      },
+      {
+        "path": ".github/workflows/stage-guard.yml",
+        "sha": "c640ce5ea51d2970a88782ea749d890473c7dc66"
+      }
+    ],
+    "live_old_stage_callers": [],
+    "trigger_counts": {
+      "push": 99,
+      "workflow_dispatch": 99
+    },
+    "limitations": "Exact workflow contents and selected old-stage authorization references checked; historical technical tests and measurements are not deleted solely because of their names. E independent review not yet performed."
+  }
 }
