@@ -4,6 +4,8 @@
   "to": "C",
   "stage": "01",
   "kind": "transport_test",
-  "report_path": "research/coordination/reports/07/20261215-0015-B-01-audio-to-C.md",
-  "report_blob_sha": "386b395626e0d95872c1d432621a310f688c1dcd"
+  "report_path": "research/coordination/reports/07/20261215-repair-02-B-to-C-transport-test.md",
+  "report_blob_sha": "f124f41e5cfd4a8baba597274dbfa96ba34c86df",
+  "input_report_blob_sha": "001e32d4ac9d7a36118182089e9f426ec440ce72",
+  "production_success": false
 }
