@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "role": "B",
+  "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+  "provenance": "A directly repaired assigned workflow under ownership transfer; prior B execution and independent FAIL retained. This is a nonduplicative scheduled B proof, not a second implementation.",
+  "target": "00-B：A直接修正後の実定時・固定入力検証",
+  "inputs": [
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "c640ce5ea51d2970a88782ea749d890473c7dc66"
+    },
+    {
+      "path": "research/stage-guard.py",
+      "sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0"
+    },
+    {
+      "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+      "sha": "da7b247369205ed3c506dc79ccba48c0627df56e"
+    }
+  ],
+  "action": "Aの実修正後のworkflow・guard・stage-evidence・Aの局所試験証拠を実定時に固定SHA照合し、旧指示の検査条件維持を実際に確認。push/PRの必要10パスと管理文書除外、既定01、01着手成功・旧工程及び未完了完了拒否、artifact/権限/手動起動保持を原本差分で検査し固有証拠を保存。Aの試験結果をB自身の実行結果と偽らない。Eは実runと独立回帰、Aの実修正を別途検査。",
+  "first": "初回登録コードのrunBDirectVerificationを実行する。実行中の指示SHAと所有権・固定実物を確認。結果と不一致は必ず固有証拠に保存し再取得してB受領欄をCAS登録する。",
+  "write_paths": [],
+  "acceptance": "Bが実定時に固定入力4件と変更前原本の実取得、必要パス/既定値/拒否条件/変更範囲を実検査・保存・送達。Aの元のworkflow修正・局所CLI試験・構文・保護条件は別証拠としEの独立回帰、実定時証明、旧条件維持を省略しない。",
+  "restart": "Bの最新固有証拠に記録した不一致の実入力SHAから再開。Aの修正を重複実装しない。",
+  "evidence_dir": "research/coordination/reports/07/",
+  "evidence_filename": "repair-00-B-<instruction_sha_prefix>-<unique_run_or_attempt>.json",
+  "common": "定時runの証拠を固有ファイルへ実保存・再取得し、共有台帳のinstruction_gate.receiptsの自分の欄だけ最新SHAでCAS更新する。受領したinstruction_sha・task_id・実run_id（取得不能ならnullと理由）・実操作の入力/出力SHA・検査結果・証拠path/blob_sha・残件を記録。失敗時は実エラー・停止段階・代替試行を保存。Eに渡す。手動代行を定時実行にしない。追加課金・Actions追加起動・品質条件緩和禁止。",
+  "prior_instruction": {
+    "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-B.json",
+    "sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec"
+  },
+  "direct_A_evidence": {
+    "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+    "sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+    "commit": "e595c9920fe2f5cce5d74c0013461d009bc6ce5a"
+  }
+}
