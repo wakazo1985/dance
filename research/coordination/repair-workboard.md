@@ -110,8 +110,9 @@ async function saveRuntimeCheckpoint(role,board,f,gate,evidence,slot,get,bp,repo
 async function runDInventory(board,f,gate,pilot,instruction,get,bp,repo){
  const i=JSON.parse(instruction.content);
  if(i.role!=="D"||i.task_id!==board.task_ids.D||i.target!==pilot.target||!board.items.some(x=>x.owner==="D"&&x.target===i.target&&["ready","needs_fix","working"].includes(x.state)))throw Error("D ownership mismatch");
- const inventory=await get(i.inputs[0].path),guard=await get(i.inputs[1].path);
- if(inventory.sha!==i.inputs[0].sha||guard.sha!==i.inputs[1].sha)throw Error("D fixed input mismatch: request A correction");
+ const inventory=await get(i.inputs[0].path),fixedGuard=(await budget.call("mcp__GitHub__fetch_blob",{repository_full_name:repo,blob_sha:i.inputs[1].sha})).result;
+ if(inventory.sha!==i.inputs[0].sha||typeof fixedGuard.content!=="string"||!fixedGuard.content.length)throw Error("D fixed input mismatch: request A correction");
+ const guard={sha:i.inputs[1].sha,content:fixedGuard.content}; // immutable historical baseline; B may change main, no edit permission inferred
  const entries=JSON.parse(inventory.content).entries;
  if(!Array.isArray(entries)||entries.length!==100||new Set(entries.map(e=>e.path)).size!==100)throw Error("Unexpected inventory shape");
  const prior=gate.receipts.D,existing=new Map();
