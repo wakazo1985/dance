@@ -1,12 +1,27 @@
 # 修正専用5タスク 共通作業台帳・実行契約
-2026-12-15 JST。ユーザー承認の統括1・実行3・独立検証1方式。現行修正06〜08に適用。新証拠により必要な旧修正を再開できる。旧ABCD・既存制作16工程も比較・最適化対象とする。既存品質条件・成果を保全し、根拠・権限・回帰検査なしに制作正本を変更しない。検証前に制作実行用タスクを作成しない。
+2026-12-15 JST。ユーザー承認の統括1・実行3・独立検証1方式。現行修正00および06〜08に適用。新証拠により必要な旧修正を再開できる。旧ABCD・既存制作16工程も比較・最適化対象とする。既存品質条件・成果を保全し、根拠・権限・回帰検査なしに制作正本を変更しない。検証前に制作実行用タスクを作成しない。
 正本：[修正ロードマップ](repair-roadmap.md) / [共有台帳](repair-workboard.json)。旧4経路の固定索引と既存証拠は保存する。修正専用は時刻や前担当の終了を開始条件にせず、台帳の最新SHAと依存関係で実行する。
 
 ## 役割
 A：統括兼実行。現在の番号内の実作業、未解決対象・依存関係・ファイル所有の決定、証拠照合、工程判定。Aの作業もEが独立検査。B/C/D：同じ権限と責務を持つ実行担当。毎回その時点の割当の実物を取得、修正、実行、検査、保存する。Aは負荷・依存に応じて割当を変更できる。特定文字に技術分野を永久固定しない。E：独立検証・再現・失敗条件の特定・再検査。実際に対象コード/ログを実行・照合し、自己の検証用新規証拠のみ編集する。実装を自分で修正した成果を自己承認しない。A/B/C/Dの結果を独立に判定し、FAILなら元担当の具体的再開点に戻す。
 
+
+## 最優先の修正00：Aの指示能力・自動実行の成立
+00は全工程の最優先。Aは具体的な実行指示を発行・検証し、B/C/Dがその指示で自動実行の実成果を保存するまで改善を継続。Eは独立判定。06の既存台帳・claim・証拠を保持し、00の実証に必要な許可済み作業だけ先行できる。
+- Aは各回の最初に00の未達を解消する。過去の失敗・既存証拠を基に、曖昧・重複・矛盾・不要な処理・実行不可能な命令を除去し、実行可能な一件の指示をB/C/Dそれぞれに発行する。指示の必須要素：担当、目的、具体的対象と入力SHA、最初の実操作、許可された書込範囲、合格条件、証拠保存先、失敗時の再開点。各指示は固有名でmainへ保存し、再取得したblob SHAを台帳のinstruction_gate.dispatch[担当]（target、instruction_path、instruction_sha）へ登録する。Aが実際に保存設定へ反映し、指示の内容一致と権限を確認後、instruction_gate.stateをpilotにする。既存の06作業を使う場合は現行owner・write_paths・claimを維持。割当が完了済みの担当には重複しない必要な実証を指示する。
+- B/C/Dは00の指示を固定SHAで照合して、定時実行で対象の実操作・検査・成果保存を行い、instruction_gate.receipts[担当]に受領した指示SHA、実run ID（取得不能ならnullと理由）、操作結果、証拠path/blob SHA、残件を記録する。既存06の実作業を利用した場合は通常のclaimとevidenceも保存する。手動代行を定時成功としない。
+- Eは指示・実設定・B/C/Dの実定時受領と実成果・独立回帰を照合し、全条件を満たす場合のみinstruction_gate.independentに固定証拠と判定を登録してstateをverifiedにする。FAILなら具体的原因をAに返し、stateをpendingへ戻す。Aは自己承認しない。Aは独立合格証拠を再取得して00行を合格・完了に更新し、06の未完了項目を再開する。既存01〜08を再番号付けしない。
+- priority_gate_00は停止報告ではない。Aは上記実指示の発行・設定修正、Eは具体的な独立検査、B/C/Dは既存指示の実行可能性の非競合検査を行う。pilotが存在する場合は指示された一件を実行する。gate_pilot_nonconflictingは明示指示の範囲内で実作業・検査・保存を続ける。00の証拠は08の実定時証拠を兼ねられる条件を満たす場合に限り再利用し、検査を無意味に繰り返さない。既存の品質・保護・費用条件は変更しない。
+
+
+### 00の実送達・実行・返却（A→BCD→E→A）
+- Aは各担当へ対象・実操作・合格条件・証拠保存先・許可範囲・失敗時の再開点を明示した個別指示を発行し、固定SHAをdispatchへ記録する。Aは実際のタスク設定を再取得して役割・指示版・共通チャット・実行可能なツールを照合する。保存設定の確認と定時受領を区別する。
+- B/C/Dは指示SHAを実取得して受領し、指示された実作業・検査を行い、固有の成果ファイルを保存・再取得する。各自のreceipts[担当]だけをCAS更新し、instruction_sha、受領結果、実操作、検査結果、証拠path/blob_sha、残件を登録する。実行失敗も具体的エラー付きでEに渡す。定時run IDが取得できない場合はnullとし、Eが実記録から照合する。未受領・受領のみ・報告のみは不合格。
+- EはB/C/Dの3件を固定SHAで独立再取得し、実run記録と実成果を照合、必要な再現・回帰試験を行う。各担当について受領・実行・検査・保存・必要条件維持を個別PASS/FAILにする。不足・FAIL時は合格にせず原因と具体的再開点を含む独立判定を固有の証拠ファイルに保存し、再取得SHAをinstruction_gate.independent（reviewer:E、path、blob_sha、result、reviews）にCAS登録してAへ返す。PASSなら全3件PASSを確認してstate=verified、FAILならstate=pendingとする。失敗時も旧dispatch・receipts・判定を証拠として保持する。
+- AはEの返却証拠を実取得しSHA・3件の判定・現行指示版を照合する。Aによる受領と是正判断をinstruction_gate.a_receipt（evidence_sha、decision、next、保存証拠path/blob_sha）に記録する。FAILなら原因を是正し対象担当に再発行する。PASSなら00の表を「合格・完了」に更新し、保全した06の残件に戻る。Eの結果をAが受領する前に00を閉じない。Aの自己承認・手動代行・検査の捏造は禁止。
+
 ## 実操作
-- 各回の最初のfunctions.execで実際にmainのAGENTS.md、production-roadmap-16.md、repair-roadmap.md、repair-workboard.jsonをfetch_fileする。台帳の番号は現行最初の未完了番号と一致させる。06/07で定時成否を反復取得しない。旧報告は証拠のみ。現在の割当・最新のコード・エラー・依存成果のSHAを参照。
+- 各回の最初のfunctions.execで実際にmainのAGENTS.md、production-roadmap-16.md、repair-roadmap.md、repair-workboard.jsonをfetch_fileする。00はinstruction_gateで優先制御し、台帳のstageは保全する06以降の番号と一致させる。06/07で定時成否を反復取得しない。旧報告は証拠のみ。現在の割当・最新のコード・エラー・依存成果のSHAを参照。
 - 現行台帳の所有と依存に従い実行する。工程番号を増やさない。番号順だけを依存と見なさず、修正ロードマップの批判的検証に従いAが真の依存と不要な待ちを検証する。複数番号の非競合実行に移行する場合は共有台帳・起動コード・競合防止の回帰検査を先に確立する。依存がある場合は依存成果の固定SHA確認後のみ着手。ready/needs_fix→working→review→verified または needs_fix。blockedは実エラーと正規の代替試行を残す。carryover・報告・設定登録のみを実成果としない。
 - A/B/C/Dは自身に割り当てられた一件を取得して、編集対象パスの実SHAを固定する。台帳の更新は必ず最新blob SHAを条件にGitHub update_file。変更前に所有・state・依存・claimを再確認。競合409は最新台帳を読み直し、他担当の更新を保持したまま再計算。旧版を強制上書きしない。各itemのwrite_pathsは重複禁止。対象外ファイルの修正が必要ならAが割当を追加または変更する。A自身も同じ制約。
 - claimは台帳の更新前SHA＋担当＋attemptで一意に識別。別runがworkingを奪わない。再開は前回runの終了を実際に確認し、Aが台帳を条件付きで解放した場合のみ。時刻・予定時刻だけで完了/放棄と判定しない。早期終了に備え、実行中の成果は固有名の新規証拠として逐次保存し、台帳に固定パス・blob SHAを登録。未完了作業の更新と引継ぎは他担当の完了を待たない。claim後は実作業に進む。長時間停止したclaimはAが実際の過去runと保存結果から解消し、同じ失敗の反復は禁止。
@@ -37,10 +52,24 @@ async function beginRepair(role){
   const rows=road.content.split("\n").filter(l=>/^\|0[1-8]\|/.test(l));
   const row=rows.find(l=>{const s=l.split("|")[5]||"";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});
   const stage=row?.split("|")[1]||"complete";
-  if(stage==="complete"){text({state:"all_complete",role,roadmap_sha:road.sha});return}
+  const row00=road.content.split("\n").find(l=>l.startsWith("|00|"));
+  if(stage==="complete"&&!row00){text({state:"all_complete",role,roadmap_sha:road.sha});return}
   let f=first;
   for(let attempt=0;attempt<3;attempt++){
     const board=JSON.parse(f.content);
+    const gate=board.instruction_gate,gateOpen=!!row00&&!/^合格・完了/.test(row00.split("|")[5]||"");
+    const gatePending=!!row00&&(gate?.state!=="verified"||!gate?.independent);
+    const pilot=gate?.state==="pilot"&&["B","C","D"].includes(role)?gate.dispatch?.[role]:null;
+    if(gateOpen&&!gatePending){
+      text({state:role==="A"?"close_gate_00":"gate_await_A_receipt",role,stage:"00",underlying_stage:board.stage,board_sha:f.sha,gate,roadmap_row:row00});return;
+    }
+    if(gatePending&&(!pilot||!pilot.target||!pilot.instruction_path||!pilot.instruction_sha)){
+      text({state:"priority_gate_00",role,stage:"00",underlying_stage:board.stage,board_sha:f.sha,gate:gate||null,items:board.items.map(({target,owner,state,claim})=>({target,owner,state,claim})),roadmap_row:row00});return;
+    }
+    if(row00&&!gateOpen&&(!gate?.a_receipt||gate?.state!=="verified"||gate?.independent?.result!=="PASS"||gate.a_receipt.evidence_sha!==gate.independent.blob_sha||gate.a_receipt.decision!=="PASS")){
+      text({state:"gate_closure_inconsistent",role,stage:"00",gate,board_sha:f.sha,next:"A must restore valid E-to-A receipt and gate state"});return;
+    }
+    if(stage==="complete"){text({state:"all_complete",role,roadmap_sha:road.sha});return}
     if(board.scope!=="repair-only"||board.stage!==stage){text({state:"board_stage_mismatch",role,stage,board_stage:board.stage,roadmap_sha:road.sha,board_sha:f.sha});return}
     if(!board.task_ids[role])throw Error("unknown role");
     const items=board.items,used=new Set();
@@ -49,7 +78,15 @@ async function beginRepair(role){
       const x=items.find(x=>x.state==="review"&&x.owner!=="E");
       text({state:x?"independent_review":"independent_evidence_work",role,stage,board_sha:f.sha,item:x||null,items:items.map(({target,owner,state,claim})=>({target,owner,state,claim})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return;
     }
-    const x=items.find(x=>x.owner===role&&["ready","needs_fix"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state==="verified")));
+    if(gatePending){
+      const instruction=await get(pilot.instruction_path);
+      if(instruction.sha!==pilot.instruction_sha){text({state:"gate_instruction_mismatch",role,stage:"00",path:pilot.instruction_path,expected:pilot.instruction_sha,actual:instruction.sha});return}
+      text({state:"gate_pilot_instruction",role,stage:"00",instruction_path:pilot.instruction_path,instruction_sha:instruction.sha,instruction:instruction.content});
+      if(!items.some(x=>x.owner===role&&x.target===pilot.target&&["ready","needs_fix"].includes(x.state))){
+        text({state:"gate_pilot_nonconflicting",role,stage:"00",gate:gate,board_sha:f.sha,next:"Execute only the A-authorized nonconflicting pilot instruction and save real evidence; do not change existing assigned files."});return;
+      }
+    }
+    const x=items.find(x=>x.owner===role&&(!gatePending||x.target===pilot.target)&&["ready","needs_fix"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state==="verified")));
     if(!x){text({state:"no_ready_assignment",role,stage,board_sha:f.sha,items:items.map(({target,owner,state,claim,dependencies})=>({target,owner,state,claim,dependencies})),receipts:board.receipts,roadmap_row:row,rules_sha:rules.sha});return}
     x.attempt=(x.attempt||0)+1;x.claim=role+"-"+f.sha.slice(0,16)+"-"+x.attempt;x.state="working";x.independent=null;
     const content=JSON.stringify(board,null,2)+"\n";
@@ -73,3 +110,5 @@ async function beginRepair(role){
 追加局所試験（最適化正本の取得・実行契約の出力・従来claim/工程維持、メモリ代替）：{"optimizationRead":true,"actualRulesReturned":true,"actualOptimizationReturned":true,"claimPreserved":true,"stagePreserved":true}。
 
 2026-12-15 A起動処理改善の局所試験：[10ケースの比較証拠](source-collection/repair-optimization-06-A-bootstrap-84a9e25c1812.json) (blob 39e8f4dd22bb91592664204a20bf361b429329d5)。旧SHA読取誤判定・競合・依存・所有・Eの非書込を試験。Eの独立検査と定時実行は未検証。
+
+修正00の閉ループ局所試験11/11（メモリ代替・定時未検証）：[証拠](source-collection/repair-optimization-00-A-closed-loop-84a9e25c1812.json) blob 267dc0e7ed5fb13155e6629030ccaccac71ac9e3。
