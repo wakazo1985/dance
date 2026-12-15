@@ -9,11 +9,11 @@
   },
   "source_D_prior": {
     "path": "research/coordination/repair-06-workflow-dependencies.json",
-    "sha": "85e9abd62ba57a2e57454ea5a0461b28330c954c"
+    "sha": "fcde374f55b3df59a970ec66e268fd079933718c"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "eb5dbd4084ab5c45aa8dab9abb9e28a795d8f4c4",
+  "board_input_sha": "67e0dc23dae6b3e9c8c8d40c4f3aa1ac47be3a53",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -46,6 +46,20 @@
       "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
       "expected": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
       "actual": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "expected": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "actual": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "match": true,
+      "needs": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "expected": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
+      "actual": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
       "match": true,
       "needs": []
     }
