@@ -477,101 +477,30 @@
     },
     "receipts": {
       "C": {
-        "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+        "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122",
         "task_id": "6b20be71f9a08191a8b77ffe303f1552",
         "run_id": null,
-        "run_id_reason": "No actual run identifier exposed in current invocation",
+        "run_id_reason": "Invocation ID not exposed; correlate scheduled run in E",
         "receipt": "RECEIVED_EXECUTED",
-        "operation": "Fetched 3 fixed inputs and 7 protected files; extracted 10 repository dependencies, external artifact identity, legacy command mismatch and path filter candidate",
+        "operation": "Compared four fixed inputs, actual trigger path lists and 28 local path predicate cases",
         "checks": {
-          "instruction_sha_match": true,
-          "three_fixed_inputs_match": true,
-          "protected_count": 7,
-          "protected_all_match": true,
-          "guard_reads": [
-            {
-              "line": 39,
-              "code": "if not (root / p).is_file() or blob_sha((root / p).read_bytes()) != h]"
-            },
-            {
-              "line": 195,
-              "code": "data=json.loads((ROOT/\"research/stage-evidence.json\").read_text(encoding=\"utf-8\"))"
-            }
-          ],
-          "workflow_reads": [
-            {
-              "line": 36,
-              "code": "- uses: actions/download-artifact@v4"
-            },
-            {
-              "line": 39,
-              "code": "run-id: 49198001517"
-            },
-            {
-              "line": 44,
-              "code": "python3 -m pip install numpy==1.26.4"
-            },
-            {
-              "line": 47,
-              "code": "d=np.load('/tmp/roadmap-contact-reference/dance-contact.npz',allow_pickle=False)"
-            },
-            {
-              "line": 56,
-              "code": "saved=json.load(open('research/stage-evidence.json'))"
-            },
-            {
-              "line": 62,
-              "code": "run: python3 research/stage-guard.py test"
-            },
-            {
-              "line": 64,
-              "code": "run: python3 research/stage-guard.py audit"
-            },
-            {
-              "line": 68,
-              "code": "python3 research/stage-guard.py work 03-03"
-            },
-            {
-              "line": 69,
-              "code": "if python3 research/stage-guard.py complete 03-03; then"
-            },
-            {
-              "line": 70,
-              "code": "python3 research/stage-guard.py work 03-04"
-            },
-            {
-              "line": 73,
-              "code": "if python3 research/stage-guard.py work 03-04; then"
-            },
-            {
-              "line": 83,
-              "code": "run: python3 research/stage-guard.py \"$REQUEST_ACTION\" \"$REQUEST_STAGE\""
-            }
-          ],
-          "artifact_identity_matches": true,
-          "unfiltered_push_pr": true,
-          "legacy_work_command_present": true,
-          "current_guard_production_only": true
+          "fixed_inputs": true,
+          "paths_exact": true,
+          "all_28_path_cases": true,
+          "previous_protected_sha_match": true,
+          "manual_trigger": true,
+          "reusable_trigger": true,
+          "artifact_identity": true,
+          "current_default": true
         },
-        "evidence_path": "research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json",
-        "blob_sha": "d6131b973f9667beee5f860e314eaecc69e4bf01",
-        "remaining": "E independent review; B owns workflow change; no Actions started. External artifact contents not tested in this input dependency audit.",
-        "result": "PASS_INPUT_INVENTORY",
+        "evidence_path": "research/coordination/reports/07/repair-00-C-trigger-regression-37ff35f4a95ffe1e.json",
+        "blob_sha": "6f38f1bd5843ad70ccc2f84c61c0911f7076e749",
+        "result": "PASS_TRIGGER_REGRESSION",
+        "remaining": "E scheduled provenance and independent regression; no new Actions started; protected actual blobs previously measured, not fetched again by this test.",
         "prior_receipt": {
-          "instruction_sha": null,
-          "run_id": null,
-          "receipt": "FAIL_NOT_RECEIVED",
-          "operation": "Read board, current Pages and independent evidence; compare fixed blobs",
-          "checks": {
-            "dispatch_missing": true,
-            "gate_pending": true,
-            "prior_verified": true,
-            "current_pages_matches_review": true,
-            "prior_review_blob_matches": true
-          },
-          "evidence_path": "research/coordination/reports/07/repair-board-00-C-c45c8b43535c-dispatch-blocker.json",
-          "blob_sha": "4be837a7cbb6b4a291742eee9f0a4c169edb8a24",
-          "remaining": "A must issue a nonduplicative fixed-SHA pilot; E independently review this failure; no product edit authorized"
+          "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+          "path": "research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json",
+          "blob_sha": "d6131b973f9667beee5f860e314eaecc69e4bf01"
         }
       },
       "D": {
