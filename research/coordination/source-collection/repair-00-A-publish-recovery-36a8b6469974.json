@@ -1,0 +1,80 @@
+{
+  "scope": "Local replay; real GitHub inputs; mock writes. No A scheduled execution or BCD receipt claimed.",
+  "cause": "A reported 404 on Automations lookup before dispatch, then B/D/C blocked by missing instruction.",
+  "repair": "Use independently retrieved fixed settings snapshot and real GitHub instructions; publish via CAS before attempting live automation lookup; preserve mandatory independent live settings and scheduled proof.",
+  "manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
+  "board_sha": "36a8b6469974df7ba9f4726a300efc559f40085f",
+  "tests": [
+    {
+      "mode": "normal",
+      "state": "published",
+      "error": null,
+      "writes": 1,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 3,
+      "pass": true
+    },
+    {
+      "mode": "existing",
+      "state": "use_current_contract",
+      "error": null,
+      "writes": 0,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 1,
+      "pass": true
+    },
+    {
+      "mode": "task_changed",
+      "state": "throw",
+      "error": "Error: Task identities changed",
+      "writes": 0,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "ownership_changed",
+      "state": "throw",
+      "error": "Error: Current ownership or dependency mismatch B",
+      "writes": 0,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "bad_sha",
+      "state": "throw",
+      "error": "Error: Instruction identity mismatch B",
+      "writes": 0,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "input_changed",
+      "state": "throw",
+      "error": "Error: Input changed B .github/workflows/stage-guard.yml",
+      "writes": 0,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "conflict",
+      "state": "publish_error",
+      "error": null,
+      "writes": 1,
+      "preserved_items": true,
+      "preserved_receipts": true,
+      "dispatch_count": 0,
+      "pass": true
+    }
+  ],
+  "code": "async function publishPrepared00(){\n const repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:\"main\"})).result;\n const [ag,prod,road,rules,opt,f]=await Promise.all([get(\"AGENTS.md\"),get(root+\"production-roadmap-16.md\"),get(root+\"repair-roadmap.md\"),get(root+\"repair-workboard.md\"),get(root+\"repair-optimization.md\"),get(bp)]);\n const b=JSON.parse(f.content),g=b.instruction_gate;\n if(b.scope!==\"repair-only\"||!g||g.state!==\"pending\"||Object.keys(g.dispatch||{}).length){text({state:\"use_current_contract\",gate:g,board_sha:f.sha,contract:rules.content,optimization:opt.content});return;}\n const m=await get(\"research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json\");\n if(m.sha!==\"2f023c8100157652290a6d2597fc4c5ddfc33637\")throw Error(\"Prepared manifest SHA mismatch\");\n const p=JSON.parse(m.content);\n if(JSON.stringify(p.task_ids)!==JSON.stringify(b.task_ids))throw Error(\"Task identities changed\");\n const cfg=await get(p.settings.path);\n if(cfg.sha!==p.settings.sha)throw Error(\"Settings snapshot SHA mismatch\");\n const settings=JSON.parse(cfg.content);\n for(const role of [\"B\",\"C\",\"D\"]){\n  const d=p.dispatch[role],v=await get(d.instruction_path),i=JSON.parse(v.content);\n  if(v.sha!==d.instruction_sha||i.role!==role||i.task_id!==b.task_ids[role]||i.target!==d.target)throw Error(\"Instruction identity mismatch \"+role);\n  const t=settings.tasks.find(t=>t.id===i.task_id&&t.enabled===true);\n  if(!t||!t.prompt.includes('await beginRepair(\"'+role+'\");')||!t.prompt.includes(\"gate_pilot_instruction\"))throw Error(\"Stored configuration mismatch \"+role);\n  if(i.write_paths.length&& !b.items.some(x=>x.owner===role&&x.target===i.target&&[\"ready\",\"needs_fix\"].includes(x.state)&&i.write_paths.every(path=>x.write_paths.includes(path))&&x.dependencies.every(k=>b.items.some(y=>y.target===k&&y.state===\"verified\"))))throw Error(\"Current ownership or dependency mismatch \"+role);\n  for(const source of i.inputs){const s=await get(source.path);if(s.sha!==source.sha)throw Error(\"Input changed \"+role+\" \"+source.path);}\n }\n g.dispatch=p.dispatch;g.state=\"pilot\";g.dispatch_authority={role:\"A\",manifest_path:\"research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json\",manifest_sha:m.sha,settings_snapshot:p.settings,source:\"actual execution of publishPrepared00\",settings_live_check:\"not attempted here; independently verify before PASS\",previous_board_sha:f.sha};\n g.next=\"B/C/D: verify current instruction SHA and execute; E: verify real evidence and return to A. No scheduled success inferred from publication.\";\n const content=JSON.stringify(b,null,2)+\"\\n\";\n try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content,message:\"[skip ci] A publishes fixed repair 00 instructions to B C D\"});}\n catch(e){text({state:\"publish_error\",error:String(e),board_sha:f.sha,next:\"Read latest board and preserve concurrent writes; correct exact blocker.\"});return;}\n let saved=await get(bp);for(let k=0;k<2&&saved.sha===f.sha;k++)saved=await get(bp);\n const x=JSON.parse(saved.content).instruction_gate;\n if(x?.state!==\"pilot\"||JSON.stringify(x.dispatch)!==JSON.stringify(p.dispatch)||x.dispatch_authority?.manifest_sha!==m.sha){text({state:\"publish_verification_pending\",board_sha:saved.sha,next:\"Verify main; do not duplicate publication.\"});return;}\n text({state:\"published\",board_sha:saved.sha,dispatch:x.dispatch,authority:x.dispatch_authority,retained_receipts:Object.keys(x.receipts||{}),next:\"BCD scheduled receipt and work, E independent checks, A accepts result. Do not mark 00 complete.\"});\n}\nawait publishPrepared00();"
+}
