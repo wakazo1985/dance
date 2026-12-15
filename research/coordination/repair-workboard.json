@@ -679,11 +679,11 @@
     },
     "next": "B fixed-input regression; C current trigger regression; D current inventory; E independent verification.",
     "a_receipt": {
-      "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
+      "evidence_sha": "a4422dfb6b20e8f8fc8ab4b5208f95ec2742f7a2",
       "decision": "FAIL",
-      "next": "Actual scheduled B/C/D execution, independent E regression and final A receipt; do not treat manual recovery as scheduled success",
-      "path": "research/coordination/reports/07/repair-00-A-interactive-recovery-be2f5573f429a555.json",
-      "blob_sha": "d95d3d22e6eac49ab8153ef8b5d540f643c801ee"
+      "next": "Correct per-task failures, verify real scheduled B/C/D execution and E's fixed-SHA independent verdict",
+      "path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
+      "blob_sha": "66d27643514ec3236e8d8721e3eca513e098e7de"
     },
     "dispatch_authority": {
       "role": "A",
@@ -727,7 +727,41 @@
       "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",null],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"d6131b973f9667beee5f860e314eaecc69e4bf01\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"fdb2b312dc8998374531dbd206f5d5633034449c\"]]"
     }
   },
-  "runtime_incidents": {},
+  "runtime_incidents": {
+    "A-pilot-B": {
+      "reporter": "A",
+      "owner": "A",
+      "task_id": "6b20b6163f78819187693dc87f51bfa6",
+      "reported_task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+      "status": "open",
+      "cause": "Last run is older than the corrected prompt",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
+      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
+    },
+    "A-pilot-C": {
+      "reporter": "A",
+      "owner": "A",
+      "task_id": "6b20b6163f78819187693dc87f51bfa6",
+      "reported_task_id": "6b20be71f9a08191a8b77ffe303f1552",
+      "status": "open",
+      "cause": "Last run is older than the corrected prompt",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
+      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
+    },
+    "A-pilot-D": {
+      "reporter": "A",
+      "owner": "A",
+      "task_id": "6b20b6163f78819187693dc87f51bfa6",
+      "reported_task_id": "6b20be7dba1881919dae0774fc443287",
+      "status": "open",
+      "cause": "Last run is older than the corrected prompt",
+      "evidence_path": "research/coordination/reports/07/repair-00-A-operational-check-73aa35e5a59888c4.json",
+      "evidence_sha": "66d27643514ec3236e8d8721e3eca513e098e7de",
+      "restart": "Compare next actual scheduled B/C/D run with registered SHA; correct verified failures without altering selected model/effort"
+    }
+  },
   "retired_workflows": {
     ".github/workflows/research-03-04-pelvis-target-ik.yml": {
       "original_sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
