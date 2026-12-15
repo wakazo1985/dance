@@ -1,0 +1,105 @@
+{
+  "subject": "STEP DRIVE A-E operational role correction",
+  "mode": "Live GitHub GET and recorded task scripts, isolated in-memory GitHub writes (not scheduled run)",
+  "role_contract": {
+    "path": "research/coordination/repair-00-autonomous-role-contract.md",
+    "sha": "7ba36f8b68b7fb18ad93d216c8995b890681319a"
+  },
+  "fixed_inputs": {
+    "board_sha": "fef2139a76b09f27e1bf5ff8632d2d2c788fdbbc",
+    "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90"
+  },
+  "maintained": {
+    "model": "gpt-6-sol",
+    "effort": "ultra",
+    "schedule_ids": true,
+    "quality_baseline": true,
+    "additional_paid_actions": false
+  },
+  "tests": {
+    "A": {
+      "failure_path": "PASS",
+      "operations": 17,
+      "simulated_writes": 2,
+      "synthetic_E_PASS_close": "PASS",
+      "pass_branch_operations": 15
+    },
+    "B": {
+      "failure_path": "PASS",
+      "operations": 15,
+      "simulated_writes": 2
+    },
+    "C": {
+      "failure_path": "PASS",
+      "operations": 14,
+      "simulated_writes": 2
+    },
+    "D": {
+      "failure_path": "PASS",
+      "operations": 17,
+      "simulated_writes": 2
+    },
+    "E": {
+      "failure_path": "PASS",
+      "operations": 17,
+      "simulated_writes": 2,
+      "reported_C_before_fix": "independent_FALSE",
+      "reported_C_after_fix": "independent_TRUE",
+      "current_unverified_D": true
+    }
+  },
+  "configuration": {
+    "A": {
+      "chars": 7999,
+      "role_contract_reference": true,
+      "JS_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "schedule_unchanged": true,
+      "id_unchanged": true
+    },
+    "B": {
+      "chars": 3801,
+      "role_contract_reference": true,
+      "JS_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "schedule_unchanged": true,
+      "id_unchanged": true
+    },
+    "C": {
+      "chars": 4102,
+      "role_contract_reference": true,
+      "JS_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "schedule_unchanged": true,
+      "id_unchanged": true
+    },
+    "D": {
+      "chars": 7940,
+      "role_contract_reference": true,
+      "JS_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "schedule_unchanged": true,
+      "id_unchanged": true
+    },
+    "E": {
+      "chars": 7989,
+      "role_contract_reference": true,
+      "JS_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "schedule_unchanged": true,
+      "id_unchanged": true
+    }
+  },
+  "E_status_after_change": "NOT_RETESTED_AS_SCHEDULED",
+  "gate_status": "FAIL",
+  "limitations": [
+    "Mocked writes prove local code path and 17-call budget, not GitHub write success from scheduled tasks",
+    "E independent PASS for 00 not yet established; D actual Actions and all raw YAML completeness remain",
+    "No new Actions or billed services triggered"
+  ]
+}
