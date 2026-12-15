@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "scope": "repair-only",
+  "stage": "06",
+  "task_ids": {
+    "A": "Automation_bd5a1f110394819188d70469772a4cea",
+    "B": "Automation_3c19671c6f288191bd6027a3aede3feb",
+    "C": "Automation_d7eb5290e5a88191adb7958d88c4e591",
+    "D": "Automation_cf5a321950808191818f5a1bbbd2a754",
+    "E": "Automation_5972140707508191b360a8aab4c6544a"
+  },
+  "stage_order": [
+    "06",
+    "07",
+    "08"
+  ],
+  "items": [
+    {
+      "target": "既存Actions失敗原因と実際の起動記録",
+      "owner": "A",
+      "write_paths": [
+        "research/coordination/repair-06-actions-evidence.json"
+      ],
+      "action": "既存runと現在のworkflowを突合し、管理文書pushによる起動と品質拒否を分離。B/C/Dの成果を利用し、未解決の修正箇所を所有範囲内で実修正または新たに割当。",
+      "acceptance": "過去run ID・対象commit・起動原因・修正箇所・局所試験の証拠。根拠なくPASSにしない。",
+      "dependencies": [],
+      "state": "ready",
+      "claim": null,
+      "attempt": 0,
+      "evidence": [],
+      "independent": null
+    },
+    {
+      "target": ".github/workflows/stage-guard.yml",
+      "owner": "B",
+      "write_paths": [
+        ".github/workflows/stage-guard.yml"
+      ],
+      "action": "04の現行ガードに整合する既定01・01着手成功・旧03-03/03-04および未完了の完了拒否の検査へ修正。管理文書のみの不要起動を防止。既存の実測artifact照合・保護SHA・品質条件を維持。",
+      "acceptance": "元YAMLとの差分と構文/起動条件/CLI拒否の局所実行試験。必要な保護対象の変更はAの明示割当なしに行わない。",
+      "dependencies": [],
+      "state": "ready",
+      "claim": null,
+      "attempt": 0,
+      "evidence": [],
+      "independent": null
+    },
+    {
+      "target": ".github/workflows/pages.yml",
+      "owner": "C",
+      "write_paths": [
+        ".github/workflows/pages.yml"
+      ],
+      "action": "現行Pagesの実際の配布入力・既存tests/browser.mjs・workflow変更を起動対象に保ち、管理文書のみのpushを除外。公開先・手動起動・検査・権限・配布内容は変更しない。",
+      "acceptance": "管理文書のみの変更は起動対象外、実製品・配布入力・検査/Workflow変更は従来の検査・配布対象。構文と条件の局所検査。Actionsを追加起動しない。",
+      "dependencies": [],
+      "state": "ready",
+      "claim": null,
+      "attempt": 0,
+      "evidence": [],
+      "independent": null
+    },
+    {
+      "target": "他の研究workflowの依存・重複起動",
+      "owner": "D",
+      "write_paths": [
+        "research/coordination/repair-06-workflow-dependencies.json"
+      ],
+      "action": "100研究workflowの実定義を既存監査・固定treeから確認。stage-guardのworkflow_call/dispatch/依存を抽出し、重複起動の具体箇所と影響を特定。許可範囲内で個別ファイル修正が必要ならAへ根拠と対象を共有し、自己の割当済み範囲の実証を先行。",
+      "acceptance": "参照元・依存グラフ・修正候補・変更前後の起動条件検証。B/Cのファイルに書かず必要な追加対象はAの割当更新後。",
+      "dependencies": [],
+      "state": "ready",
+      "claim": null,
+      "attempt": 0,
+      "evidence": [],
+      "independent": null
+    }
+  ],
+  "receipts": {},
+  "history": [],
+  "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。"
+}
