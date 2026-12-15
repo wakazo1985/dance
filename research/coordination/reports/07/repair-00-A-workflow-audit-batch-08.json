@@ -1,0 +1,528 @@
+{
+  "role": "A",
+  "type": "fixed100_verified_sources_A_to_D",
+  "index_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
+  "prior": {
+    "path": "research/coordination/reports/07/repair-00-A-workflow-audit-batch-07.json",
+    "sha": "96cfd4c3529fb90a8af95ca0b68b7deec55d1aa5"
+  },
+  "batch": [
+    {
+      "path": ".github/workflows/research-03-vrm-balance.yml",
+      "sha": "78e87da4e37d62cee91db869a703bb6432f42b04",
+      "match": true,
+      "source_path": ".github/workflows/research-03-vrm-balance.yml",
+      "retired": false,
+      "lines": 214,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 18,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 208,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - upstream centre of mass verification",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-balance.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        model: [vrm0, vrm1]",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          if [ \"${{ matrix.model }}\" = vrm0 ]; then"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-leg-solver.yml",
+      "sha": "fb9629c6515ad824b8ea642c7fb22fc41b286b2b",
+      "match": true,
+      "source_path": ".github/workflows/research-03-vrm-leg-solver.yml",
+      "retired": false,
+      "lines": 113,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 107,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - real VRM upstream leg solver comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-leg-solver.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/ik.js -o upstream-ik.js",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/math.js -o upstream-math.js",
+        "          python - <<'PY'",
+        "          from pathlib import Path"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-multimodel.yml",
+      "sha": "488a70af08dbfb6b57f08fa44c984bf7c201aa6d",
+      "match": true,
+      "source_path": ".github/workflows/research-03-vrm-stance-multimodel.yml",
+      "retired": false,
+      "lines": 175,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 18,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 169,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - two VRM versions stance verification",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-stance-multimodel.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        model: [vrm0, vrm1]",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          if [ \"${{ matrix.model }}\" = vrm0 ]; then"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-sole.yml",
+      "sha": "dff61f01209ef14d988b7760a468c4b29993b726",
+      "match": true,
+      "source_path": ".github/workflows/research-03-vrm-stance-sole.yml",
+      "retired": false,
+      "lines": 167,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 15,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 161,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - VRM stance sole mesh evidence",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrm-stance-sole.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  current:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Isolated current avatar measurement",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund playwright@1.56.1 esbuild@0.25.12 three@0.180.0 @pixiv/three-vrm@3.5.3",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p /tmp/current/assets/beatbricks evidence",
+        "          cp index.html avatar.js /tmp/current/",
+        "          base=https://raw.githubusercontent.com/Hrhcoolshegs/beatbricks-live/37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          for f in skeleton.json moves.json moves.bin idle.json; do curl -fsSL --retry 2 \"$base/web/$f\" -o \"/tmp/current/assets/beatbricks/$f\"; done",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm -o /tmp/current/assets/AvatarSample_A.vrm",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/ik.js -o upstream-ik.js",
+        "          curl -fsSL --retry 2 https://raw.githubusercontent.com/nirholas/three-ws-motion/b989e14bcf8544591622f40fb439d1a3123eeec3/src/rig/math.js -o upstream-math.js",
+        "          python - <<'PY'",
+        "          from pathlib import Path"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-vrma.yml",
+      "sha": "a179bb78395d57240da7866becca15db83c59254",
+      "match": true,
+      "source_path": ".github/workflows/research-03-vrma.yml",
+      "retired": false,
+      "lines": 108,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 102,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - VRMA retarget measurement",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-vrma.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  retarget:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Prepare independent official loader comparison",
+        "        run: |",
+        "          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p assets evidence",
+        "          curl -fsSL --retry 2 'https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm' -o assets/sample0.vrm",
+        "          curl -fsSL --retry 2 'https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm' -o assets/sample1.vrm",
+        "          for id in 60_01 60_02; do",
+        "            curl -fsSL --retry 2 \"https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$id.vrma\" -o \"assets/$id.vrma\"",
+        "          done",
+        "          sha256sum assets/*",
+        "          cat > index.html <<'HTML'",
+        "          <!doctype html><meta charset=\"utf-8\">",
+        "          <script type=\"importmap\">{\"imports\":{\"three\":\"/node_modules/three/build/three.module.js\",\"three/addons/\":\"/node_modules/three/examples/jsm/\",\"@pixiv/three-vrm\":\"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js\",\"@pixiv/three-vrm-animation\":\"/node_modules/@pixiv/three-vrm-animation/lib/three-vrm-animation.module.js\"}}</script>"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03.yml",
+      "sha": "c191efbfee5e5cec6923f62956ded3be9151c334",
+      "match": true,
+      "source_path": ".github/workflows/research-03.yml",
+      "retired": false,
+      "lines": 68,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 31,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 36,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03 - upstream execution comparison",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  upstream:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 12",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        include:",
+        "          - name: vrm-ik",
+        "            repo: norio/vrm-game-starter",
+        "            ref: b14c236fd8150855348ad085b7820c298eac4b30",
+        "          - name: full-body",
+        "            repo: nirholas/three-ws-motion",
+        "            ref: b989e14bcf8544591622f40fb439d1a3123eeec3",
+        "          - name: rhythm",
+        "            repo: religa/stepfever",
+        "            ref: bfc323222aae35bbc9a35c7ec2ab7ccf3d0a9268",
+        "          - name: dance-contact",
+        "            repo: htlin222/walk-cycle-animation",
+        "            ref: 905d9f5acc7dc7c29f9e77995a2dba1039feb92e",
+        "    name: ${{ matrix.name }}",
+        "    steps:"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03b.yml",
+      "sha": "6784d3aad5c9a8e3e60ad0e9b1297d35b8b04754",
+      "match": true,
+      "source_path": ".github/workflows/research-03b.yml",
+      "retired": false,
+      "lines": 67,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 39,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 44,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 55,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 60,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03B - upstream inference and avatar tests",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03b.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  beatbricks:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: Hrhcoolshegs/beatbricks-live",
+        "          ref: 37e82202319dab6cfab775fae4d7a52eed41441a",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '22'",
+        "      - name: Original port and beat tests",
+        "        working-directory: web",
+        "        run: npm test",
+        "      - name: Original ONNX CPU inference test",
+        "        working-directory: web",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          sh download_model.sh",
+        "          sha256sum mmm_v6_soma_fp16.onnx"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03c.yml",
+      "sha": "f5cbf42993e662d3af1d9fdee1082b8771fceff0",
+      "match": true,
+      "source_path": ".github/workflows/research-03c.yml",
+      "retired": false,
+      "lines": 112,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 83,
+          "code": "      - uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 92,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 97,
+          "code": "      - uses: actions/setup-node@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03C - real VRM dance and original game playback",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03c.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  vrma-dance:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Install official libraries and browser",
+        "        run: |",
+        "          npm install --no-audit --no-fund three@0.180.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright",
+        "          npx playwright install --with-deps chromium",
+        "          mkdir -p assets evidence",
+        "          curl -fsSL --retry 3 'https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm-animation/examples/models/VRM1_Constraint_Twist_Sample.vrm' -o assets/vrm1.vrm",
+        "          curl -fsSL --retry 3 'https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/stable/AvatarSample_A.vrm' -o assets/vrm0.vrm",
+        "          for clip in 60_01 60_02; do curl -fsSL --retry 3 \"https://huggingface.co/datasets/Sanami/open-vrma/resolve/9c72828e908cc314200a9abff7e2dffcc7a47208/cmu/$clip.vrma\" -o \"assets/$clip.vrma\"; done",
+        "          sha256sum assets/*",
+        "      - name: Exercise official VRMA loader on two real avatars",
+        "        run: |",
+        "          cat > index.html <<'HTML'",
+        "          <!doctype html><meta charset=\"utf-8\"><script type=\"importmap\">{\"imports\":{\"three\":\"/node_modules/three/build/three.module.js\",\"three/addons/\":\"/node_modules/three/examples/jsm/\",\"@pixiv/three-vrm\":\"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js\",\"@pixiv/three-vrm-animation\":\"/node_modules/@pixiv/three-vrm-animation/lib/three-vrm-animation.module.js\"}}</script>",
+        "          <script type=\"module\">"
+      ],
+      "legacy_references": []
+    }
+  ],
+  "errors": [],
+  "remaining_after_batch": [],
+  "not_scheduled_D": true,
+  "result": "CHECKPOINT_PASS"
+}
