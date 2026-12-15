@@ -1,0 +1,33 @@
+{
+  "role": "E",
+  "board_sha": "843d169659e70524f6fed300c6d04ef145a7fc32",
+  "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",null],[\"C\",\"280b0fdeef37a6f36558f4840ab79db6d2d55dc1\",\"d6131b973f9667beee5f860e314eaecc69e4bf01\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"0df4e8f9c60c5c8f9b3c2a02be8ba77e7cee952e\"]]",
+  "checks": {
+    "B": {
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
+      "instruction_match": true,
+      "receipt_match": false,
+      "evidence_sha": null,
+      "evidence_match": false,
+      "errors": []
+    },
+    "C": {
+      "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+      "instruction_match": true,
+      "receipt_match": true,
+      "evidence_sha": "d6131b973f9667beee5f860e314eaecc69e4bf01",
+      "evidence_match": true,
+      "errors": []
+    },
+    "D": {
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+      "instruction_match": true,
+      "receipt_match": true,
+      "evidence_sha": "0df4e8f9c60c5c8f9b3c2a02be8ba77e7cee952e",
+      "evidence_match": true,
+      "errors": []
+    }
+  },
+  "result": "PARTIAL_INDEPENDENT_CHECK",
+  "remaining": "Actual scheduled run provenance, independent regression and final A return. No PASS inferred."
+}
