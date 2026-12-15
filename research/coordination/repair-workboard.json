@@ -643,8 +643,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-A-B-unconditional-repair-491f236323a5b030.json",
-        "sha": "1f91854ef1a83d670f1164d0c0e90da224e47e19"
+        "path": "research/coordination/reports/07/repair-00-A-E-autonomy-structural-fix-2c6bcb5beacaa3a4.json",
+        "sha": "3967fda81c9d7b9d2d334fed5fc3568e5a63b412"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -713,10 +713,10 @@
       ],
       "last": {
         "role": "A",
-        "correction": "REMOVED_UNAUTHORIZED_B_SKIP_AND_FIXED_NOOP_GUARD",
-        "proof_path": "research/coordination/reports/07/repair-00-A-B-unconditional-repair-491f236323a5b030.json",
-        "proof_sha": "1f91854ef1a83d670f1164d0c0e90da224e47e19",
-        "independent": "E scheduled re-verification required"
+        "correction": "A_E_PROGRESSIVE_EXECUTION_AND_INDEPENDENT_RAW_AUDIT",
+        "proof_path": "research/coordination/reports/07/repair-00-A-E-autonomy-structural-fix-2c6bcb5beacaa3a4.json",
+        "proof_sha": "3967fda81c9d7b9d2d334fed5fc3568e5a63b412",
+        "independent": "E must actually run after changed settings; 00 remains FAIL until independent PASS"
       }
     }
   },
