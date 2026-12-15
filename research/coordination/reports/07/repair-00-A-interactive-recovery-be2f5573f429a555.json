@@ -1,0 +1,140 @@
+{
+  "role": "A",
+  "source": "interactive corrective operation; not a scheduled run",
+  "board_sha": "be2f5573f429a555e6f93b09b28c5f637939cc2d",
+  "evidence_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
+  "decision": "FAIL",
+  "settings_snapshot_sha": "142ff605919a50ffc77710ee3d49d5dc9032cb74",
+  "checks": {
+    "B": {
+      "instruction_sha": "89ac87c9cb1b0878cd372afc97502d8583b28cec",
+      "owner_verified": true,
+      "id": "6b20be5450f48191b03f2f9ab27ada4a",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "enabled": true,
+      "snapshot_exact_match": true,
+      "bootstrap": true
+    },
+    "C": {
+      "instruction_sha": "280b0fdeef37a6f36558f4840ab79db6d2d55dc1",
+      "owner_verified": true,
+      "id": "6b20be71f9a08191a8b77ffe303f1552",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "enabled": true,
+      "snapshot_exact_match": true,
+      "bootstrap": true
+    },
+    "D": {
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+      "owner_verified": true,
+      "id": "6b20be7dba1881919dae0774fc443287",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "enabled": true,
+      "snapshot_exact_match": true,
+      "bootstrap": true
+    },
+    "A": {
+      "id": "6b20b6163f78819187693dc87f51bfa6",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "enabled": true,
+      "snapshot_exact_match": false,
+      "bootstrap": true
+    },
+    "E": {
+      "id": "6b20be89a97c8191b286f48fde3c31c0",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "enabled": true,
+      "snapshot_exact_match": true,
+      "bootstrap": true
+    }
+  },
+  "runs": {
+    "A": {
+      "run": {
+        "id": "4313263f-14f0-8327-8fd0-728e681fc2a6",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T07:00:00Z",
+        "started_at": "2026-12-15T07:00:21.901125Z",
+        "completed_at": "2026-12-15T07:00:39.672350Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20c8cc-0588-83ee-b302-67f07355ef20"
+        }
+      },
+      "report": "**修正00：指示発行3/3成功。総合判定は未合格。**\n\n前回まで未確認だったBCDへの指示発行について、GitHubから再取得し、保存済みの指示SHAとmanifest SHAの一致を確認しました。重複発行はしていません。\n\n| 担当 | 現在の実績 | 判定 |\n|---|---|---|\n| A | 指示発行3件・SHA照合完了 | 適合 |\n| B | 作業権取得済み | 成果未保存 |\n| C | 入力依存10件の抽出・保護7件の照合・成果保存 | 独立検証待ち |\n| D | 100件中5件の事前調査 | 正式指示の実行未確認 |\n| E | 独立判定の登録なし | 未合格 |\n\n**今回の確認結果**\n- 指示SHA照合：3/3一致\n- manifest SHA照合：一致\n- Cの成果証拠SHA照合：一致\n- 17回制御：初回取得6回\n- モデル・思考量：変更操作なし\n\n**残件：** Bの実修正・検査・保存、Dの正式指示実行、Eの独立検証、Aの是正および最終判定受領。今回のAによる実修正は未実施です。\n\n[共有作業台帳](https://github.com/wakazo1985/dance/blob/main/research/coordination/repair-workboard.json)",
+      "updated_at": "2026-12-15T07:16:03.245751+00:00"
+    },
+    "B": {
+      "run": {
+        "id": "6095677d-d6d0-8332-b325-aceb2ad5e5d6",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T07:15:00Z",
+        "started_at": "2026-12-15T07:14:18.705162Z",
+        "completed_at": "2026-12-15T07:14:23.779807Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cc8b-3c8c-83ee-8451-4da445ab9ce4"
+        }
+      },
+      "report": "修正00｜実行B\n今回の実操作・検査・成果保存・Eへの証拠登録：未実施。今回の実行結果に基づく合否判定はできません。",
+      "updated_at": "2026-12-15T07:14:46.925547+00:00"
+    },
+    "C": {
+      "run": {
+        "id": "f3b2fa35-2924-8328-abd7-be6245d2ceeb",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T06:30:00Z",
+        "started_at": "2026-12-15T06:25:21.215742Z",
+        "completed_at": "2026-12-15T06:25:57.364037Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20cfb5-10f0-83ee-8d82-3f975638dc3b"
+        }
+      },
+      "report": "**修正00・C担当：割当実作業完了、Eの独立判定待ち。**\n\n前回未受領だったAの正式指示を受領し、固定SHAを照合して実作業を実施しました。\n\n| 検査・実作業 | 結果 |\n|---|---|\n| Aの正式指示受領・SHA照合 | 合格 |\n| 指定入力ファイルの照合 | 3/3一致 |\n| 保護ファイルのSHA照合 | 7/7一致 |\n| 必要な依存ファイルの抽出 | 10件 |\n| 不具合箇所の特定 | 2件 |\n| 修正候補の作成・保存 | 完了 |\n| Eへの成果送達・再取得照合 | 完了 |\n| 17回制御 | 上限超過なし |\n\n**特定した問題**\n- workflowの起動対象が限定されておらず、管理文書の変更でも起動する設定。\n- workflowが旧工程03-03の実行を要求しており、現行ガードの工程01限定条件と不一致。\n\n必要な起動対象10ファイルと根拠となるコード行を抽出し、修正候補を保存しました。Bの担当ファイルには変更を加えていません。\n\n**保存成果**\n- [Cの実行・検査証拠](https://github.com/wakazo1985/dance/blob/3a90d21b9f970fe7c8db6c42012bf4e657d2f494/research/coordination/reports/07/repair-00-C-280b0fdeef37-9e2e316774be.json)\n- [Eへの送達済み共有台帳](https://github.com/wakazo1985/dance/blob/f54d068f0e3b37e38b42bf208b86fd639afee25f/research/coordination/repair-workboard.json)\n\n**残件：** Bによるworkflow修正、Eの独立検査、外部artifactの内容検査、実run IDの照合。\n\n既存のPages合格状態を維持。Actions追加起動・追加課金なし。修正00全体は未合格です。",
+      "updated_at": "2026-12-15T07:14:28.912318+00:00"
+    },
+    "D": {
+      "run": {
+        "id": "034f4abd-df0c-8325-9415-9b1ab0ff4f7e",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T06:45:00Z",
+        "started_at": "2026-12-15T06:49:36.834396Z",
+        "completed_at": "2026-12-15T06:49:50.387179Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20c51e-a388-83ee-ab6b-e621b568054f"
+        }
+      },
+      "report": "**修正00｜D担当：未合格**\n\n| 項目 | 今回の実行結果 |\n|---|---|\n| Aの正式指示 | 受領成功 |\n| 指示SHA照合 | 一致 |\n| 調査対象一覧のSHA照合 | 一致 |\n| stage-guardのSHA照合 | 一致 |\n| 新規workflow解析 | 未実施 |\n| 新規成果保存・Eへの送達 | 未実施 |\n\n前回の正式指示未発行は解消されています。\n\n[受領したAの正式指示](https://github.com/wakazo1985/dance/blob/main/research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json)\n\n**残件：** 未解析95件の実定義調査、依存関係・重複起動の特定、成果保存、Eへの送達。今回の実作業が取得・照合で止まった原因は未特定です。",
+      "updated_at": "2026-12-15T07:14:39.297825+00:00"
+    },
+    "E": {
+      "run": {
+        "id": "22afb4e5-e8ac-832a-bf55-6451d2416106",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-15T06:55:00Z",
+        "started_at": "2026-12-15T06:58:24.134624Z",
+        "completed_at": "2026-12-15T06:58:43.441479Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b20c736-79c8-83ee-848c-eefec9515ba4"
+        }
+      },
+      "report": "修正00：未合格\n\n| 検証対象 | 結果 |\n|---|---|\n| B・C・Dの実行証拠照合 | 未実施 |\n| 独立回帰試験 | 未実施 |\n| 検証証拠の保存・再取得 | 未実施 |\n| Aへの判定返却 | 未実施 |\n\n原因：今回の実行では外部ツールを呼び出せておらず、原因特定に必要な実行証拠を取得できていません。\n\n残件：独立検証、原因特定、共有台帳への登録、Aへの返却。",
+      "updated_at": "2026-12-15T07:14:48.993978+00:00"
+    }
+  },
+  "confirmed_blocker": "E's prior FAIL returns state to pending; pilot dispatch requires state pilot. All three fixed instructions remain intact. Live B/C/D prompts match verified corrected snapshot. Reopen authorized pilot without overwriting prior failures.",
+  "root_cause_unobserved": "Internal reason for earlier model termination not observable in available run summaries; no tool error recorded for B.",
+  "references": [
+    "https://docs.github.com/en/rest/repos/contents",
+    "https://git.ldlda.com/lda.chat/lda-wf/src/commit/0038a3a3ced001d6afc1e7eed5c9621b0368d90f/docs/superpowers/specs/2026-05-26-durable-workflow-runs-and-resume-design.md"
+  ],
+  "remaining": "Actual scheduled B/C/D execution, independent E regression and final A receipt; do not treat manual recovery as scheduled success"
+}
