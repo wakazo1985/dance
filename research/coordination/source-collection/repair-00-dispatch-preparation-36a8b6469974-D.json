@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "role": "D",
+  "task_id": "6b20be7dba1881919dae0774fc443287",
+  "provenance": "interactive repair prepared candidate; A must verify and publish through dispatch; not a scheduled receipt",
+  "target": "他の研究workflowの依存・重複起動",
+  "inputs": [
+    {
+      "path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-inventory.json",
+      "sha": "9d0d816e11440e297013f72f0feaaf513354ccde"
+    },
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610"
+    }
+  ],
+  "action": "固定100研究workflow一覧の実パスから直接fetch_file。各SHAを照合し、workflow_call/dispatch、usesによるguard参照、依存・重複起動の候補を抽出。各回で取得済み分を固有証拠へ逐次保存し、未取得一覧から再開。既存の0件検索を繰り返さない。全100件の06合格条件は維持し、今回の00は実際の受領・操作・成果保存・独立検証の証拠を残す。",
+  "first": "一覧ファイルを取得してSHA一致を確認し、未取得の実パスを分割fetch_file。先頭の成功分から参照解析・固定証拠保存を開始する。",
+  "write_paths": [
+    "research/coordination/repair-06-workflow-dependencies.json"
+  ],
+  "acceptance": "参照元・依存グラフ・修正候補・変更前後の起動条件検証。B/Cのファイルに書かず必要な追加対象はAの割当更新後。",
+  "restart": "保存済みのパス/SHAと固定100一覧の差から未取得・未解析を続行。",
+  "evidence_dir": "research/coordination/reports/07/",
+  "evidence_filename": "repair-00-D-<instruction_sha_prefix>-<unique_run_or_attempt>.json",
+  "common": "定時runの証拠を固有ファイルへ実保存・再取得し、共有台帳のinstruction_gate.receiptsの自分の欄だけ最新SHAでCAS更新する。受領したinstruction_sha・task_id・実run_id（取得不能ならnullと理由）・実操作の入力/出力SHA・検査結果・証拠path/blob_sha・残件を記録。失敗時は実エラー・停止段階・代替試行を保存。Eに渡す。手動代行を定時実行にしない。追加課金・Actions追加起動・品質条件緩和禁止。"
+}
