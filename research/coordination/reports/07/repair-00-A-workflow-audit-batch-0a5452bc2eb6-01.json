@@ -1,0 +1,822 @@
+{
+  "role": "A",
+  "type": "direct_nonwriting_help_to_D_fixed100_workflow_audit",
+  "source": "actual fetched GitHub file contents",
+  "board_sha": "0a5452bc2eb6de7c0f69f709b4ae188b7836bf01",
+  "dispatch_D_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
+  "index_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
+  "prior_D_receipt_sha": "fdb2b312dc8998374531dbd206f5d5633034449c",
+  "not_claimed_as_D_scheduled": true,
+  "expected_total": 100,
+  "already_D_verified": 11,
+  "batch": [
+    {
+      "path": ".github/workflows/research-03-01-remaining-upstream.yml",
+      "sha": "cdb1f5075e75aad2c2ba2c21d4b86c1d9cd4579b",
+      "match": true,
+      "source_path": ".github/workflows/research-03-01-remaining-upstream.yml",
+      "retired": false,
+      "lines": 146,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 30,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 44,
+          "code": "      - uses: astral-sh/setup-uv@v5"
+        },
+        {
+          "line": 55,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 60,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 102,
+          "code": "      - uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 112,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 133,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 138,
+          "code": "      - uses: actions/setup-dotnet@v5"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-01 - remaining upstream source execution",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-remaining-upstream.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  virtuoso:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: naltinbas/VirtuosoCircuit",
+        "          ref: 9770fa94058175cc8b986f25e294cbf0279ea185",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - run: npm ci",
+        "      - run: npm test",
+        "      - run: npm run build",
+        "      - run: git diff --exit-code",
+        "  gmr:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 30",
+        "    steps:",
+        "      - uses: actions/checkout@v4"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-renderer-retry.yml",
+      "sha": "c22a43d813de11e2f6a3d4780043c9f4b43aaba7",
+      "match": true,
+      "source_path": ".github/workflows/research-03-01-renderer-retry.yml",
+      "retired": false,
+      "lines": 112,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 21,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 26,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 106,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-01 - renderer browser initialization repair",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-renderer-retry.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  render:",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        include:",
+        "          - repository: koneko/4koneko",
+        "            ref: 7d52f8a6e4c6e86b1e2a4b3533a49cfc2bf43717",
+        "            name: pixi",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: ${{ matrix.repository }}",
+        "          ref: ${{ matrix.ref }}",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Prepare real browser and original rendering dependencies",
+        "        run: |"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-source-contracts.yml",
+      "sha": "95d83f880819e7638fe09831671870f5e223cfb1",
+      "match": true,
+      "source_path": ".github/workflows/research-03-01-source-contracts.yml",
+      "retired": false,
+      "lines": 145,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 55,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 60,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 95,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 100,
+          "code": "      - uses: actions/setup-python@v5"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-01 - remaining source input contracts",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-source-contracts.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  landmarks:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: NVIDIA/soma-retargeter",
+        "          ref: cbdb2b494a2af82137bf9b6f15122d60167281c4",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - run: pip install numpy==1.26.4 scipy==1.13.1 warp-lang==1.20.0",
+        "      - name: Execute the unchanged public projection function in NumPy and Warp",
+        "        run: |",
+        "          python - <<'PY'",
+        "          import numpy as np,warp as wp,json",
+        "          from scipy.spatial.transform import Rotation",
+        "          from soma_retargeter.animation.contact_phase import FootLandmarkRuntime,FootLandmarkModel,project_foot_landmarks",
+        "          wp.init();wp.set_device('cpu')",
+        "          f=[]"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-stepmania-methods.yml",
+      "sha": "58597d87ee7151cd34a80618cb0a6b527b33f5cc",
+      "match": true,
+      "source_path": ".github/workflows/research-03-01-stepmania-methods.yml",
+      "retired": false,
+      "lines": 138,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-01 - full upstream hold and character update methods",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-01-stepmania-methods.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  original-methods:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 5",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          persist-credentials: false",
+        "      - name: Fetch exact upstream files and extract entire methods",
+        "        run: |",
+        "          mkdir -p /tmp/stepmania-ref",
+        "          cd /tmp/stepmania-ref",
+        "          base=https://raw.githubusercontent.com/stepmania/stepmania/7cbaff8ce2dcbede32dd3d6f3f2d8fafeafd674e/src",
+        "          curl -fsSL --retry 3 \"$base/Player.cpp\" -o Player.cpp",
+        "          curl -fsSL --retry 3 \"$base/DancingCharacters.cpp\" -o DancingCharacters.cpp",
+        "          python - <<'PY'",
+        "          from pathlib import Path",
+        "          import hashlib",
+        "          for name,sha,marker in [('Player.cpp','3bfecf3de568530ead5662f4e872bc555e157157','void Player::UpdateHoldNotes('),('DancingCharacters.cpp','69b6e7b2cea703a48cbb42b4077c02ede5433b41','void DancingCharacters::Update(')]:",
+        "              data=Path(name).read_bytes()",
+        "              assert hashlib.sha1(f'blob {len(data)}\\0'.encode()+data).hexdigest()==sha",
+        "              s=data.decode();i=s.index(marker);end=s.index('\\n}',i)+2"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-all-frame-views.yml",
+      "sha": "288f64274f7da3c334549ddda3727baf9676dabf",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-all-frame-views.yml",
+      "retired": false,
+      "lines": 220,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 22,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 214,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - all-frame reference view coverage",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-all-frame-views.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  contact:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 30",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: NVlabs/motionbricks",
+        "          ref: 54fc563aeaaf819a753d72cc9fdc6713989cdd43",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.12'",
+        "      - name: Capture every source VRMA frame with two verified foot views",
+        "        run: |",
+        "          mkdir -p contact-test/assets contact-test/evidence",
+        "          pip install numpy scipy",
+        "          cd contact-test",
+        "          npm install --no-save --no-audit --no-fund three@0.184.0 @pixiv/three-vrm@3.5.3 @pixiv/three-vrm-animation@3.5.3 playwright@1.56.1 esbuild@0.25.12"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-bvh.yml",
+      "sha": "06364ad6e9ce1fbd35b8609caf5235984831f9c0",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-bvh.yml",
+      "retired": false,
+      "lines": 85,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "code": "      - uses: actions/setup-node@v4"
+        },
+        {
+          "line": 79,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - original BVH conversion replay",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-bvh.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  bvh-reference:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: sanamiy/open-vrma",
+        "          ref: c5cab0b909233d593d7f9517d7ecf9da67430a31",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: '24'",
+        "      - name: Replay the published BVH to VRMA converter and quantizer",
+        "        run: |",
+        "          npm ci --no-audit --no-fund",
+        "          npm test",
+        "          mkdir -p evidence input",
+        "          for id in 60_01 60_02; do",
+        "            curl -fsSL --retry 3 \"https://raw.githubusercontent.com/Shriinivas/cmubvh/3bc9c75c481ac6e622f3c378369b293d8de9be45/Sequence-060-075/60/Data/$id.zip\" -o \"input/$id.zip\"",
+        "            unzip -q \"input/$id.zip\" -d \"input/$id\"",
+        "            bvh=$(find \"input/$id\" -iname '*.bvh' -print -quit)"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-c3d.yml",
+      "sha": "fd0f021883dda3ab1478e073ae93bf15bdae0f9c",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-c3d.yml",
+      "retired": false,
+      "lines": 66,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 60,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - CMU original C3D sensor audit",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-c3d.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  c3d:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 8",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - name: Inspect two official C3D files using ezc3d",
+        "        shell: bash",
+        "        run: |",
+        "          pip install 'ezc3d==1.5.19' 'numpy<2' requests beautifulsoup4",
+        "          mkdir -p evidence",
+        "          python - <<'PY'",
+        "          import requests, json, hashlib, pathlib, urllib.parse, re, ezc3d",
+        "          from bs4 import BeautifulSoup",
+        "          out=pathlib.Path('evidence')",
+        "          session=requests.Session()",
+        "          session.headers['User-Agent']='CMU mocap research / two specified reference trials'",
+        "          ids=['60_01','60_02']",
+        "          links={}",
+        "          for page in ['https://mocap.cs.cmu.edu/search.php?subjectnumber=60','http://mocap.cs.cmu.edu/search.php?subjectnumber=60']:"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure-sync.yml",
+      "sha": "833f80955963fa6e8e09f76556ab4620b7983118",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-dance-pressure-sync.yml",
+      "retired": false,
+      "lines": 126,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 23,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 29,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 121,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - dance raw sensor synchronization and four-region reference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-dance-pressure-sync.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  synchronize:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: JLPM22/Step2Motion",
+        "          ref: a7bdc4033eac42791071b6d09b6c0e4508aac772",
+        "          sparse-checkout: |",
+        "            data/dancing",
+        "            src",
+        "          sparse-checkout-cone-mode: false",
+        "          persist-credentials: false",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: InterDigitalInc/UnderPressure",
+        "          ref: e7ab73e7466444f262ec1c55f2f26afe51168796",
+        "          path: pressure-reference",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure.yml",
+      "sha": "3b1cc61b68e34f89d695f8eb34586ebd49d4b7c3",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-dance-pressure.yml",
+      "retired": false,
+      "lines": 94,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/checkout@v4"
+        },
+        {
+          "line": 25,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 89,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - independent recorded dance pressure reference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-dance-pressure.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  recorded:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 12",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          repository: JLPM22/Step2Motion",
+        "          ref: a7bdc4033eac42791071b6d09b6c0e4508aac772",
+        "          sparse-checkout: |",
+        "            data/dancing",
+        "            src",
+        "            skeletons",
+        "            requirements.txt",
+        "          sparse-checkout-cone-mode: false",
+        "          persist-credentials: false",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - run: |",
+        "          pip install numpy==1.26.4 scipy==1.13.1 upc-pymotion==0.2.3",
+        "          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-dance-labels.yml",
+      "sha": "c9bc2c0082fa2d9705ea523475030d064d98f0d9",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-expert-dance-labels.yml",
+      "retired": false,
+      "lines": 50,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 45,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - expert annotated dance reference",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-expert-dance-labels.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  annotations:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 8",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - run: |",
+        "          pip install huggingface_hub==0.34.4",
+        "          mkdir -p evidence",
+        "          python - <<'PY'",
+        "          from huggingface_hub import HfApi,hf_hub_download",
+        "          import json,pathlib,hashlib,re,collections",
+        "          api=HfApi();repo='Rosie-Lab/compas3d';info=api.dataset_info(repo);ref=info.sha",
+        "          paths=api.list_repo_files(repo,repo_type='dataset',revision=ref)",
+        "          print('SOURCE_REVISION',ref,'FILES',len(paths))",
+        "          selected=[p for p in paths if p.lower().endswith(('.txt','.eaf','.csv','.tsv')) and not p.lower().endswith(('license.txt','requirements.txt'))]",
+        "          print('ANNOTATION_FILES',json.dumps(selected))",
+        "          manifest=[];counts=collections.Counter();examples={}",
+        "          for p in selected:",
+        "              f=pathlib.Path(hf_hub_download(repo,p,repo_type='dataset',revision=ref))"
+      ],
+      "legacy_references": []
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-motion-sync.yml",
+      "sha": "8d653db51c37258202bd29edc5e1e7dd1a2a4604",
+      "match": true,
+      "source_path": ".github/workflows/research-03-02-expert-motion-sync.yml",
+      "retired": false,
+      "lines": 81,
+      "references": [
+        {
+          "line": 4,
+          "code": "    paths:"
+        },
+        {
+          "line": 6,
+          "code": "  workflow_dispatch:"
+        },
+        {
+          "line": 14,
+          "code": "      - uses: actions/setup-python@v5"
+        },
+        {
+          "line": 33,
+          "code": "          for p in paths:"
+        },
+        {
+          "line": 76,
+          "code": "      - uses: actions/upload-artifact@v4"
+        }
+      ],
+      "trigger": [
+        "name: Research 03-02 - synchronize expert intervals to original motion",
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-02-expert-motion-sync.yml'",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  sync:",
+        "    runs-on: ubuntu-24.04",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/setup-python@v5",
+        "        with:",
+        "          python-version: '3.11'",
+        "      - run: |",
+        "          pip install huggingface_hub==0.34.4 numpy==1.26.4",
+        "          mkdir -p evidence/raw",
+        "          curl -fsSL --retry 3 https://raw.githubusercontent.com/pjyazdian/Salsa-Agent/92d65db9f6e27f9f6b476c924d162dd4f3d75f10/utils/salsa_utils/salsa_dataloader.py -o evidence/salsa-original.py",
+        "          python - <<'PY'",
+        "          import ast, pathlib, textwrap, typing, json, hashlib, re, numpy as np",
+        "          from huggingface_hub import HfApi,hf_hub_download",
+        "          repo='Rosie-Lab/compas3d';ref='759b80158f9a8db788dbe51594986fee3c968286'",
+        "          source=pathlib.Path('evidence/salsa-original.py').read_text();tree=ast.parse(source)",
+        "          fn=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_load_annotation_file_for_take')",
+        "          ns={'Optional':typing.Optional};exec(ast.get_source_segment(source,fn),ns)",
+        "          class Parser:pass",
+        "          Parser.load=ns[fn.name];parser=Parser();parser.annotation_cache={};parser._dataset_root=pathlib.Path('evidence/raw')",
+        "          api=HfApi();paths=api.list_repo_files(repo,repo_type='dataset',revision=ref)"
+      ],
+      "legacy_references": []
+    }
+  ],
+  "errors": [],
+  "remaining_after_batch": [
+    ".github/workflows/research-03-02-final-reference-audit.yml",
+    ".github/workflows/research-03-02-fixed-vertices.yml",
+    ".github/workflows/research-03-02-floor-candidates.yml",
+    ".github/workflows/research-03-02-floor-replay.yml",
+    ".github/workflows/research-03-02-fullbody-parallel.yml",
+    ".github/workflows/research-03-02-fullbody.yml",
+    ".github/workflows/research-03-02-indexed-vertices.yml",
+    ".github/workflows/research-03-02-labelled-motion.yml",
+    ".github/workflows/research-03-02-markers.yml",
+    ".github/workflows/research-03-02-matched-reference.yml",
+    ".github/workflows/research-03-02-native-time.yml",
+    ".github/workflows/research-03-02-prescribed-dance.yml",
+    ".github/workflows/research-03-02-pressure.yml",
+    ".github/workflows/research-03-02-reference-images.yml",
+    ".github/workflows/research-03-02-reference.yml",
+    ".github/workflows/research-03-02-sole-ik.yml",
+    ".github/workflows/research-03-02-support-evidence.yml",
+    ".github/workflows/research-03-02-vrm-material-audit.yml",
+    ".github/workflows/research-03-03-animstudio-contact.yml",
+    ".github/workflows/research-03-03-annotated-contact.yml",
+    ".github/workflows/research-03-03-authored-reference.yml",
+    ".github/workflows/research-03-03-authored-release.yml",
+    ".github/workflows/research-03-03-contact-comparison.yml",
+    ".github/workflows/research-03-03-contact-fit.yml",
+    ".github/workflows/research-03-03-contact-policy.yml",
+    ".github/workflows/research-03-03-context-audit.yml",
+    ".github/workflows/research-03-03-dance-contact.yml",
+    ".github/workflows/research-03-03-fixed-candidate.yml",
+    ".github/workflows/research-03-03-generated-signals.yml",
+    ".github/workflows/research-03-03-geometry-contact.yml",
+    ".github/workflows/research-03-03-independent-contact-gate.yml",
+    ".github/workflows/research-03-03-native-landmarks.yml",
+    ".github/workflows/research-03-03-paired-footlock.yml",
+    ".github/workflows/research-03-03-pressure-adapter.yml",
+    ".github/workflows/research-03-03-pressure-regions.yml",
+    ".github/workflows/research-03-03-pressure-release-reference.yml",
+    ".github/workflows/research-03-03-pressure-robustness.yml",
+    ".github/workflows/research-03-03-release-audit.yml",
+    ".github/workflows/research-03-03-release-labels.yml",
+    ".github/workflows/research-03-03-source-contact-comparison.yml",
+    ".github/workflows/research-03-04-pelvis-target-ik.yml",
+    ".github/workflows/research-03-animstudio-vrm.yml",
+    ".github/workflows/research-03-browser.yml",
+    ".github/workflows/research-03-contact-detector.yml",
+    ".github/workflows/research-03-contact-support.yml",
+    ".github/workflows/research-03-contact.yml",
+    ".github/workflows/research-03-continuous-contact.yml",
+    ".github/workflows/research-03-cross-domain.yml",
+    ".github/workflows/research-03-ecctrl.yml",
+    ".github/workflows/research-03-engines.yml",
+    ".github/workflows/research-03-generated-contact.yml",
+    ".github/workflows/research-03-human-reference.yml",
+    ".github/workflows/research-03-kimodo-vrm.yml",
+    ".github/workflows/research-03-lock.yml",
+    ".github/workflows/research-03-model.yml",
+    ".github/workflows/research-03-motion-layers.yml",
+    ".github/workflows/research-03-native.yml",
+    ".github/workflows/research-03-original-balance.yml",
+    ".github/workflows/research-03-original-ik.yml",
+    ".github/workflows/research-03-release.yml",
+    ".github/workflows/research-03-remaining.yml",
+    ".github/workflows/research-03-sole.yml",
+    ".github/workflows/research-03-stance-cause.yml",
+    ".github/workflows/research-03-stance.yml",
+    ".github/workflows/research-03-step-release.yml",
+    ".github/workflows/research-03-stepfever-audio.yml",
+    ".github/workflows/research-03-tempo-retest.yml",
+    ".github/workflows/research-03-tempo.yml",
+    ".github/workflows/research-03-toe-contact.yml",
+    ".github/workflows/research-03-variable.yml",
+    ".github/workflows/research-03-vrm-balance.yml",
+    ".github/workflows/research-03-vrm-leg-solver.yml",
+    ".github/workflows/research-03-vrm-stance-multimodel.yml",
+    ".github/workflows/research-03-vrm-stance-sole.yml",
+    ".github/workflows/research-03-vrma.yml",
+    ".github/workflows/research-03.yml",
+    ".github/workflows/research-03b.yml",
+    ".github/workflows/research-03c.yml"
+  ],
+  "result": "CHECKPOINT_PASS",
+  "limits": "A-owned evidence; D receipt unchanged; E needs independently verify."
+}
