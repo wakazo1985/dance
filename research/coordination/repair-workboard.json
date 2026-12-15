@@ -687,6 +687,12 @@
         "path": "research/coordination/reports/07/repair-00-C-followup-6eebcc1ae75efa4c.json",
         "sha": "8817778053fd01a7b2dcc0365ea1b3bbe4cfb8d5",
         "result": "SOURCE_RECHECK_ONLY"
+      },
+      "B": {
+        "path": "research/coordination/reports/07/repair-00-B-live-regression-6b0633ee5f4df4e9.json",
+        "sha": "e205b88b6fb583d5b0f2e0a0e8300054e0ec68fe",
+        "result": "PASS_LIVE_REGRESSION",
+        "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
       }
     },
     "autonomy_role_validation": {
