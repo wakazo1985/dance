@@ -180,7 +180,7 @@
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
   "instruction_gate": {
     "stage": "00",
-    "state": "pilot",
+    "state": "pending",
     "owner": "A",
     "reviewer": "E",
     "dispatch": {
@@ -315,7 +315,29 @@
         "remaining": "A must publish; 95 definitions not inspected; preflight only, not authorized pilot receipt or full dependency graph."
       }
     },
-    "independent": null,
+    "independent": {
+      "reviewer": "E",
+      "path": "research/coordination/reports/07/repair-00-E-c1ff91e68e34-receipt-audit.json",
+      "blob_sha": "de59b801e4352b4fc9ab783ed132ee704b8fc0c9",
+      "result": "FAIL",
+      "reviews": {
+        "B": {
+          "result": "FAIL",
+          "reason": "No receipt",
+          "restart": "Execute current workflow instruction and save receipt"
+        },
+        "C": {
+          "result": "FAIL",
+          "reason": "Scheduled provenance and full independent regression not established",
+          "restart": "Correlate actual scheduled run and replay input inventory"
+        },
+        "D": {
+          "result": "FAIL",
+          "reason": "Receipt predates dispatch",
+          "restart": "Receive current instruction and resume inventory"
+        }
+      }
+    },
     "baseline": {
       "board_sha": "84a9e25c18122af111911affdab381c1a149fd48",
       "failed_B_run": "d0f664d5-3038-8325-85c5-6e702e81a2de",
