@@ -405,6 +405,14 @@
       "verified_locally": true,
       "scheduled": false,
       "independent": false
+    },
+    {
+      "event": "A_corrects_scheduled_run_age_false_negative",
+      "path": "research/coordination/reports/07/repair-00-A-runtime-incident-branch-fix-1573df04f3513d31.json",
+      "sha": "14b85c5fac690d94383d6a46febfd8656cd8f33e",
+      "A_prompt_chars": 6021,
+      "regression": "4/4",
+      "independent": "E pending"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。",
@@ -688,17 +696,17 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-five-role-prompt-limit-8000-90651dbd2f7c588e.json",
-        "sha": "bed90608888d6086c9480a697d3459156146711e"
+        "path": "research/coordination/reports/07/repair-00-A-runtime-incident-branch-fix-1573df04f3513d31.json",
+        "sha": "14b85c5fac690d94383d6a46febfd8656cd8f33e"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
-      "settings_live_check": "All A-E task prompts measured and parsed; max 8000 UTF-16 units; model gpt-6-sol, effort ultra, id/cadence unchanged. Not evidence of scheduled run success.",
+      "settings_live_check": "Current A prompt corrected 4/4 branch cases; all nonprompt task settings unchanged, B/C/D/E prompts inherited from exact prior snapshot; scheduled run and E independent verification pending",
       "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d",
       "prior_manifest_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-manifest.json",
       "prior_manifest_sha": "2f023c8100157652290a6d2597fc4c5ddfc33637",
       "previous_settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-all-five-runtime-settings-2e3ea838ea7435ab.json",
-        "sha": "1f9e00eaf807ca03c790f0a4a2c01b5184e270f8"
+        "path": "research/coordination/reports/07/repair-00-five-role-prompt-limit-8000-90651dbd2f7c588e.json",
+        "sha": "bed90608888d6086c9480a697d3459156146711e"
       },
       "previous_manifest_path": "research/coordination/source-collection/repair-00-BC-compact-runner-manifest-6523aa3de2deda55.json",
       "previous_manifest_sha": "1307f5931bcf917a23d56164da9ce0df866118bb",
