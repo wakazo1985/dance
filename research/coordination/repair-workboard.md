@@ -17,3 +17,42 @@ A：統括兼実行。現在の番号内の実作業、未解決対象・依存�
 
 ## 旧ABCDへの応用
 修正完了後、旧制作に応用する場合はA=統括兼実務、B/C=実行、D=独立検証兼技術実務（自分が修正した対象は別担当が独立検証）など、既存役割の承認範囲に合わせ、同一工程内の問題単位、対象ファイルの所有、固定SHA、依存、独立判定を共有する。現行の制作AGENTS/16工程の役割・正式引継ぎを無断変更しない。この適用は別途指示後。現在は停止中タスクも既存制作正本も未変更。
+
+## 初回操作の登録コード（全5タスク共通）
+以下を各担当の beginRepair("A"〜"E") と同一functions.execに連結。仕様確認だけの呼出しは禁止。取得・最新SHA条件付きclaim・実対象取得までを一回で行う。Eは独立検証対象を取得する。no_ready_assignmentはAの割当・依存・実行中断の解消、または非競合の実証作業に使用し、報告だけにしない。
+
+```js
+async function beginRepair(role){
+  const repo="wakazo1985/dance",root="research/coordination/",bp=root+"repair-workboard.json",get=async path=>(await tools.mcp__GitHub__fetch_file({repository_full_name:repo,path,ref:"main"})).result;
+  const [ag,prod,road,rules,first]=await Promise.all([get("AGENTS.md"),get(root+"production-roadmap-16.md"),get(root+"repair-roadmap.md"),get(root+"repair-workboard.md"),get(bp)]);
+  const rows=road.content.split("\n").filter(l=>/^\|0[1-8]\|/.test(l));
+  const row=rows.find(l=>{const s=l.split("|")[5]||"";return !/^(完了|局所修正・試験完了|合格・完了)/.test(s)});
+  const stage=row?.split("|")[1]||"complete";
+  if(stage==="complete"){text({state:"all_complete",role,roadmap_sha:road.sha});return}
+  let f=first;
+  for(let attempt=0;attempt<3;attempt++){
+    const board=JSON.parse(f.content);
+    if(board.scope!=="repair-only"||board.stage!==stage){text({state:"board_stage_mismatch",role,stage,board_stage:board.stage,roadmap_sha:road.sha,board_sha:f.sha});return}
+    if(!board.task_ids[role])throw Error("unknown role");
+    const items=board.items,used=new Set();
+    for(const x of items)for(const p of x.write_paths){if(used.has(p))throw Error("overlapping write ownership "+p);used.add(p)}
+    if(role==="E"){
+      const x=items.find(x=>x.state==="review"&&x.owner!=="E");
+      text({state:x?"independent_review":"independent_evidence_work",role,stage,board_sha:f.sha,item:x||null,board,roadmap_row:row,rules_sha:rules.sha});return;
+    }
+    const x=items.find(x=>x.owner===role&&["ready","needs_fix"].includes(x.state)&&x.dependencies.every(k=>items.some(y=>y.target===k&&y.state==="verified")));
+    if(!x){text({state:"no_ready_assignment",role,stage,board_sha:f.sha,board,roadmap_row:row,rules_sha:rules.sha});return}
+    x.attempt=(x.attempt||0)+1;x.claim=role+"-"+f.sha.slice(0,16)+"-"+x.attempt;x.state="working";x.independent=null;
+    const content=JSON.stringify(board,null,2)+"\n";
+    try{await tools.mcp__GitHub__update_file({repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content,message:"[skip ci] Claim repair "+stage+" "+role+" "+x.claim})}
+    catch(e){const newer=await get(bp);if(newer.sha===f.sha){text({state:"claim_error",role,error:String(e),board_sha:f.sha});return}f=newer;continue}
+    const v=await get(bp),saved=JSON.parse(v.content).items.find(y=>y.target===x.target);
+    if(saved?.claim!==x.claim||saved.state!=="working"||saved.owner!==role){text({state:"claim_lost",role,board_sha:v.sha});return}
+    const sources=await Promise.all(x.write_paths.map(async path=>{try{const z=await get(path);return {path,sha:z.sha,content:z.content}}catch(e){return {path,error:String(e)}}}));
+    text({state:"claimed",role,stage,claim:x.claim,board_sha:v.sha,authority:{agents:ag.sha,production:prod.sha,roadmap:road.sha,rules:rules.sha},item:saved,sources,roadmap_row:row});return;
+  }
+  text({state:"claim_conflict",role,stage,reason:"fresh board changed three times; re-read and resolve without stale overwrite"});
+}
+```
+
+局所検査（V8、実台帳・正本を入力、書込はメモリ代替）：{"initialStage":true,"conflictPreserved":true,"oneClaimPerRole":true,"sameRoleOverlapRejected":true,"independentNoWrite":true,"distinctClaims":true,"dependencyBlocks":true,"overlapRejected":true}。実定時動作・GitHubの実CAS競合試験は未確認。
