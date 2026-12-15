@@ -11,14 +11,16 @@ from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parents[1]
 ORDER = tuple(f"03-{i:02d}" for i in range(1, 13))
-CURRENT = "03-03"  # existing contact evaluation; not a global production gate
+CURRENT = "03-03"  # historical contact evaluator only; not execution permission
+REFERENCE_CURRENT = "03-02"
+PRODUCTION_CURRENT = "01"
 FEATURE_WORK = ("F-DDR", "F-MOTION", "F-AUDIO", "F-UI", "F-VRM", "F-PERF")
 PROTECTED = {
-    "ROADMAP.md": "b3a1a39d59cd57e4d52e907b6626000686d5cce9",
-    "research/03-roadmap.md": "bde402a241678a071fc9dbc51d29de7c7e3f1df1",
+    "ROADMAP.md": "958e604622bca53f3d17345d78e44491556e4b7d",
+    "research/03-roadmap.md": "a7f56b6ec713fb1e76f8616cf5181fee85f889a2",
     "research/03-01-quality-gate.py": "dd796b55c70d1f39adbfe09045117636b5642b15",
     "research/03-01-evaluation-contract.md": "e7144fcb81c8cc4672db199cb796cf0c71519d41",
-    "AGENTS.md": "3a578310a7f6fc07cdf5ee6b47908510b52784bb",
+    "AGENTS.md": "f3e15d766b8950d6d6b0f4f85e7a765d79a28331",
     "index.html": "9c0c5d6de1b8126b52717c70cac5c448ef231446",
     "avatar.js": "7949e7015e05effa81d2389e40258622e0737e64",
 }
@@ -80,6 +82,7 @@ def contact_acceptance(data):
             "failed": failures, "unverified": missing}
 
 def decision(stage, action, data, changed=()):
+    """Historical decision logic, retained for existing unit tests; not live authorization."""
     if changed:
         return {"allowed": False, "reason": "protected files changed", "files": list(changed)}
     if stage in FEATURE_WORK:
@@ -104,6 +107,23 @@ def decision(stage, action, data, changed=()):
     # criteria or skip an intervening stage.
     return {"allowed": False, "reason": "later-stage authorization unavailable",
             "required_previous_stage": CURRENT, "acceptance": result}
+
+def current_decision(stage, action, data, changed=()):
+    """Current management gate; do not grant old research or feature permissions."""
+    if changed:
+        return {"allowed": False, "reason": "protected files changed", "files": list(changed)}
+    result = {"allowed": False, "production_stage": PRODUCTION_CURRENT,
+              "reference_stage": REFERENCE_CURRENT, "contact_evaluation_stage": CURRENT,
+              "acceptance": contact_acceptance(data)}
+    if (data.get("stage") != REFERENCE_CURRENT or data.get("production_stage") != PRODUCTION_CURRENT
+            or data.get("contact_evaluation_stage") != CURRENT):
+        return {**result, "reason": "stage metadata inconsistent"}
+    if data.get("matched_fixed_support") is not None:
+        return {**result, "reason": "no verified independent fixed-support artifact evaluator"}
+    if stage == PRODUCTION_CURRENT and action == "work":
+        return {**result, "allowed": True,
+                "reason": "production 01 scope only; existing formal assignment and ownership required"}
+    return {**result, "reason": "no authorization beyond production 01; reference 03-02 incomplete"}
 
 class Tests(unittest.TestCase):
     def fixture(self):
@@ -167,7 +187,7 @@ class Tests(unittest.TestCase):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("action",choices=("work","complete","test","audit"))
-    p.add_argument("stage",nargs="?",default=CURRENT)
+    p.add_argument("stage",nargs="?",default=PRODUCTION_CURRENT)
     a=p.parse_args()
     if a.action=="test":
         unittest.main(argv=[sys.argv[0]],verbosity=2)
@@ -181,9 +201,12 @@ def main():
         print(json.dumps({"allowed":False,"reason":"no verified independent fixed-support artifact evaluator; do not trust self-reported metrics"},ensure_ascii=False))
         return 1
     if a.action=="audit":
-        r={"allowed":not changed,"changed":changed,"acceptance":contact_acceptance(data)}
+        r={"allowed":not changed and current_decision(PRODUCTION_CURRENT,"work",data)["allowed"],
+           "changed":changed,"acceptance":contact_acceptance(data),
+           "current_scope":current_decision(PRODUCTION_CURRENT,"work",data),
+           "reference_status":"UNVERIFIED"}
     else:
-        r=decision(a.stage,a.action,data,changed)
+        r=current_decision(a.stage,a.action,data,changed)
     print(json.dumps(r,ensure_ascii=False,indent=2))
     return 0 if r["allowed"] else 1
 

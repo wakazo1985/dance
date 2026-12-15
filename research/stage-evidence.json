@@ -1,5 +1,15 @@
 {
-  "stage": "03-03",
+  "stage": "03-02",
+  "production_stage": "01",
+  "contact_evaluation_stage": "03-03",
+  "reference_gate": {
+    "status": "UNVERIFIED",
+    "source": "research/03-02-gate.md",
+    "source_blob_sha": "39b401734259d64fc2dd8d2f0267a4ba3fb18c71",
+    "independent_support_and_intent": "UNVERIFIED",
+    "floor_penetration_over_1cm_frames": 82,
+    "max_floor_penetration_m": 0.109077863
+  },
   "contact_confusion": {
     "LH": {
       "tp": 6471,
