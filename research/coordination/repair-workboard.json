@@ -91,11 +91,11 @@
       "write_paths": [
         "research/coordination/repair-06-workflow-dependencies.json"
       ],
-      "action": "100研究workflowの実定義を既存監査・固定treeから確認。stage-guardのworkflow_call/dispatch/依存を抽出し、重複起動の具体箇所と影響を特定。許可範囲内で個別ファイル修正が必要ならAへ根拠と対象を共有し、自己の割当済み範囲の実証を先行。",
+      "action": "100研究workflowの実定義を既存監査・固定treeから確認。stage-guardのworkflow_call/dispatch/依存を抽出し、重複起動の具体箇所と影響を特定。許可範囲内で個別ファイル修正が必要ならAへ根拠と対象を共有し、自己の割当済み範囲の実証を先行。 前回のコード検索4件は結果0件のため反復禁止。既存固定tree・監査のファイル一覧から実パスを得て、fetch_fileで実定義を分割取得する。取得済み分は固有証拠へ逐次保存し、未取得範囲から再開。",
       "acceptance": "参照元・依存グラフ・修正候補・変更前後の起動条件検証。B/Cのファイルに書かず必要な追加対象はAの割当更新後。",
       "dependencies": [],
-      "state": "working",
-      "claim": "D-cc7b3d92df8f4361-1",
+      "state": "needs_fix",
+      "claim": null,
       "attempt": 1,
       "evidence": [],
       "independent": null
@@ -159,6 +159,22 @@
       "conversation_id": "6b20bc1c-15bc-83ee-899a-4f213fd9970b",
       "previous_board_blob": "597d4192f664550f89d3bff105a8ae6d2ff5ac5c",
       "note": "Existing claims and evidence retained; prior runs belong to old task ID."
+    },
+    {
+      "event": "recover_finished_claim_after_chat_migration",
+      "role": "D",
+      "previous_claim": "D-cc7b3d92df8f4361-1",
+      "previous_task_id": "6b20b62a751881919c610159a01d2b74",
+      "previous_run_id": "f32bc0b7-d494-8325-9c93-2d503a9dbb55",
+      "previous_run_status": "completed",
+      "previous_run_completed_at": "2026-12-15T03:48:48.311769Z",
+      "new_task_id": "6b20be7dba1881919dae0774fc443287",
+      "new_task_last_run": null,
+      "output_path": "research/coordination/repair-06-workflow-dependencies.json",
+      "output_read_error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+      "previous_result": "実修正0件、検索4件0件、証拠保存未完了",
+      "action": "release to needs_fix, retain attempt and all existing evidence, replace unsuccessful search route with fixed inventory direct retrieval",
+      "input_board_sha": "8331e93e3092431a4e1ed9a3dc0484144c776cdc"
     }
   ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。"
