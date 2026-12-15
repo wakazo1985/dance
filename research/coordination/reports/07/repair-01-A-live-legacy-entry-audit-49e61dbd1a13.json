@@ -844,23 +844,248 @@
       "run_ids": [
         "49188212530"
       ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-independent-contact-gate.yml",
+      "sha": "b0a8e141030a19f35434f513e7848a9e717a9779",
+      "retired": false,
+      "name": "name: Research 03-03 - independent contact and release gate",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-independent-contact-gate.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533",
+        "48787555504",
+        "48802867300"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-native-landmarks.yml",
+      "sha": "a2122f7c416cec247be8673b27f9f322c06ef233",
+      "retired": false,
+      "name": "name: Research 03-03 - native SOMA heel and toe landmark correction",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-native-landmarks.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48827839671",
+        "49198001517"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-paired-footlock.yml",
+      "sha": "0480411e85c3a5e8b4f2593cb6d96dce78da86f3",
+      "retired": false,
+      "name": "name: Research 03-03 - paired upstream foot-lock",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-paired-footlock.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-adapter.yml",
+      "sha": "6ac09972fd054cd9b8b3912883b999c1ba8514c9",
+      "retired": false,
+      "name": "name: Research 03-03 - independent contact inference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-adapter.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533",
+        "48780942719"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-regions.yml",
+      "sha": "693687ab9f9a0ffc65f579892eb7f182ab35b72d",
+      "retired": false,
+      "name": "name: Research 03-03 - measured pressure region movement",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-regions.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-release-reference.yml",
+      "sha": "e008d734f6397d6ef27a9d236aaa33cd942e6d79",
+      "retired": false,
+      "name": "name: Research 03-03 - measured pressure release reference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-release-reference.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-robustness.yml",
+      "sha": "ee96e6c3ef37f3b0a8ab8a5a51b28436ef0b8cc2",
+      "retired": false,
+      "name": "name: Research 03-03 - contact direction and future context",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-pressure-robustness.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48793433533"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-audit.yml",
+      "sha": "7ece6b9a447a2eb79d969153a9c2d6312f61a52a",
+      "retired": false,
+      "name": "name: Research 03-03 - fixed-input contact release audit",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-release-audit.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48810316025"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-labels.yml",
+      "sha": "a265f3a534841697ae1a4a71ddbd315ed559d6e4",
+      "retired": false,
+      "name": "name: Research 03-03 - fixed-input release contact labels",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-release-labels.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48810316025",
+        "48811308479"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-03-source-contact-comparison.yml",
+      "sha": "4c8a2364d665986b0b9a7ce46dedf9e6df026b67",
+      "retired": false,
+      "name": "name: Research 03-03 - compare source and retargeted contact inference",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-03-source-contact-comparison.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": [
+        "48780942719"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-04-pelvis-target-ik.yml",
+      "sha": "c5752b8ca5595fa25a04ea8da5a605b1abe3524c",
+      "retired": true,
+      "name": "name: Research 03-04 - actual pelvis target and bilateral native IK",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-04-pelvis-target-ik.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [
+        {
+          "line": 11,
+          "text": "stage-guard:"
+        },
+        {
+          "line": 12,
+          "text": "uses: ./.github/workflows/stage-guard.yml"
+        },
+        {
+          "line": 14,
+          "text": "stage: '03-04'"
+        },
+        {
+          "line": 17,
+          "text": "needs: stage-guard"
+        }
+      ],
+      "run_ids": [
+        "48780942719",
+        "48802867300"
+      ]
+    },
+    {
+      "path": ".github/workflows/research-03-animstudio-vrm.yml",
+      "sha": "8a3e44e3580d8fc01e865280bade88dae34b0129",
+      "retired": false,
+      "name": "name: Research 03 - AnimStudio continuous VRM comparison",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-animstudio-vrm.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
+    },
+    {
+      "path": ".github/workflows/research-03-browser.yml",
+      "sha": "31eb7bac05fa14678e0e055e940563728520582c",
+      "retired": false,
+      "name": "name: Research 03 - current avatar and browser AI",
+      "on": [
+        "on:",
+        "  push:",
+        "    paths:",
+        "      - '.github/workflows/research-03-browser.yml'",
+        "  workflow_dispatch:"
+      ],
+      "callers": [],
+      "run_ids": []
     }
   ],
   "errors": [],
   "remaining": [
-    ".github/workflows/research-03-03-independent-contact-gate.yml",
-    ".github/workflows/research-03-03-native-landmarks.yml",
-    ".github/workflows/research-03-03-paired-footlock.yml",
-    ".github/workflows/research-03-03-pressure-adapter.yml",
-    ".github/workflows/research-03-03-pressure-regions.yml",
-    ".github/workflows/research-03-03-pressure-release-reference.yml",
-    ".github/workflows/research-03-03-pressure-robustness.yml",
-    ".github/workflows/research-03-03-release-audit.yml",
-    ".github/workflows/research-03-03-release-labels.yml",
-    ".github/workflows/research-03-03-source-contact-comparison.yml",
-    ".github/workflows/research-03-04-pelvis-target-ik.yml",
-    ".github/workflows/research-03-animstudio-vrm.yml",
-    ".github/workflows/research-03-browser.yml",
     ".github/workflows/research-03-contact-detector.yml",
     ".github/workflows/research-03-contact-support.yml",
     ".github/workflows/research-03-contact.yml",
