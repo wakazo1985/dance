@@ -3,11 +3,11 @@
   "scope": "repair-only",
   "stage": "06",
   "task_ids": {
-    "A": "Automation_bd5a1f110394819188d70469772a4cea",
-    "B": "Automation_3c19671c6f288191bd6027a3aede3feb",
-    "C": "Automation_d7eb5290e5a88191adb7958d88c4e591",
-    "D": "Automation_cf5a321950808191818f5a1bbbd2a754",
-    "E": "Automation_5972140707508191b360a8aab4c6544a"
+    "A": "6b20b6163f78819187693dc87f51bfa6",
+    "B": "6b20b6256b0c8191ac4a257e973d8048",
+    "C": "6b20b627a7048191b795bece120d61b5",
+    "D": "6b20b62a751881919c610159a01d2b74",
+    "E": "6b20b62ce0e08191a13ff11de2d9ab43"
   },
   "stage_order": [
     "06",
@@ -85,6 +85,28 @@
     }
   ],
   "receipts": {},
-  "history": [],
+  "history": [
+    {
+      "event": "repair_tasks_recreated_in_same_conversation",
+      "date_jst": "2026-12-15",
+      "previous_task_ids": {
+        "A": "Automation_bd5a1f110394819188d70469772a4cea",
+        "B": "Automation_3c19671c6f288191bd6027a3aede3feb",
+        "C": "Automation_d7eb5290e5a88191adb7958d88c4e591",
+        "D": "Automation_cf5a321950808191818f5a1bbbd2a754",
+        "E": "Automation_5972140707508191b360a8aab4c6544a"
+      },
+      "current_task_ids": {
+        "A": "6b20b6163f78819187693dc87f51bfa6",
+        "B": "6b20b6256b0c8191ac4a257e973d8048",
+        "C": "6b20b627a7048191b795bece120d61b5",
+        "D": "6b20b62a751881919c610159a01d2b74",
+        "E": "6b20b62ce0e08191a13ff11de2d9ab43"
+      },
+      "previous_board_blob": "6dc350a8a66ded98acaf2fe2e2fe330884a3d80b",
+      "conversation_id": "6b1fb7d1-db30-83ec-97a4-dd7adba02398",
+      "note": "Preserve all existing claims, reviews, evidence and receipts; previous scheduled runs retain original IDs and must not be represented as runs of replacement tasks."
+    }
+  ],
   "note": "06内の独立問題を分担する作業欄。新規ロードマップ工程・制作ID・合格条件ではない。既存報告・本体・旧4索引を保全。Aは必要に応じ同じ修正番号内で作業欄と所有を再割当。"
 }
