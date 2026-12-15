@@ -1,0 +1,56 @@
+{
+  "role": "B",
+  "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+  "run_id": null,
+  "run_id_reason": "Invocation ID not exposed; E must correlate recorded scheduled execution.",
+  "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54",
+  "board_input_sha": "1cd0c2a7838ab23f882a4f67f6c8238d68a1e2b4",
+  "inputs": [
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "expected": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "actual": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+      "match": true
+    },
+    {
+      "path": "research/stage-guard.py",
+      "expected": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+      "actual": "f30d11f8124dfe86db91a9c4e7bce480164fbc10",
+      "match": true
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "expected": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+      "actual": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0",
+      "match": true
+    },
+    {
+      "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+      "expected": "da7b247369205ed3c506dc79ccba48c0627df56e",
+      "actual": "da7b247369205ed3c506dc79ccba48c0627df56e",
+      "match": true
+    }
+  ],
+  "historical_workflow_blob": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610",
+  "A_local_evidence": {
+    "path": "research/coordination/reports/07/repair-00-A-stage-guard-local-c640ce5ea51d.json",
+    "sha": "da7b247369205ed3c506dc79ccba48c0627df56e",
+    "not_B_own_test": true
+  },
+  "checks": {
+    "all_fixed_inputs_match": true,
+    "candidate_exact": true,
+    "previous_blob_read": true,
+    "required_paths_exact": true,
+    "unchanged_outside_authorized_regions": true,
+    "requested_stage_default": true,
+    "current_stage_command": true,
+    "all_rejection_cases": true,
+    "unexpected_exit_not_accepted": true,
+    "stage_metadata": true,
+    "prior_A_local_evidence": true
+  },
+  "actual_operation": "Fetched four fixed inputs and historical workflow blob, compared exact candidate, protected dependency path set and unchanged regions",
+  "result": "PASS_FIXED_INPUT_REGRESSION",
+  "remaining": "E must independently verify actual scheduled provenance, full A local and independent CLI regression, required checks/artifact and all 00 conditions. This is B's actual fixed-input verification, not a full CLI or overall PASS."
+}
