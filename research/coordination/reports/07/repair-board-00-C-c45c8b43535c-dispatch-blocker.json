@@ -1,0 +1,31 @@
+{
+  "role": "C",
+  "instruction_sha": null,
+  "run_id": null,
+  "run_id_reason": "current run ID not exposed in invocation",
+  "board_sha": "c45c8b43535c36c1b088b562249022c6f18d0a3c",
+  "checks": {
+    "dispatch_missing": true,
+    "gate_pending": true,
+    "prior_verified": true,
+    "current_pages_matches_review": true,
+    "prior_review_blob_matches": true
+  },
+  "actual_reads": [
+    {
+      "path": "research/coordination/repair-workboard.json",
+      "sha": "c45c8b43535c36c1b088b562249022c6f18d0a3c"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "sha": "5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f"
+    },
+    {
+      "path": "research/coordination/reports/07/repair-board-06-E-C-e433466c9cf4f347-1-pages-independent.json",
+      "sha": "199f5c0d5d41aa789fae61a5b3bf027f87c64e70"
+    }
+  ],
+  "result": "FAIL",
+  "cause": "A dispatch.C absent; no authorized pilot target or instruction SHA; prior C assignment already verified",
+  "remaining": "A must issue a nonduplicative fixed-SHA pilot; E independently review this failure; no product edit authorized"
+}
