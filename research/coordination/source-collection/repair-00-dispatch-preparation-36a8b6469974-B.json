@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "stage": "00",
+  "role": "B",
+  "task_id": "6b20be5450f48191b03f2f9ab27ada4a",
+  "provenance": "interactive repair prepared candidate; A must verify and publish through dispatch; not a scheduled receipt",
+  "target": ".github/workflows/stage-guard.yml",
+  "inputs": [
+    {
+      "path": ".github/workflows/stage-guard.yml",
+      "sha": "dc1ec8d1c1b81353b11b3371bbaada7d720b7610"
+    },
+    {
+      "path": "research/stage-guard.py",
+      "sha": "f30d11f8124dfe86db91a9c4e7bce480164fbc10"
+    },
+    {
+      "path": "research/stage-evidence.json",
+      "sha": "4246e9cb42f5719cf0114fd3d4f7216a72b2f5f0"
+    }
+  ],
+  "action": "現行割当Bをclaimし、実YAMLと現行guardのCLIを比較。既定01、01着手成功、旧03-03/03-04と未完了完了拒否を検査するよう修正。管理文書のみのpush/PR除外を追加し、guardが読み込む製品・保護・検証入力を除外しない。既存artifact照合、保護SHA、手動/再利用起動、権限、品質条件維持。",
+  "first": "固定入力をfetch_fileし、現行B claimと対象SHAを再確認。guardのlive decisionとCLIの実行条件から修正差分を作成。局所実行環境で検査してから、許可済み対象にのみSHA条件付き更新。",
+  "write_paths": [
+    ".github/workflows/stage-guard.yml"
+  ],
+  "acceptance": "元YAMLとの差分と構文/起動条件/CLI拒否の局所実行試験。必要な保護対象の変更はAの明示割当なしに行わない。",
+  "restart": "既存対象の実SHA、失敗したCLI/構文検査の出力、未反映差分から再開。",
+  "evidence_dir": "research/coordination/reports/07/",
+  "evidence_filename": "repair-00-B-<instruction_sha_prefix>-<unique_run_or_attempt>.json",
+  "common": "定時runの証拠を固有ファイルへ実保存・再取得し、共有台帳のinstruction_gate.receiptsの自分の欄だけ最新SHAでCAS更新する。受領したinstruction_sha・task_id・実run_id（取得不能ならnullと理由）・実操作の入力/出力SHA・検査結果・証拠path/blob_sha・残件を記録。失敗時は実エラー・停止段階・代替試行を保存。Eに渡す。手動代行を定時実行にしない。追加課金・Actions追加起動・品質条件緩和禁止。"
+}
