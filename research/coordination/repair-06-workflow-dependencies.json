@@ -9,11 +9,11 @@
   },
   "source_D_prior": {
     "path": "research/coordination/repair-06-workflow-dependencies.json",
-    "sha": "fcde374f55b3df59a970ec66e268fd079933718c"
+    "sha": "1beee7e268e58bca7d91a2cb23b4ecbaac60916f"
   },
   "input_sha": "9d0d816e11440e297013f72f0feaaf513354ccde",
   "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e",
-  "board_input_sha": "67e0dc23dae6b3e9c8c8d40c4f3aa1ac47be3a53",
+  "board_input_sha": "192e48477c6b65b78400ce3646d27bb42d38ebea",
   "total": 100,
   "verified_index": 100,
   "live_workflows": 99,
@@ -67,6 +67,524 @@
   "workflow_call_edges": [],
   "live_old_stage_references": [],
   "source_verified": true,
-  "limitations": "E independent regression, live Actions run behavior, and exhaustive needs edges beyond recorded references not yet verified. A fetched 89 source files; these are not D's own 89 scheduled fetches.",
-  "result": "PARTIAL_DEPENDENCY_GRAPH"
+  "limitations": "All 573 indexed references across 99 live workflows checked. Source index does not prove every job-level needs or actual Actions runtime; E must independently recompute and verify raw YAML coverage. No new Actions run.",
+  "result": "PARTIAL_DEPENDENCY_GRAPH",
+  "needs_edges_from_index": [],
+  "indexed_reference_count": 573,
+  "trigger_index": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-ik-test.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-inertial-retry.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-native-remaining.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-original-renderers.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-quality-gate.yml",
+      "line": 7,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-remaining-upstream.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-renderer-retry.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-source-contracts.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-01-stepmania-methods.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-all-frame-views.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-bvh.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-c3d.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure-sync.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-dance-pressure.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-dance-labels.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-expert-motion-sync.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-final-reference-audit.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fixed-vertices.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-candidates.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-floor-replay.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody-parallel.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-fullbody.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-indexed-vertices.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-labelled-motion.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-markers.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-matched-reference.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-native-time.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-prescribed-dance.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-pressure.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference-images.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-reference.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-sole-ik.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-support-evidence.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-02-vrm-material-audit.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-animstudio-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-annotated-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-reference.yml",
+      "line": 9,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-authored-release.yml",
+      "line": 7,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-comparison.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-fit.yml",
+      "line": 7,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-contact-policy.yml",
+      "line": 7,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-context-audit.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-dance-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-fixed-candidate.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-generated-signals.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-geometry-contact.yml",
+      "line": 8,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-independent-contact-gate.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-native-landmarks.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-paired-footlock.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-adapter.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-regions.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-release-reference.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-pressure-robustness.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-audit.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-release-labels.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-03-source-contact-comparison.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-animstudio-vrm.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-browser.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-contact-detector.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-contact-support.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-continuous-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-cross-domain.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-ecctrl.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-engines.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-generated-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-human-reference.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-kimodo-vrm.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-lock.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-model.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-motion-layers.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-native.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-original-balance.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-original-ik.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-release.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-remaining.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-sole.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-stance-cause.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-stance.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-step-release.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-stepfever-audio.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-tempo-retest.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-tempo.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-toe-contact.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-variable.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-balance.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-leg-solver.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-multimodel.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-vrm-stance-sole.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03-vrma.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03b.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    },
+    {
+      "path": ".github/workflows/research-03c.yml",
+      "line": 6,
+      "statement": "workflow_dispatch:"
+    }
+  ],
+  "trigger_counts": {
+    "push:": 0,
+    "pull_request:": 0,
+    "workflow_dispatch:": 99,
+    "workflow_call:": 0
+  },
+  "full_index_checks": {
+    "source_sha": "1ec399f6f978875a651d5d4436bf41433e858510",
+    "expected_100": 100,
+    "live_count": 99,
+    "reference_count": 573,
+    "needs_entries": 0,
+    "workflow_calls": 0,
+    "old_stage_refs": 0,
+    "excluded_retired": [
+      ".github/workflows/research-03-04-pelvis-target-ik.yml"
+    ],
+    "method": "All reference entries in existing fixed-SHA rollup; not full raw YAML semantics."
+  }
 }
