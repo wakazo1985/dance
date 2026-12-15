@@ -254,5 +254,6 @@
       "settings_live_check": "not attempted here; independently verify before PASS",
       "previous_board_sha": "5fbe9edd024b95adfea2763bf6563bbd2794009d"
     }
-  }
+  },
+  "runtime_incidents": {}
 }
