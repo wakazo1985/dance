@@ -4,12 +4,12 @@
 
 ## モデル・思考量の変更禁止（ユーザー指定）
 自動再生タスクの修正は指示・実行処理等の許可範囲に限る。全担当のモデルと思考量は現在の保存値を維持し、変更・初期化・別モデルでの代替・再作成による変更を禁止する。タスク修正前後に実設定を取得して model / reasoning_effort / task_id を照合する。取得不能の場合は未確認とし、変更を伴う操作は実施しない。設定確認不能を理由に、設定変更を必要としない既存の許可済み実務を停止しない。照合不一致は合格とせず具体的差分を記録する。
-現行の稼働5件の保存値（今回の実取得）：
-- A: 6b20b6163f78819187693dc87f51bfa6 / model=gpt-6.3-astra / reasoning_effort=ultra
-- B: 6b20be5450f48191b03f2f9ab27ada4a / model=gpt-6.3-astra / reasoning_effort=ultra
-- C: 6b20be71f9a08191a8b77ffe303f1552 / model=gpt-6.3-astra / reasoning_effort=ultra
-- D: 6b20be7dba1881919dae0774fc443287 / model=gpt-6.3-astra / reasoning_effort=ultra
-- E: 6b20be89a97c8191b286f48fde3c31c0 / model=gpt-6.3-astra / reasoning_effort=ultra
+現行の稼働5件の保存値（2026-12-15 ユーザー自身によるモデル変更後の実取得。AIによる変更は禁止）：
+- A: 6b20b6163f78819187693dc87f51bfa6 / model=gpt-6-sol / reasoning_effort=ultra
+- B: 6b20be5450f48191b03f2f9ab27ada4a / model=gpt-6-sol / reasoning_effort=ultra
+- C: 6b20be71f9a08191a8b77ffe303f1552 / model=gpt-6-sol / reasoning_effort=ultra
+- D: 6b20be7dba1881919dae0774fc443287 / model=gpt-6-sol / reasoning_effort=ultra
+- E: 6b20be89a97c8191b286f48fde3c31c0 / model=gpt-6-sol / reasoning_effort=ultra
 
 ## 外部ツール呼び出し17回制御（全担当共通・ユーザー指定）
 【17回制御】1回のfunctions.exec内の外部ツール操作は最大17回（並列・再試行・失敗も各1回）。登録コードのmakeToolBudgetを全外部操作に使用する。作業と検査・証拠保存・再取得・CAS登録を合計して事前配分し、証拠保存が必要な処理では原則4回を確保する。大きな対象は保存済みSHAと未処理一覧で区切り、利用可能な次のコード実行で継続する。上限到達時は未実行を成功扱いせず、既存保存を再取得して重複書込を防ぐ。検査・品質条件を省略せず、モデル・思考量は変更しない。
@@ -250,15 +250,17 @@ async function recoverPublished00(b,g,f,get,repo,bp){
  if(g.state!=="pending"||g.independent?.result!=="FAIL"||Object.keys(g.dispatch??{}).length!==3)return false;
  const independent=await get(g.independent.path);
  if(independent.sha!==g.independent.blob_sha||JSON.parse(independent.content).result!=="FAIL")throw Error("E failure evidence mismatch");
- const snapshotPath="research/coordination/reports/07/repair-runtime-v2-live-settings-be2f5573f429.json",snapshotSha="142ff605919a50ffc77710ee3d49d5dc9032cb74";
+ const {path:snapshotPath,sha:snapshotSha}=g.dispatch_authority?.settings_snapshot??{};
+ if(!snapshotPath||!snapshotSha)throw Error("Current settings authority unavailable; do not restore obsolete snapshot");
  const ss=await get(snapshotPath);
  if(ss.sha!==snapshotSha)throw Error("Verified settings snapshot mismatch");
  const snapshot=JSON.parse(ss.content),checks={},errors=[],mismatches=[];
+ if(snapshot.manifest_sha!==g.dispatch_authority.manifest_sha||JSON.stringify(snapshot.dispatch)!==JSON.stringify(g.dispatch))throw Error("Current snapshot/dispatch authority mismatch");
  for(const role of ["B","C","D"]){
   const d=g.dispatch[role],v=await get(d.instruction_path),i=JSON.parse(v.content),t=snapshot.tasks?.[role];
   if(v.sha!==d.instruction_sha||i.role!==role||i.task_id!==b.task_ids[role]||i.target!==d.target)throw Error("A instruction mismatch "+role);
   if(i.write_paths.length&&!b.items.some(x=>x.owner===role&&x.target===i.target&&["ready","needs_fix","working"].includes(x.state)&&i.write_paths.every(p=>x.write_paths.includes(p))&&x.dependencies.every(k=>b.items.some(y=>y.target===k&&y.state==="verified"))))throw Error("A ownership mismatch "+role);
-  if(!snapshot.results?.find(x=>x.role===role&&x.pass&&x.nonprompt_unchanged&&x.exact_prompt_match)||!t||t.id!==i.task_id||!t.is_enabled||t.model!=="gpt-6.3-astra"||t.reasoning_effort!=="ultra"||!t.prompt.includes("repair-runtime-v2")||!t.prompt.includes('await beginRepair("'+role+'");'))throw Error("Saved corrected configuration mismatch "+role);
+  if(!snapshot.results?.find(x=>x.role===role&&x.pass&&x.nonprompt_unchanged&&x.exact_prompt_match)||!t||t.id!==i.task_id||!t.is_enabled||t.model!=="gpt-6-sol"||t.reasoning_effort!=="ultra"||!t.prompt.includes("repair-runtime-v2")||!t.prompt.includes('await beginRepair("'+role+'");'))throw Error("Saved corrected configuration mismatch "+role);
   checks[role]={instruction_sha:v.sha,task_id:t.id,model:t.model,reasoning_effort:t.reasoning_effort,corrected_bootstrap:true,settings_source:"actual saved before/after interactive verification",live_check:"not attempted in this block"};
  }
  // Prioritize the two incomplete execution roles, reserve four operations for evidence/readback/CAS/readback.
