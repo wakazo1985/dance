@@ -643,8 +643,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-E-raw-checkpoint-migration-97bf7ff49d0d57ad.json",
-        "sha": "4a48ae837a6adad69dae3b5650c030e5a8be3010"
+        "path": "research/coordination/reports/07/repair-00-E-progress-count-integrity-9eb355a2572e326a.json",
+        "sha": "b7b001ac5ac210657de24fd48fd37ce0e5bda70e"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -713,10 +713,10 @@
       ],
       "last": {
         "role": "A",
-        "correction": "E_CHECKPOINT_MIGRATES_SOURCE_TRIGGER_FIELDS",
-        "proof_path": "research/coordination/reports/07/repair-00-E-raw-checkpoint-migration-97bf7ff49d0d57ad.json",
-        "proof_sha": "4a48ae837a6adad69dae3b5650c030e5a8be3010",
-        "independent": "E fresh scheduled run required"
+        "correction": "E_REPORTS_REPARSED_NOT_AS_NEW_RAW",
+        "proof_path": "research/coordination/reports/07/repair-00-E-progress-count-integrity-9eb355a2572e326a.json",
+        "proof_sha": "b7b001ac5ac210657de24fd48fd37ce0e5bda70e",
+        "independent": "E scheduled proof required"
       },
       "a_raw_progress": [
         {
