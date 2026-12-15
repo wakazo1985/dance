@@ -656,8 +656,8 @@
       "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",\"8a38b6f65904651ab14546309a88f819a57d0d01\"],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"6f38f1bd5843ad70ccc2f84c61c0911f7076e749\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"1beee7e268e58bca7d91a2cb23b4ecbaac60916f\"]]"
     },
     "a_source_spotcheck": {
-      "path": "research/coordination/reports/07/repair-00-A-spotcheck-5f7a45c2d35f460c.json",
-      "blob_sha": "3fb51fd8fc350c1e0426a512ed36976d3f0b66c8",
+      "path": "research/coordination/reports/07/repair-00-A-spotcheck-71714d542c7ddf5b.json",
+      "blob_sha": "ab451d129d4dce9c5b770b17f315876853e1cbc9",
       "result": "PARTIAL_NOT_E_PASS"
     },
     "followups": {
