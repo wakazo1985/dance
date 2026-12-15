@@ -3,14 +3,14 @@
   "from": "C",
   "to": "D",
   "stage": "01",
-  "kind": "carryover",
+  "kind": "progress",
   "work_status": "UNVERIFIED",
   "execution_type": "run_now_inline",
   "run_id": null,
   "run_id_note": "inline_run returned no run ID",
-  "report_path": "research/coordination/reports/07/20261215-C-repair02-inline-carryover-to-D.md",
-  "report_blob_sha": "1d5f657ceb0c987adac0cceca47a84a7f083bea5",
+  "report_path": "research/coordination/reports/07/20261215-C-repair02-inline-progress-to-D.md",
+  "report_blob_sha": "77092846c385f2a57ccdd8a027f1d0b095171eb1",
   "input_report_blob_sha": "aa0c4db87115fdfd3610ab870acabf491a1d37e8",
-  "previous_report_path": "research/coordination/reports/07/20261215-0325-C-01-audio-to-D.md",
-  "previous_report_blob_sha": "1ae4581a76c347649269fa794aa02e4995bc9ec9"
+  "previous_report_path": "research/coordination/reports/07/20261215-C-repair02-inline-carryover-to-D.md",
+  "previous_report_blob_sha": "1d5f657ceb0c987adac0cceca47a84a7f083bea5"
 }
