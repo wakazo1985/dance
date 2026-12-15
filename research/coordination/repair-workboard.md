@@ -245,33 +245,50 @@ async function beginRepair(role){
 EのFAIL受領・実設定照合・再発行の実操作。既存の初回未発行処理を維持し、既発行のpending時のみ呼び出す。B/C/D/Eの独立合格条件・所有権・モデル・思考量・費用条件を変更しない。Dの部分調査・Eの部分照合は合格ではない。保存済み証拠から実作業を続ける。
 
 ```js
-/* repair-runtime-v2: A consumes E FAIL and reopens only after real corrected settings verification. */
+/* repair-runtime-v2: A consumes E FAIL, checks actual saved configuration and uses live checks when accessible. */
 async function recoverPublished00(b,g,f,get,repo,bp){
  if(g.state!=="pending"||g.independent?.result!=="FAIL"||Object.keys(g.dispatch??{}).length!==3)return false;
  const independent=await get(g.independent.path);
  if(independent.sha!==g.independent.blob_sha||JSON.parse(independent.content).result!=="FAIL")throw Error("E failure evidence mismatch");
- const checks={};
+ const snapshotPath="research/coordination/reports/07/repair-runtime-v2-live-settings-be2f5573f429.json",snapshotSha="142ff605919a50ffc77710ee3d49d5dc9032cb74";
+ const ss=await get(snapshotPath);
+ if(ss.sha!==snapshotSha)throw Error("Verified settings snapshot mismatch");
+ const snapshot=JSON.parse(ss.content),checks={},errors=[],mismatches=[];
  for(const role of ["B","C","D"]){
-  const d=g.dispatch[role],v=await get(d.instruction_path),i=JSON.parse(v.content);
+  const d=g.dispatch[role],v=await get(d.instruction_path),i=JSON.parse(v.content),t=snapshot.tasks?.[role];
   if(v.sha!==d.instruction_sha||i.role!==role||i.task_id!==b.task_ids[role]||i.target!==d.target)throw Error("A instruction mismatch "+role);
   if(i.write_paths.length&&!b.items.some(x=>x.owner===role&&x.target===i.target&&["ready","needs_fix","working"].includes(x.state)&&i.write_paths.every(p=>x.write_paths.includes(p))&&x.dependencies.every(k=>b.items.some(y=>y.target===k&&y.state==="verified"))))throw Error("A ownership mismatch "+role);
-  const response=await budget.call("mcp__Automations__peek",{jawbone_id:b.task_ids[role]});
-  const t=response.automations?.find(x=>x.id===b.task_ids[role]);
-  if(!t||!t.is_enabled||t.model!=="gpt-6.3-astra"||t.reasoning_effort!=="ultra"||!t.prompt.includes("repair-runtime-v2")||!t.prompt.includes('await beginRepair("'+role+'");'))throw Error("Corrected live setting not verified "+role);
-  checks[role]={instruction_sha:v.sha,task_id:t.id,model:t.model,reasoning_effort:t.reasoning_effort,corrected_bootstrap:true};
+  if(!snapshot.results?.find(x=>x.role===role&&x.pass&&x.nonprompt_unchanged&&x.exact_prompt_match)||!t||t.id!==i.task_id||!t.is_enabled||t.model!=="gpt-6.3-astra"||t.reasoning_effort!=="ultra"||!t.prompt.includes("repair-runtime-v2")||!t.prompt.includes('await beginRepair("'+role+'");'))throw Error("Saved corrected configuration mismatch "+role);
+  checks[role]={instruction_sha:v.sha,task_id:t.id,model:t.model,reasoning_effort:t.reasoning_effort,corrected_bootstrap:true,settings_source:"actual saved before/after interactive verification",live_check:"not attempted in this block"};
+ }
+ // Prioritize the two incomplete execution roles, reserve four operations for evidence/readback/CAS/readback.
+ // C uses the fixed actual settings snapshot here; E must independently verify all live settings before PASS.
+ for(const role of ["B","D"]){
+  if(budget.remaining<=4)break;
+  try{
+   const response=await budget.call("mcp__Automations__peek",{jawbone_id:b.task_ids[role]});
+   const t=response.automations?.find(x=>x.id===b.task_ids[role]),saved=snapshot.tasks[role];
+   if(!t){errors.push({role,error:String(response.status??"no task")+" "+String(response.message??"")});checks[role].live_check="unavailable";continue;}
+   if(!t.is_enabled||t.model!==saved.model||t.reasoning_effort!==saved.reasoning_effort||t.prompt!==saved.prompt||t.schedule!==saved.schedule){mismatches.push({role,error:"Actual live settings differ from fixed verified snapshot"});checks[role].live_check="mismatch";continue;}
+   checks[role].live_check="matched";
+  }catch(err){errors.push({role,error:String(err)});checks[role].live_check="unavailable";}
  }
  if(budget.remaining<4)throw Error("A checkpoint reserve missing");
- const evidence={role:"A",board_sha:f.sha,evidence_sha:independent.sha,decision:"FAIL",checks,correction:"Existing fixed instructions reopened after actual corrected execution settings check; preserve all historical receipts and E FAIL; not approval.",remaining:"Actual scheduled B/C/D execution, E independent regression, A final receipt"};
- const path="research/coordination/reports/07/repair-runtime-v2-A-"+f.sha.slice(0,16)+".json";
- await budget.call("mcp__GitHub__create_file",{repository_full_name:repo,path,branch:"main",content:JSON.stringify(evidence,null,2)+"\n",message:"[skip ci] A receives E FAIL and verifies corrected execution settings"});
+ const reopen=mismatches.length===0;
+ const evidence={role:"A",board_sha:f.sha,evidence_sha:independent.sha,decision:"FAIL",snapshot_path:snapshotPath,snapshot_sha:ss.sha,checks,errors,mismatches,run_id:null,run_id_reason:"Current invocation ID not exposed; E must independently correlate scheduled run",correction:reopen?"Existing fixed instructions provisionally reopened using verified saved configuration; live unavailable/unattempted is not live PASS. Historical E FAIL and receipts retained.":"Do not reopen: actual live setting mismatch; A must reconcile without changing model or effort.",remaining:"Actual scheduled B/C/D execution, independent live settings verification of all roles, E independent regression, A final receipt"};
+ const path="research/coordination/reports/07/repair-runtime-v2-A-recovery-"+f.sha.slice(0,16)+".json";
+ await budget.call("mcp__GitHub__create_file",{repository_full_name:repo,path,branch:"main",content:JSON.stringify(evidence,null,2)+"\n",message:"[skip ci] A receives E FAIL and records settings recovery evidence"});
  const saved=await get(path);
  if(JSON.stringify(JSON.parse(saved.content))!==JSON.stringify(evidence))throw Error("A evidence readback mismatch");
  g.a_receipt={evidence_sha:independent.sha,decision:"FAIL",next:evidence.remaining,path,blob_sha:saved.sha};
- g.state="pilot";
- g.next="B/C/D: resume current fixed instructions under corrected execution settings; E: independent verification. Prior FAIL retained.";
- await budget.call("mcp__GitHub__update_file",{repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content:JSON.stringify(b,null,2)+"\n",message:"[skip ci] A reopens fixed repair instructions after correcting execution settings"});
+ if(errors.length||mismatches.length){
+  b.runtime_incidents=b.runtime_incidents??{};
+  for(const incident of [...errors,...mismatches]){const key="A-settings-"+incident.role+"-"+f.sha.slice(0,12);b.runtime_incidents[key]={reporter:"A",task_id:b.task_ids.A,error:incident.error,stopped_at:"live settings check for "+incident.role,run_id:null,external_tool_calls_at_evidence:budget.used,evidence_path:path,evidence_sha:saved.sha,resume:"E independently verify live settings; A reconcile actual settings retrieval error or mismatch",status:"open",owner:"A"};}
+ }
+ if(reopen){g.state="pilot";g.next="B/C/D: resume current fixed instructions; E: verify all live settings and independent execution. Prior FAIL retained.";}
+ await budget.call("mcp__GitHub__update_file",{repository_full_name:repo,path:bp,sha:f.sha,branch:"main",content:JSON.stringify(b,null,2)+"\n",message:"[skip ci] A records repair instruction recovery decision"});
  const z=await get(bp),g2=JSON.parse(z.content).instruction_gate;
- if(g2.state!=="pilot"||g2.a_receipt?.blob_sha!==saved.sha||g2.independent?.blob_sha!==independent.sha)throw Error("A reissue readback mismatch");
- text({state:"A_reissued_after_E_FAIL",path,blob_sha:saved.sha,board_sha:z.sha,result:"NOT_PASSED",remaining:evidence.remaining});return true;
+ if(g2.state!==(reopen?"pilot":"pending")||g2.a_receipt?.blob_sha!==saved.sha||g2.independent?.blob_sha!==independent.sha)throw Error("A recovery readback mismatch");
+ text({state:reopen?"A_reissued_after_E_FAIL":"A_live_setting_mismatch",path,blob_sha:saved.sha,board_sha:z.sha,result:"NOT_PASSED",checks,errors,mismatches,remaining:evidence.remaining});return true;
 }
 ```
