@@ -718,6 +718,13 @@
         "proof_sha": "3967fda81c9d7b9d2d334fed5fc3568e5a63b412",
         "independent": "E must actually run after changed settings; 00 remains FAIL until independent PASS"
       }
+    },
+    "e_raw_progress": {
+      "path": "research/coordination/reports/07/repair-00-E-independent-raw-2f0410105f8ea881.json",
+      "sha": "8be0ba9cf8a52cbb0a6c3ed330d1d7e5a1a42e1c",
+      "checked": 8,
+      "total": 99,
+      "complete": false
     }
   },
   "runtime_incidents": {
