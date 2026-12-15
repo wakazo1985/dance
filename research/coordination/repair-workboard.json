@@ -643,8 +643,8 @@
       "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
       "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
       "settings_snapshot": {
-        "path": "research/coordination/reports/07/repair-00-autonomy-final-settings-d4fda797b9657edd.json",
-        "sha": "a063656b71a371f6e153fa4c7c5f68196ad8c038"
+        "path": "research/coordination/reports/07/repair-00-A-B-correction-96800581a5c7f443.json",
+        "sha": "5c955fb39ffe5e9d3e4d255da646f1694e13ca97"
       },
       "source": "A runtime repairs preserve current SHA dispatch and E independent gate.",
       "settings_live_check": "All five live prompts verified; A repair-first prompt reconciled; runtime not yet verified",
@@ -712,10 +712,10 @@
         ".github/workflows/research-03-01-footskate-retry.yml"
       ],
       "last": {
-        "role": "D",
-        "proof_path": "research/coordination/reports/07/repair-00-A-raw-4c1f74f9dccf423a.json",
-        "proof_sha": "06f7ec047a51be98942775fb5da58d77c717c80c",
-        "correction": "RAW_SOURCE_CHECK",
+        "role": "B",
+        "correction": "FIXED_INPUT_AUTHORITY_AND_FRESH_EXECUTION",
+        "proof_path": "research/coordination/reports/07/repair-00-A-B-correction-96800581a5c7f443.json",
+        "proof_sha": "5c955fb39ffe5e9d3e4d255da646f1694e13ca97",
         "independent": "E required"
       }
     }
