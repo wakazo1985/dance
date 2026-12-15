@@ -606,8 +606,8 @@
     },
     "independent": {
       "reviewer": "E",
-      "path": "research/coordination/reports/07/repair-00-E-independent-631d8a7ab56b89d7.json",
-      "blob_sha": "476abdc1b74fbb88e6c8e370f816fe6735f8e7af",
+      "path": "research/coordination/reports/07/repair-00-E-independent-fb1a8afe20b43b97.json",
+      "blob_sha": "af5fb277882a1037daa3481af54d0714b6766ff0",
       "result": "FAIL",
       "reviews": {
         "B": {
@@ -620,7 +620,7 @@
         },
         "D": {
           "result": "FAIL",
-          "reason": "run, test"
+          "reason": "test"
         }
       }
     },
@@ -674,10 +674,10 @@
       }
     },
     "e_checkpoint": {
-      "path": "research/coordination/reports/07/repair-00-E-independent-631d8a7ab56b89d7.json",
-      "blob_sha": "476abdc1b74fbb88e6c8e370f816fe6735f8e7af",
+      "path": "research/coordination/reports/07/repair-00-E-independent-fb1a8afe20b43b97.json",
+      "blob_sha": "af5fb277882a1037daa3481af54d0714b6766ff0",
       "result": "FAIL",
-      "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",\"8a38b6f65904651ab14546309a88f819a57d0d01\"],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"6f38f1bd5843ad70ccc2f84c61c0911f7076e749\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"2b32713515fc64b66d8cd8dd3be5da503b68f5e7\"]]"
+      "receipt_signature": "[[\"B\",\"e168705e0d38eb32509a4427034088aa06407d54\",\"8a38b6f65904651ab14546309a88f819a57d0d01\"],[\"C\",\"9c2af40609a8cf19ab35928383a4047c36e8e122\",\"6f38f1bd5843ad70ccc2f84c61c0911f7076e749\"],[\"D\",\"8d4d33610140c47df5fc816727fbae65d538cf9e\",\"cabbc35e2405ea77c09f3cfd787b90cdd64abd74\"]]"
     },
     "a_source_spotcheck": {
       "path": "research/coordination/reports/07/repair-00-A-spotcheck-71714d542c7ddf5b.json",
