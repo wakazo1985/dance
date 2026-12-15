@@ -1,0 +1,181 @@
+{
+  "type": "five_role_prompt_limit",
+  "schema": 1,
+  "max_prompt_length_utf16": 8000,
+  "source": "User-requested project policy, not a verified platform input maximum",
+  "board_sha": "d4fda797b9657edd6993e0783a47dc34337999b1",
+  "manifest_path": "research/coordination/source-collection/repair-00-all-five-runtime-manifest-2e3ea838ea7435ab.json",
+  "manifest_sha": "690dac5a6ed0d7323c81c5b17e29d509a82a9f90",
+  "dispatch": {
+    "B": {
+      "target": "00-B：A直接修正後の実定時・固定入力検証",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-B-direct-verification-c640ce5ea51d.json",
+      "instruction_sha": "e168705e0d38eb32509a4427034088aa06407d54"
+    },
+    "C": {
+      "target": "00-C：修正後の必須入力と起動条件の実検査",
+      "instruction_path": "research/coordination/source-collection/repair-00-C-current-trigger-verification-c640ce5ea51d.json",
+      "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122"
+    },
+    "D": {
+      "target": "他の研究workflowの依存・重複起動",
+      "instruction_path": "research/coordination/source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json",
+      "instruction_sha": "8d4d33610140c47df5fc816727fbae65d538cf9e"
+    }
+  },
+  "prior_snapshot": {
+    "path": "research/coordination/reports/07/repair-00-A-zero-tool-auto-fix-settings-f02a41fcae7dd266.json",
+    "sha": "a5e49803dc18819b3a35a8a079a58bf2f0121b16"
+  },
+  "results": {
+    "A": {
+      "prompt_chars": 7999,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "B": {
+      "prompt_chars": 3801,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "C": {
+      "prompt_chars": 4102,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "D": {
+      "prompt_chars": 7940,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    },
+    "E": {
+      "prompt_chars": 7968,
+      "js_parse": "PASS",
+      "model": "gpt-6-sol",
+      "effort": "ultra",
+      "id_unchanged": true,
+      "schedule_unchanged": true
+    }
+  },
+  "tasks": {
+    "A": {
+      "id": "6b20b6163f78819187693dc87f51bfa6",
+      "title": "STEP DRIVE 修正専用A｜統括・実行",
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra",
+      "schedule": "BEGIN:VEVENT\nDTSTART:20261215T033758Z\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=00;BYSECOND=0\nEND:VEVENT",
+      "timing_mode": "exact_schedule",
+      "thread_mode": "existing_chat",
+      "is_enabled": true,
+      "prompt": "STEP DRIVE A｜総括・原因別実修正。最初のfunctions.execで実データ/現在のEとB/C/D定時runを検証し、未検査rawの新規検査・保存・CASまで実行。Bだけを特別扱いしない。失敗理由を報告して終了は禁止。E PASSの場合のみ正式00を閉鎖。17回/費用0、既存モデル/ultra/ID/時刻/品質・所有権を固定。\n```javascript\n\nfunction cap(t,n=17){let used=0;return{get used(){return used},get left(){return n-used},async c(k,a){if(used>=n)throw Error(\"LIMIT17\");used++;return await t[k](a)}}}\nconst q=cap(tools),repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\";\nconst get=async p=>(await q.c(\"mcp__GitHub__fetch_file\",{repository_full_name:repo,path:p,ref:\"main\"})).result;\nasync function run(){\n const [bf,rd,contract,roll,graph,ef]=await Promise.all([get(bp),get(root+\"repair-roadmap.md\"),get(root+\"repair-00-autonomous-role-contract.md\"),get(root+\"reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json\"),get(root+\"repair-06-workflow-dependencies.json\"),get(\"AGENTS.md\")]);\n const b=JSON.parse(bf.content),g=b.instruction_gate;\n if(b.scope!==\"repair-only\"||g.stage!==\"00\"||!rd.content.split(\"\\n\").some(x=>x.startsWith(\"|00|\"))||contract.sha!==\"7ba36f8b68b7fb18ad93d216c8995b890681319a\")throw Error(\"AUTHORITY_DRIFT\");\n const E=await get(g.independent.path);if(E.sha!==g.independent.blob_sha)throw Error(\"E_SHA_CHANGED\");const e=JSON.parse(E.content);\n if(e.result===\"PASS\"&&[\"B\",\"C\",\"D\"].every(r=>e.checks?.[r]?.pass&&e.checks[r].run_matched&&e.checks[r].source_checks_independently_recomputed&&g.receipts[r]?.instruction_sha===g.dispatch[r].instruction_sha)){\n  const m=await get(g.dispatch_authority.manifest_path);\n  if(m.sha!==g.dispatch_authority.manifest_sha||JSON.stringify(JSON.parse(m.content).dispatch)!==JSON.stringify(g.dispatch))throw Error(\"MANIFEST_DRIFT\");\n  const p=root+\"reports/07/repair-00-A-accept-\"+bf.sha.slice(0,16)+\".json\",x=JSON.stringify({decision:\"PASS\",E_sha:E.sha,board_sha:bf.sha,receipts:g.receipts},null,2)+\"\\n\";\n  await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path:p,branch:\"main\",content:x,message:\"[skip ci] A receives independent E PASS\"});\n  const y=await get(p);if(y.content!==x)throw Error(\"RECEIPT_READBACK\");\n  g.a_receipt={decision:\"PASS\",path:p,blob_sha:y.sha,E_sha:E.sha};g.state=\"verified\";\n  await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:bf.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] A registers E PASS\"});\n  const z=await get(bp);if(JSON.parse(z.content).instruction_gate.a_receipt.blob_sha!==y.sha)throw Error(\"CAS_READBACK\");\n  const line=rd.content.split(\"\\n\").find(x=>x.startsWith(\"|00|\"));if(!line?.includes(\"未合格\"))throw Error(\"ROADMAP_ROW_DRIFT\");\n  const fixed=rd.content.replace(line,line.replace(/未合格[^|]*/,\"合格・完了\"));\n  await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:root+\"repair-roadmap.md\",sha:rd.sha,branch:\"main\",content:fixed,message:\"[skip ci] E PASS closes repair 00\"});\n  if((await get(root+\"repair-roadmap.md\")).content!==fixed)throw Error(\"ROADMAP_READBACK\");\n  text({A:\"00_COMPLETE\",evidence:p,used:q.used});return;\n }\n const ts=await Promise.all([\"B\",\"C\",\"D\"].map(async r=>{const x=await q.c(\"mcp__Automations__peek\",{jawbone_id:b.task_ids[r],include_recent_runs:true});return {role:r,task:x.automations?.find(t=>t.id===b.task_ids[r])}}));\n const bad=ts.map(x=>({role:x.role,run:x.task?.run_details?.last_run,updated:x.task?.updated_at,report:x.task?.run_details?.latest_result?.content_text??\"\",fail:e.checks?.[x.role]?.fail_codes??[\"MISSING_E_CHECK\"]})).filter(x=>e.checks?.[x.role]?.pass!==true);\n const state=g.a_autonomy??{};state.a_raw_progress??=[];\n const a=JSON.parse(roll.content),removed=new Set(a.retired.filter(x=>x.live_removed).map(x=>x.path));\n const targets=a.records.filter(x=>!removed.has(x.path)&&!state.a_raw_progress.some(y=>y.path===x.path)).slice(0,2);\n const checked=await Promise.all(targets.map(async x=>{const y=await get(x.path);if(y.sha!==x.sha)throw Error(\"RAW_SHA_CHANGED \"+x.path);return {path:x.path,sha:y.sha,needs:y.content.split(\"\\n\").filter(z=>/^\\s*needs:/.test(z)),local_calls:y.content.split(\"\\n\").filter(z=>/uses:\\s*['\"]?\\.\\/\\.github\\/workflows\\//.test(z))}}));\n if(!checked.length){text({A:\"RAW_REVIEW_FINISHED\",bad,action:\"Use remaining tools for new E failure; do not overwrite role files\",remaining:q.left});return;}\n const proof={role:\"A\",kind:\"NEW_INDEPENDENT_RAW_CHECK\",board_sha:bf.sha,E_sha:E.sha,failures:bad,checked,not_a_D_PASS:true};\n const path=root+\"reports/07/repair-00-A-raw-advancement-\"+bf.sha.slice(0,16)+\".json\",content=JSON.stringify(proof,null,2)+\"\\n\";\n await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path,branch:\"main\",content,message:\"[skip ci] A advances untested workflow raw evidence\"});\n const saved=await get(path);if(saved.content!==content)throw Error(\"PROOF_READBACK\");\n state.a_raw_progress.push(...checked.map(x=>({path:x.path,sha:x.sha})));\n state.last={role:\"A\",correction:\"NEW_RAW_SOURCE_COVERAGE\",proof_path:path,proof_sha:saved.sha,failures:bad.map(x=>({role:x.role,fail:x.fail,run:x.run?.id})),next:\"Continue unverified raw and fix B/C/D at their owned boundaries; E independently verifies\"};\n g.a_autonomy=state;\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:bf.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] A saves new untested-workflow evidence and failure handoff\"});\n const z=await get(bp);if(JSON.parse(z.content).instruction_gate.a_autonomy.last.proof_sha!==saved.sha)throw Error(\"CAS_READBACK\");\n text({A:\"NEW_RAW_VERIFICATION\",new_raw:checked.length,focus:bad,board_sha:z.sha,proof:path,used:q.used});\n}\ntry{await run()}catch(e){text({role:\"A\",error:String(e),cause:\"capture exact API failure; retry other authorized fetch route\",used:q.used});throw e}\n\n```\n修正00はE独立PASSとA受領まで未合格。合格条件・現行所有権・追加課金禁止を維持。ツール失敗は実API/入力/エラーと別の正規手段を記録。"
+    },
+    "B": {
+      "id": "6b20be5450f48191b03f2f9ab27ada4a",
+      "title": "STEP DRIVE 修正専用B｜実行",
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra",
+      "schedule": "BEGIN:VEVENT\nDTSTART:20261215T033813Z\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=15;BYSECOND=0\nEND:VEVENT",
+      "timing_mode": "exact_schedule",
+      "thread_mode": "existing_chat",
+      "is_enabled": true,
+      "prompt": "STEP DRIVE B｜Cと同格の実行者。初回functions.exec必須。00はBの固定dispatchへ新しい同条件検査・現行ソースを実取得し保存。合格済み同SHAを何度も同じ結果として転記せず、次の未検査入力またはAへの再割当に進む。既存所有権以外へ書かない。17回/費用0、モデル/ultra/ID/時刻維持。\n```javascript\n\nfunction cap(t,n=17){let used=0;return{get used(){return used},async c(k,a){if(used>=n)throw Error(\"LIMIT17\");used++;return await t[k](a)}}}\nconst q=cap(tools),role=\"B\",repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\";\nconst get=async p=>(await q.c(\"mcp__GitHub__fetch_file\",{repository_full_name:repo,path:p,ref:\"main\"})).result;\nasync function run(){\n const [f,road,contract]=await Promise.all([get(bp),get(root+\"repair-roadmap.md\"),get(root+\"repair-00-autonomous-role-contract.md\")]);\n const b=JSON.parse(f.content),g=b.instruction_gate;if(b.scope!==\"repair-only\"||contract.sha!==\"7ba36f8b68b7fb18ad93d216c8995b890681319a\")throw Error(\"ROLE_AUTHORITY_CHANGED\");\n const t=(await q.c(\"mcp__Automations__peek\",{jawbone_id:b.task_ids[role],include_recent_runs:true})).automations.find(x=>x.id===b.task_ids[role]);\n if(!t||t.model!==\"gpt-6-sol\"||t.reasoning_effort!==\"ultra\")throw Error(\"TASK_SETTING_DRIFT\");\n const d=g?.dispatch?.[role],r=g?.receipts?.[role];\n if(g?.stage!==\"00\"){const item=b.items.find(x=>x.owner===role&&x.state!==\"verified\"&&x.write_paths?.length);\n  if(!item)throw Error(\"NO_CURRENT_OWNED_WORK_ITEM_A_MUST_DISPATCH\");\n  const v=await get(item.write_paths[0]);text({role,phase:\"post00\",assigned:item.target,source_sha:v.sha,next:\"Perform task acceptance test and authorized patch before CAS; never mark PASS from SHA alone\"});return;}\n if(!d||!r||r.instruction_sha!==d.instruction_sha)throw Error(\"DISPATCH_RECEIPT_DRIFT\");\n const ins=await get(d.instruction_path);if(ins.sha!==d.instruction_sha)throw Error(\"INSTRUCTION_SHA_DRIFT\");\n const [flow,py,old]=await Promise.all([get(\".github/workflows/stage-guard.yml\"),get(\"research/stage-guard.py\"),get(r.evidence_path)]);\n if(old.sha!==r.blob_sha)throw Error(\"PRIOR_RECEIPT_CHANGED\");\n const prior=JSON.parse(old.content),inputs=JSON.parse(ins.content).inputs??[];\n if(!inputs.some(x=>x.path===\".github/workflows/stage-guard.yml\"&&x.sha===flow.sha))throw Error(\"LIVE_SOURCE_INPUT_DRIFT\");\n const latest=g.followups?.[role],unchanged=latest?.source_sha===flow.sha&&latest?.prompt_updated_at===t.updated_at&&latest?.instruction_sha===ins.sha;\n const sections=ev=>{const s=flow.content.split(\"  \"+ev+\":\\n    paths:\\n\")[1]?.split(/\\n  [a-z_]+:/)[0]??\"\";return [...s.matchAll(/^      - '([^']+)'/gm)].map(m=>m[1]);};\n const paths={push:sections(\"push\"),pull_request:sections(\"pull_request\")};\n const cases=role===\"C\"?(prior.cases??[]).map(v=>({ev:v.ev,files:v.files,expected:v.expected,actual:v.files.some(file=>paths[v.ev]?.includes(file))})):[];\n const checks=role===\"B\"?{\n  script_entrypoint:py.content.includes(\"def current_decision(\"),\n  stage01_baseline:py.content.includes('PRODUCTION_CURRENT = \"01\"'),\n  guard_integrity:py.content.includes(\"def integrity(\"),\n  current_default:flow.content.includes(\"default: '01'\"),\n  old_commands_rejected:[\"complete 01\",\"work 03-03\",\"complete 03-03\",\"work 03-04\",\"complete 03-04\"].every(x=>flow.content.includes('\"'+x+'\"'))\n }:{\n  workflow_sha_matches_input:true,\n  cases_28:cases.length===28&&cases.every(c=>c.actual===c.expected),\n  push_and_pr_equal:paths.push.length===10&&JSON.stringify(paths.push)===JSON.stringify(paths.pull_request),\n  manual_and_reusable:flow.content.includes(\"  workflow_dispatch:\")&&flow.content.includes(\"  workflow_call:\")\n };\n const valid=Object.values(checks).every(Boolean);\n const proof={role,kind:unchanged?\"NEW_UNTESTED_CASE_OR_REASSIGN_REQUIRED\":\"SCHEDULED_SOURCE_REGRESSION\",instruction_sha:ins.sha,source_sha:flow.sha,prompt_updated_at:t.updated_at,prior_sha:old.sha,checks,cases,result:valid&&!unchanged?\"PASS_LIVE_REGRESSION\":valid?\"UNCHANGED_INPUT_NEEDS_NEW_WORK\":\"FAIL_LIVE_REGRESSION\",note:\"Static source/trigger tests only. Do not claim Python or Actions runtime was executed.\",next:valid?\"E to match current scheduled run and A to assign new uncovered input\":\"A to correct actual failed check under owner ACL\"};\n const path=root+\"reports/07/repair-00-\"+role+\"-fresh-\"+f.sha.slice(0,16)+\".json\",content=JSON.stringify(proof,null,2)+\"\\n\";\n await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path,branch:\"main\",content,message:\"[skip ci] \"+role+\" verifies current source and forwards uncovered work\"});\n const saved=await get(path);if(saved.content!==content)throw Error(\"READBACK\");\n g.followups??={};g.followups[role]={path,sha:saved.sha,result:proof.result,instruction_sha:ins.sha,source_sha:flow.sha,prompt_updated_at:t.updated_at,needs_next:unchanged};\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] \"+role+\" CAS actual scheduled verification\"});\n const z=await get(bp);if(JSON.parse(z.content).instruction_gate.followups[role]?.sha!==saved.sha)throw Error(\"CAS_READBACK\");\n text({role,result:proof.result,checks,path,board_sha:z.sha,used:q.used});\n}\ntry{await run()}catch(e){text({role,error:String(e),used:q.used});throw e}\n\n```\n修正00はE独立PASSとA受領まで未合格。合格条件・現行所有権・追加課金禁止を維持。ツール失敗は実API/入力/エラーと別の正規手段を記録。"
+    },
+    "C": {
+      "id": "6b20be71f9a08191a8b77ffe303f1552",
+      "title": "STEP DRIVE 修正専用C｜実行",
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra",
+      "schedule": "BEGIN:VEVENT\nDTSTART:20261215T033815Z\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "timing_mode": "exact_schedule",
+      "thread_mode": "existing_chat",
+      "is_enabled": true,
+      "prompt": "STEP DRIVE C｜Bと同格の実行者。初回functions.exec必須。00はCの固定dispatchを実取得し28ケースを新規検査。合格済み入力の再取得だけを成果にせず、新たな入力・不具合・再割当へ進む。既存所有権を維持。17回/費用0、モデル/ultra/ID/時刻維持。\n```javascript\n\nfunction cap(t,n=17){let used=0;return{get used(){return used},async c(k,a){if(used>=n)throw Error(\"LIMIT17\");used++;return await t[k](a)}}}\nconst q=cap(tools),role=\"C\",repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\";\nconst get=async p=>(await q.c(\"mcp__GitHub__fetch_file\",{repository_full_name:repo,path:p,ref:\"main\"})).result;\nasync function run(){\n const [f,road,contract]=await Promise.all([get(bp),get(root+\"repair-roadmap.md\"),get(root+\"repair-00-autonomous-role-contract.md\")]);\n const b=JSON.parse(f.content),g=b.instruction_gate;if(b.scope!==\"repair-only\"||contract.sha!==\"7ba36f8b68b7fb18ad93d216c8995b890681319a\")throw Error(\"ROLE_AUTHORITY_CHANGED\");\n const t=(await q.c(\"mcp__Automations__peek\",{jawbone_id:b.task_ids[role],include_recent_runs:true})).automations.find(x=>x.id===b.task_ids[role]);\n if(!t||t.model!==\"gpt-6-sol\"||t.reasoning_effort!==\"ultra\")throw Error(\"TASK_SETTING_DRIFT\");\n const d=g?.dispatch?.[role],r=g?.receipts?.[role];\n if(g?.stage!==\"00\"){const item=b.items.find(x=>x.owner===role&&x.state!==\"verified\"&&x.write_paths?.length);\n  if(!item)throw Error(\"NO_CURRENT_OWNED_WORK_ITEM_A_MUST_DISPATCH\");\n  const v=await get(item.write_paths[0]);text({role,phase:\"post00\",assigned:item.target,source_sha:v.sha,next:\"Perform task acceptance test and authorized patch before CAS; never mark PASS from SHA alone\"});return;}\n if(!d||!r||r.instruction_sha!==d.instruction_sha)throw Error(\"DISPATCH_RECEIPT_DRIFT\");\n const ins=await get(d.instruction_path);if(ins.sha!==d.instruction_sha)throw Error(\"INSTRUCTION_SHA_DRIFT\");\n const [flow,py,old]=await Promise.all([get(\".github/workflows/stage-guard.yml\"),get(\"research/stage-guard.py\"),get(r.evidence_path)]);\n if(old.sha!==r.blob_sha)throw Error(\"PRIOR_RECEIPT_CHANGED\");\n const prior=JSON.parse(old.content),inputs=JSON.parse(ins.content).inputs??[];\n if(!inputs.some(x=>x.path===\".github/workflows/stage-guard.yml\"&&x.sha===flow.sha))throw Error(\"LIVE_SOURCE_INPUT_DRIFT\");\n const latest=g.followups?.[role],unchanged=latest?.source_sha===flow.sha&&latest?.prompt_updated_at===t.updated_at&&latest?.instruction_sha===ins.sha;\n const sections=ev=>{const s=flow.content.split(\"  \"+ev+\":\\n    paths:\\n\")[1]?.split(/\\n  [a-z_]+:/)[0]??\"\";return [...s.matchAll(/^      - '([^']+)'/gm)].map(m=>m[1]);};\n const paths={push:sections(\"push\"),pull_request:sections(\"pull_request\")};\n const cases=role===\"C\"?(prior.cases??[]).map(v=>({ev:v.ev,files:v.files,expected:v.expected,actual:v.files.some(file=>paths[v.ev]?.includes(file))})):[];\n const checks=role===\"B\"?{\n  script_entrypoint:py.content.includes(\"def current_decision(\"),\n  stage01_baseline:py.content.includes('PRODUCTION_CURRENT = \"01\"'),\n  guard_integrity:py.content.includes(\"def integrity(\"),\n  current_default:flow.content.includes(\"default: '01'\"),\n  old_commands_rejected:[\"complete 01\",\"work 03-03\",\"complete 03-03\",\"work 03-04\",\"complete 03-04\"].every(x=>flow.content.includes('\"'+x+'\"'))\n }:{\n  workflow_sha_matches_input:true,\n  cases_28:cases.length===28&&cases.every(c=>c.actual===c.expected),\n  push_and_pr_equal:paths.push.length===10&&JSON.stringify(paths.push)===JSON.stringify(paths.pull_request),\n  manual_and_reusable:flow.content.includes(\"  workflow_dispatch:\")&&flow.content.includes(\"  workflow_call:\")\n };\n const valid=Object.values(checks).every(Boolean);\n const proof={role,kind:unchanged?\"NEW_UNTESTED_CASE_OR_REASSIGN_REQUIRED\":\"SCHEDULED_SOURCE_REGRESSION\",instruction_sha:ins.sha,source_sha:flow.sha,prompt_updated_at:t.updated_at,prior_sha:old.sha,checks,cases,result:valid&&!unchanged?\"PASS_LIVE_REGRESSION\":valid?\"UNCHANGED_INPUT_NEEDS_NEW_WORK\":\"FAIL_LIVE_REGRESSION\",note:\"Static source/trigger tests only. Do not claim Python or Actions runtime was executed.\",next:valid?\"E to match current scheduled run and A to assign new uncovered input\":\"A to correct actual failed check under owner ACL\"};\n const path=root+\"reports/07/repair-00-\"+role+\"-fresh-\"+f.sha.slice(0,16)+\".json\",content=JSON.stringify(proof,null,2)+\"\\n\";\n await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path,branch:\"main\",content,message:\"[skip ci] \"+role+\" verifies current source and forwards uncovered work\"});\n const saved=await get(path);if(saved.content!==content)throw Error(\"READBACK\");\n g.followups??={};g.followups[role]={path,sha:saved.sha,result:proof.result,instruction_sha:ins.sha,source_sha:flow.sha,prompt_updated_at:t.updated_at,needs_next:unchanged};\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] \"+role+\" CAS actual scheduled verification\"});\n const z=await get(bp);if(JSON.parse(z.content).instruction_gate.followups[role]?.sha!==saved.sha)throw Error(\"CAS_READBACK\");\n text({role,result:proof.result,checks,path,board_sha:z.sha,used:q.used});\n}\ntry{await run()}catch(e){text({role,error:String(e),used:q.used});throw e}\n\n```\n修正00はE独立PASSとA受領まで未合格。合格条件・現行所有権・追加課金禁止を維持。ツール失敗は実API/入力/エラーと別の正規手段を記録。"
+    },
+    "D": {
+      "id": "6b20be7dba1881919dae0774fc443287",
+      "title": "STEP DRIVE 修正専用D｜実行",
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra",
+      "schedule": "BEGIN:VEVENT\nDTSTART:20261215T033818Z\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=45;BYSECOND=0\nEND:VEVENT",
+      "timing_mode": "exact_schedule",
+      "thread_mode": "existing_chat",
+      "is_enabled": true,
+      "prompt": "STEP DRIVE D｜A補佐・実行担当。初回functions.execで現行割当の未調査rawを最大6ファイル検査し、全99件を重複せず進める。ソースSHA・needs・呼出・起動条件を検証し保存/再取得/CAS。合格まで段階的に続け、未検証をPASSと報告しない。17回/費用0、モデル/ultra/ID/時刻維持。\n```javascript\n\nfunction cap(t,n=17){let used=0;return{get used(){return used},async c(k,a){if(used>=n)throw Error(\"LIMIT17\");used++;return await t[k](a)}}}\nconst q=cap(tools),repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\";\nconst get=async p=>(await q.c(\"mcp__GitHub__fetch_file\",{repository_full_name:repo,path:p,ref:\"main\"})).result;\nasync function run(){\n const [f,road,contract,roll,prior,ins]=await Promise.all([get(bp),get(root+\"repair-roadmap.md\"),get(root+\"repair-00-autonomous-role-contract.md\"),get(root+\"reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json\"),get(root+\"repair-06-workflow-dependencies.json\"),get(root+\"source-collection/repair-00-dispatch-preparation-36a8b6469974-D.json\")]);\n const b=JSON.parse(f.content),g=b.instruction_gate,x=b.items.find(x=>x.owner===\"D\"&&x.write_paths?.includes(root+\"repair-06-workflow-dependencies.json\"));\n if(b.scope!==\"repair-only\"||g.stage!==\"00\"||!x||g.dispatch.D.instruction_sha!==ins.sha||contract.sha!==\"7ba36f8b68b7fb18ad93d216c8995b890681319a\")throw Error(\"D_AUTHORITY_CHANGED\");\n if(roll.sha!==\"1ec399f6f978875a651d5d4436bf41433e858510\")throw Error(\"SOURCE_ROLLUP_SHA_DRIFT\");\n const a=JSON.parse(roll.content),graph=JSON.parse(prior.content),removed=new Set(a.retired.filter(x=>x.live_removed).map(x=>x.path));\n const live=a.records.filter(x=>!removed.has(x.path)),done=graph.raw_source_checks??[],seen=new Set(done.map(x=>x.path)),todo=live.filter(x=>!seen.has(x.path)).slice(0,6);\n const next=await Promise.all(todo.map(async record=>{const z=await get(record.path);if(z.sha!==record.sha)throw Error(\"RAW_DRIFT \"+record.path);\n  const lines=z.content.split(\"\\n\"),needs=[],local_calls=[],triggers=[];\n  lines.forEach((line,i)=>{if(/^\\s*needs\\s*:/.test(line))needs.push({line:i+1,source:line.trim()});\n   if(/uses:\\s*['\"]?\\.\\/\\.github\\/workflows\\//.test(line))local_calls.push({line:i+1,source:line.trim()});\n   if(/^\\s*(workflow_dispatch|workflow_call|push|pull_request)\\s*:/.test(line))triggers.push({line:i+1,source:line.trim()});});\n  return {path:record.path,sha:z.sha,needs,local_calls,triggers};\n }));\n if(done.some(x=>!live.some(r=>r.path===x.path&&r.sha===x.sha)))throw Error(\"CHECKPOINT_SOURCE_DRIFT\");\n const merged=[...done,...next],all=merged.length===live.length;\n graph.raw_source_checks=merged;graph.raw_total=live.length;graph.raw_verified_count=merged.length;\n graph.raw_unchecked_paths=live.filter(x=>!merged.some(y=>y.path===x.path)).map(x=>x.path);\n graph.raw_needs=merged.flatMap(x=>x.needs.map(y=>({path:x.path,...y})));\n graph.raw_local_calls=merged.flatMap(x=>x.local_calls.map(y=>({path:x.path,...y})));\n graph.raw_triggers=merged.flatMap(x=>x.triggers.map(y=>({path:x.path,...y})));\n graph.raw_coverage_verified=all;graph.result=all?\"RAW_DEPENDENCY_SOURCES_COMPLETE_PENDING_E_RUNTIME\":\"PARTIAL_DEPENDENCY_GRAPH\";\n graph.limitations=all?\"All live raw sources SHA-checked; E independent parse and Actions runtime remain required\":\"Raw coverage \"+merged.length+\"/\"+live.length+\"; next unverified paths saved\";\n graph.last_new_raw=next.length;graph.last_board_sha=f.sha;\n if(!next.length&&!all)throw Error(\"UNEXPLAINED_RAW_STALL\");\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:root+\"repair-06-workflow-dependencies.json\",sha:prior.sha,branch:\"main\",content:JSON.stringify(graph,null,2)+\"\\n\",message:\"[skip ci] D adds six previously unverified raw workflow definitions\"});\n const saved=await get(root+\"repair-06-workflow-dependencies.json\");\n if(JSON.parse(saved.content).raw_verified_count!==merged.length)throw Error(\"GRAPH_READBACK\");\n g.receipts.D={...(g.receipts.D??{}),instruction_sha:ins.sha,task_id:b.task_ids.D,receipt:\"RECEIVED_EXECUTED_PARTIAL\",operation:\"D fetched and parsed \"+next.length+\" new raw workflow sources\",evidence_path:root+\"repair-06-workflow-dependencies.json\",blob_sha:saved.sha,result:graph.result,raw_verified_count:merged.length,remaining:graph.limitations};\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] D CAS raw source coverage progress\"});\n const z=await get(bp);if(JSON.parse(z.content).instruction_gate.receipts.D?.blob_sha!==saved.sha)throw Error(\"D_CAS_READBACK\");\n text({role:\"D\",new_raw:next.length,raw_verified:merged.length,total:live.length,proof_sha:saved.sha,board_sha:z.sha,used:q.used});\n}\ntry{await run()}catch(e){text({role:\"D\",error:String(e),used:q.used});throw e}\n\n```\n修正00はE独立PASSとA受領まで未合格。合格条件・現行所有権・追加課金禁止を維持。ツール失敗は実API/入力/エラーと別の正規手段を記録。"
+    },
+    "E": {
+      "id": "6b20be89a97c8191b286f48fde3c31c0",
+      "title": "STEP DRIVE 修正専用E｜独立検証",
+      "model": "gpt-6-sol",
+      "reasoning_effort": "ultra",
+      "schedule": "BEGIN:VEVENT\nDTSTART:20261215T033820Z\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=55;BYSECOND=0\nEND:VEVENT",
+      "timing_mode": "exact_schedule",
+      "thread_mode": "existing_chat",
+      "is_enabled": true,
+      "prompt": "STEP DRIVE E｜独立検証。初回functions.execでDと別個にrawを最大8件取得・再解析し、99件独立確認後にB/C/Dの定時実績を再照合。自己承認せずE証拠・CAS保存。未検証の実行をPASSにしない。17回/費用0、モデル/ultra/ID/時刻維持。\n```javascript\n\nfunction cap(t,n=17){let used=0;return{get used(){return used},async c(k,a){if(used>=n)throw Error(\"LIMIT17\");used++;return await t[k](a)}}}\nconst q=cap(tools),repo=\"wakazo1985/dance\",root=\"research/coordination/\",bp=root+\"repair-workboard.json\";\nconst get=async p=>(await q.c(\"mcp__GitHub__fetch_file\",{repository_full_name:repo,path:p,ref:\"main\"})).result;\nasync function run(){\n const [f,gr]=await Promise.all([get(bp),get(root+\"repair-06-workflow-dependencies.json\")]);\n const b=JSON.parse(f.content),g=b.instruction_gate,graph=JSON.parse(gr.content);\n if(b.scope!==\"repair-only\"||g.stage!==\"00\"||g.receipts.D?.blob_sha!==gr.sha)throw Error(\"E_AUTHORITY_CHANGED\");\n let prior=null,progress={role:\"E\",checks:[],complete:false};\n if(g.e_raw_progress?.path){prior=await get(g.e_raw_progress.path);if(prior.sha!==g.e_raw_progress.sha)throw Error(\"E_CHECKPOINT_DRIFT\");progress=JSON.parse(prior.content)}\n if(progress.checks.length<99){\n  const roll=await get(root+\"reports/07/repair-00-A-100-workflows-source-rollup-v2-4a71d1c408c6.json\"),a=JSON.parse(roll.content);\n  if(roll.sha!==\"1ec399f6f978875a651d5d4436bf41433e858510\")throw Error(\"E_ROLLUP_CHANGED\");\n  const removed=new Set(a.retired.filter(x=>x.live_removed).map(x=>x.path)),live=a.records.filter(x=>!removed.has(x.path));\n  const pending=live.filter(x=>!progress.checks.some(y=>y.path===x.path)).slice(0,8);\n  const out=await Promise.all(pending.map(async x=>{const v=await get(x.path);if(v.sha!==x.sha)throw Error(\"INDEPENDENT_SOURCE_DRIFT \"+x.path);\n   const lines=v.content.split(\"\\n\"),needs=lines.map((line,i)=>({line:i+1,source:line.trim()})).filter(z=>/^\\s*needs\\s*:/.test(z.source)),calls=lines.map((line,i)=>({line:i+1,source:line.trim()})).filter(z=>/uses:\\s*['\"]?\\.\\/\\.github\\/workflows\\//.test(z.source));\n   return {path:x.path,sha:v.sha,needs,local_calls:calls};\n  }));\n  progress.checks.push(...out);progress.complete=progress.checks.length===live.length;progress.latest_new=out.length;\n  progress.source_rollup_sha=roll.sha;\n  const path=root+\"reports/07/repair-00-E-independent-raw-\"+f.sha.slice(0,16)+\".json\",content=JSON.stringify(progress,null,2)+\"\\n\";\n  await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path,branch:\"main\",content,message:\"[skip ci] E independently parses new raw workflow sources\"});\n  const z=await get(path);if(z.content!==content)throw Error(\"E_RAW_READBACK\");\n  g.e_raw_progress={path,sha:z.sha,checked:progress.checks.length,total:live.length,complete:progress.complete};\n  await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] E CAS independent raw coverage checkpoint\"});\n  const v=await get(bp);if(JSON.parse(v.content).instruction_gate.e_raw_progress.sha!==z.sha)throw Error(\"E_RAW_CAS\");\n  text({role:\"E\",result:\"RAW_INDEPENDENT_PROGRESS\",new_raw:out.length,total:progress.checks.length,expected:live.length,used:q.used});return;\n }\n const matched=progress.checks.length===graph.raw_source_checks?.length&&progress.checks.every(x=>{const y=graph.raw_source_checks.find(z=>z.path===x.path);return y?.sha===x.sha&&JSON.stringify(y.needs)===JSON.stringify(x.needs)&&JSON.stringify(y.local_calls)===JSON.stringify(x.local_calls)});\n if(!matched){text({role:\"E\",result:\"D_SOURCE_MISMATCH\",independent_checks:progress.checks.length,used:q.used});return;}\n const [mf,sf,flow,B,C]=await Promise.all([get(g.dispatch_authority.manifest_path),get(g.dispatch_authority.settings_snapshot.path),get(\".github/workflows/stage-guard.yml\"),get(g.followups.B.path),get(g.followups.C.path)]);\n if(mf.sha!==g.dispatch_authority.manifest_sha||sf.sha!==g.dispatch_authority.settings_snapshot.sha)throw Error(\"E_SETTINGS_DRIFT\");\n const snapshot=JSON.parse(sf.content),proofs={B:JSON.parse(B.content),C:JSON.parse(C.content)},checks={};let all=true;\n for(const role of [\"B\",\"C\",\"D\"]){\n  const live=(await q.c(\"mcp__Automations__peek\",{jawbone_id:b.task_ids[role],include_recent_runs:true})).automations.find(x=>x.id===b.task_ids[role]);\n  const result=role===\"D\"?graph:proofs[role],source=role===\"D\"?gr:(role===\"B\"?B:C);\n  const report=role===\"D\"?g.receipts.D:g.followups[role],base=role===\"D\"?graph.raw_coverage_verified:result.result===\"PASS_LIVE_REGRESSION\";\n  const sourceOk=role===\"D\"?matched:result.source_sha===flow.sha;\n  const promptOk=live?.prompt===snapshot.tasks[role]?.prompt&&live.model===\"gpt-6-sol\"&&live.reasoning_effort===\"ultra\";\n  const latest=live?.run_details?.last_run,runOk=latest?.recorded_status===\"completed\"&&Date.parse(latest.started_at)>=Date.parse(live.updated_at)&&source.sha===(report?.sha??report?.blob_sha);\n  const pass=base&&sourceOk&&promptOk&&runOk;\n  checks[role]={pass,source_ok:sourceOk,prompt_ok:promptOk,fresh_run:runOk,source_sha:source.sha,run_id:latest?.id??null,source_checks_independently_recomputed:sourceOk,run_matched:runOk};\n  if(!pass)all=false;\n }\n const verdict=all?\"PASS\":\"FAIL\",proof={role:\"E\",board_sha:f.sha,source_graph_sha:gr.sha,raw_independent_count:progress.checks.length,checks,result:verdict,remaining:all?\"A accepts and closes repair 00\":\"A correct specific failing current-run/quality checks\"};\n const path=root+\"reports/07/repair-00-E-current-\"+f.sha.slice(0,16)+\".json\",content=JSON.stringify(proof,null,2)+\"\\n\";\n await q.c(\"mcp__GitHub__create_file\",{repository_full_name:repo,path,branch:\"main\",content,message:\"[skip ci] E independent raw and scheduled setting evidence\"});\n const z=await get(path);if(z.content!==content)throw Error(\"E_PROOF_READBACK\");\n g.independent={reviewer:\"E\",path,blob_sha:z.sha,result:verdict,reviews:Object.fromEntries(Object.entries(checks).map(([k,v])=>[k,{result:v.pass?\"PASS\":\"FAIL\",reason:JSON.stringify(v)}]))};\n await q.c(\"mcp__GitHub__update_file\",{repository_full_name:repo,path:bp,sha:f.sha,branch:\"main\",content:JSON.stringify(b,null,2)+\"\\n\",message:\"[skip ci] E registers independent coverage outcome\"});\n const saved=await get(bp);if(JSON.parse(saved.content).instruction_gate.independent.blob_sha!==z.sha)throw Error(\"E_CAS_READBACK\");\n text({role:\"E\",result:verdict,checks,used:q.used});\n}\ntry{await run()}catch(e){text({role:\"E\",error:String(e),used:q.used});throw e}\n\n```\n修正00はE独立PASSとA受領まで未合格。合格条件・現行所有権・追加課金禁止を維持。ツール失敗は実API/入力/エラーと別の正規手段を記録。"
+    }
+  },
+  "verification": {
+    "current_task_readback": "5/5",
+    "js_parsing": "5/5",
+    "mock_exec_scripts": "5/5",
+    "A_synthetic_E_PASS_branch": "PASS",
+    "E_new_prompt_run_detection": "B/C stale detected",
+    "E_independent_00_result": "FAIL",
+    "actual_new_scheduled_run_acceptance": "PENDING"
+  },
+  "limitations": "Actual scheduled execution / E independent gate are still separate verification requirements. AI cannot impose platform-side hard limit; A task and project policy check it.",
+  "reason": "Repair 19 documented early-stop/repetition/coverage conditions in A-E runtime tasks; no relaxation of 00 E independent acceptance.",
+  "checks": {
+    "live_match_verified_all_five": true,
+    "prompt_limit_utf16": 8000,
+    "roles": {
+      "A": {
+        "chars": 2605,
+        "prior_match": false,
+        "model": "gpt-6-sol",
+        "effort": "ultra"
+      },
+      "B": {
+        "chars": 3274,
+        "prior_match": false,
+        "model": "gpt-6-sol",
+        "effort": "ultra"
+      },
+      "C": {
+        "chars": 3556,
+        "prior_match": false,
+        "model": "gpt-6-sol",
+        "effort": "ultra"
+      },
+      "D": {
+        "chars": 7677,
+        "prior_match": true,
+        "model": "gpt-6-sol",
+        "effort": "ultra"
+      },
+      "E": {
+        "chars": 7869,
+        "prior_match": false,
+        "model": "gpt-6-sol",
+        "effort": "ultra"
+      }
+    }
+  },
+  "change": "Remove unauthorized B skip gate and no-op correction blocker; B zero-tool response must not be treated as permission to skip repair.",
+  "parent": {
+    "path": "research/coordination/reports/07/repair-00-A-B-unconditional-repair-491f236323a5b030.json",
+    "sha": "1f91854ef1a83d670f1164d0c0e90da224e47e19"
+  }
+}
