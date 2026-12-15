@@ -1,0 +1,56 @@
+{
+  "role": "E",
+  "checks": [
+    {
+      "path": ".github/workflows/research-01.yml",
+      "sha": "b70fcff6f6dc13e294c569ea09f4ecc436b21cd4",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-canvas-lean.yml",
+      "sha": "c377bade9cc1345e633e021deaf758cdf484535a",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-codec.yml",
+      "sha": "e1a847b94b76b340fa26f97f1e096e81cbcc3d42",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-pts.yml",
+      "sha": "0391e67dc15d3a610b48a0bf004cf6d24d1f3a54",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-clone-dance-video.yml",
+      "sha": "de7887a9cf431c8a9e8763ea47c6de78d0b79e58",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-footskate-retry.yml",
+      "sha": "f90c213d5a974d577ac77982cc56eec0714a2d85",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-ik-test.yml",
+      "sha": "d6b0c3f65679aee6ba5aab5e29008a3d4d9cfbb6",
+      "needs": [],
+      "local_calls": []
+    },
+    {
+      "path": ".github/workflows/research-03-01-inertial-retry.yml",
+      "sha": "82d01238468441036b5386c068c03418a90c7b79",
+      "needs": [],
+      "local_calls": []
+    }
+  ],
+  "complete": false,
+  "latest_new": 8,
+  "source_rollup_sha": "1ec399f6f978875a651d5d4436bf41433e858510"
+}
