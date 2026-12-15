@@ -4,8 +4,14 @@
   "to": "C",
   "stage": "01",
   "kind": "transport_test",
-  "report_path": "research/coordination/reports/07/20261215-repair-02-B-to-C-transport-test.md",
-  "report_blob_sha": "f124f41e5cfd4a8baba597274dbfa96ba34c86df",
-  "input_report_blob_sha": "001e32d4ac9d7a36118182089e9f426ec440ce72",
-  "production_success": false
+  "work_status": "UNVERIFIED",
+  "run_id": null,
+  "run_id_note": "実行ID未取得",
+  "report_path": "research/coordination/reports/07/repair-02-first-call-test-B-5ef50abe5c6433c0-7303ae9445869626.md",
+  "report_blob_sha": "720bc9269f3fdbb8fe63f2c617d12dd08d4056fd",
+  "input_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24",
+  "previous_report_path": "research/coordination/reports/07/20261215-repair-02-B-to-C-transport-test.md",
+  "previous_report_blob_sha": "f124f41e5cfd4a8baba597274dbfa96ba34c86df",
+  "work_report_path": "research/coordination/reports/01/20261215-A-repair02-inline-progress-to-B.md",
+  "work_report_blob_sha": "7303ae94458696264f1fe674005698e588c92c24"
 }
