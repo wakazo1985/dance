@@ -54,9 +54,9 @@
       "action": "現行Pagesの実際の配布入力・既存tests/browser.mjs・workflow変更を起動対象に保ち、管理文書のみのpushを除外。公開先・手動起動・検査・権限・配布内容は変更しない。",
       "acceptance": "管理文書のみの変更は起動対象外、実製品・配布入力・検査/Workflow変更は従来の検査・配布対象。構文と条件の局所検査。Actionsを追加起動しない。",
       "dependencies": [],
-      "state": "ready",
-      "claim": null,
-      "attempt": 0,
+      "state": "working",
+      "claim": "C-e433466c9cf4f347-1",
+      "attempt": 1,
       "evidence": [],
       "independent": null
     },
