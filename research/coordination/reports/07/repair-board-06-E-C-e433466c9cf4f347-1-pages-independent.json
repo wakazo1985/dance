@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15",
+  "reviewed_claim": "C-e433466c9cf4f347-1",
+  "input_evidence": "d8841a18ef36c3cc3b6598c91339336703e5da12",
+  "before": "446f720ef4afea74c559dcf183fa10becdce9a7e",
+  "after": "5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f",
+  "commit": "cba9e9ae50603b3eecd9b4e8ff4297212cb94def",
+  "method": "Independently retrieved main workflow and commit diff; local container reconstructed exact bytes, verified Git blob SHA of both versions; Python PyYAML 6.0.3 BaseLoader parsed both, removed new paths key and compared entire parsed trees; independently exercised branch/path predicate.",
+  "output": [
+    "after 5a834e5544b2ca3bf2a0a7ba43f6f4beed91a71f",
+    "before 446f720ef4afea74c559dcf183fa10becdce9a7e",
+    "YAML parse and unchanged tree PASS",
+    "main research/a.md false",
+    "main AGENTS.md false",
+    "main index.html true",
+    "main avatar.js true",
+    "main tests/browser.mjs true",
+    "main .github/workflows/pages.yml true",
+    "main research/a.md + avatar.js true",
+    "other index.html false",
+    "main empty false",
+    "main tests/other.mjs false"
+  ],
+  "result": "PASS local YAML and path predicate 10/10; unchanged permissions, jobs, deployment and manual trigger",
+  "limitations": "No actual Actions run initiated; GitHub server diff limits and required-check configuration not validated. Stage 08 actual run comparison remains. BaseLoader validates YAML structure, not complete Actions semantic lint.",
+  "web": [
+    "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
+    "https://github.com/rhysd/actionlint/blob/main/docs/checks.md",
+    "https://hushrun.com/docs/guides/github-actions-run-when-files-change"
+  ],
+  "roadmap_review": "06 Pages verification and 07 Dexie browser test have no demonstrated technical dependency. The current bootstrap still gates on first unfinished row and single board.stage; A must test multi-stage claims/ownership and preserve existing evidence before allowing independent 07 work. Do not repeat Pages local tests without a changed SHA; reserve actual run checks for 08. No change to old tasks."
+}
