@@ -1,0 +1,243 @@
+{
+  "role": "C",
+  "run_id": null,
+  "prior_sha": "6f38f1bd5843ad70ccc2f84c61c0911f7076e749",
+  "instruction_sha": "9c2af40609a8cf19ab35928383a4047c36e8e122",
+  "workflow_sha": "c640ce5ea51d2970a88782ea749d890473c7dc66",
+  "checks": {
+    "fixed_input_workflow_sha": true,
+    "live_trigger_cases": true,
+    "required_paths": true,
+    "manual_and_reusable": true
+  },
+  "cases": [
+    {
+      "ev": "push",
+      "files": [
+        "ROADMAP.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/03-roadmap.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/03-01-quality-gate.py"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/03-01-evaluation-contract.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "AGENTS.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "index.html"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "avatar.js"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/stage-guard.py"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/stage-evidence.json"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        ".github/workflows/stage-guard.yml"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/coordination/repair-workboard.json"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/coordination/repair-workboard.md"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/coordination/repair-roadmap.md"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "push",
+      "files": [
+        "research/coordination/repair-workboard.json",
+        "index.html"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "ROADMAP.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/03-roadmap.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/03-01-quality-gate.py"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/03-01-evaluation-contract.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "AGENTS.md"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "index.html"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "avatar.js"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/stage-guard.py"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/stage-evidence.json"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        ".github/workflows/stage-guard.yml"
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/coordination/repair-workboard.json"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/coordination/repair-workboard.md"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/coordination/repair-roadmap.md"
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "ev": "pull_request",
+      "files": [
+        "research/coordination/repair-workboard.json",
+        "index.html"
+      ],
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "result": "PASS_LIVE_REGRESSION",
+  "remaining": "E independent same-condition regression and new Actions semantics remain unverified; escalate specific failed checks to A"
+}
